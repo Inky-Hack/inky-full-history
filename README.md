@@ -6,6 +6,8 @@
 
 <p align="center"><b>Open Netflix in the middle of your stats assignment, and a drop of ink drips out of your MacBook's notch and says, out loud: "Netflix. During a Pomodoro. Daring."</b></p>
 
+<p align="center"><b><a href="https://inky-hack.github.io/inky/site/">Website</a> · <a href="docs/pitch/inky-pitch.pdf">Pitch PDF</a> · <a href="https://github.com/Inky-Hack/inky/releases/tag/gremlin-judge-v1">Download Gremlin-Judge</a> · <a href="AGENTS.md">Reviewer guide</a></b></p>
+
 <p align="center">
   <a href="#the-result"><img src="https://img.shields.io/badge/unseen--task%20accuracy-99.05%25%20(317%20rows)-2ea44f" alt="Unseen-task accuracy: 99.05% on 317 rows"></a>
   <a href="#the-result"><img src="https://img.shields.io/badge/model-510%20MB%20GGUF%2C%20offline-0f5a3e" alt="Model: 510 MB GGUF, offline"></a>
