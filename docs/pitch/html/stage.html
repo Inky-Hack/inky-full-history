@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inky · stage deck · LOCAL HACK Copernicus Berlin × AMD</title>
 <!--
-  Inky stage deck: 6 slides shown after the 60-second film (docs/video/inky-film-60s.mp4).
+  Inky stage deck: 8 slides shown after the 60-second film (release inky-film-v1).
   The full 13-slide deck stays in index.html (PDF: docs/pitch/inky-pitch-full.pdf).
   Fonts and stills live in ./assets. Numbers: eval/lemonade_bench.md, training/MODEL_CARD.md.
 -->
@@ -168,6 +168,40 @@ em.ac { font-style: normal; color: var(--accent); }
 .lk { position: absolute; left: var(--pad); right: var(--pad); bottom: 56px; padding-top: 24px; border-top: 1px solid var(--line);
   display: grid; grid-template-columns: auto auto auto; justify-content: space-between; font: 500 23px/1.3 var(--mono); color: var(--accent); }
 .lk span { display: block; font: 400 18px/1 var(--mono); color: var(--dim); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px; }
+
+/* notch grid */
+.grid6 { position: absolute; left: var(--pad); right: var(--pad); top: 330px; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 40px; row-gap: 34px; }
+.grid6 figure { margin: 0; }
+.grid6 .im { height: 290px; border-radius: 18px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 24px 70px rgba(0,0,0,.5); }
+.grid6 img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.grid6 figcaption { margin-top: 14px; font: 400 22px/1.3 var(--sans); color: var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grid6 figcaption b { font: 500 18px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-right: 12px; }
+
+/* phone screenshots */
+.phones { position: absolute; left: var(--pad); right: var(--pad); top: 320px; display: grid; grid-template-columns: 400px 1fr 400px 1fr 400px; align-items: start; }
+.phones .ar { text-align: center; font: 400 56px/1 var(--sans); color: var(--accent); padding-top: 230px; }
+.phones figure { margin: 0; }
+.phones figcaption { font: 500 23px/1.3 var(--sans); color: var(--paper); margin-bottom: 16px; min-height: 60px; }
+.phones figcaption b { display: block; font: 500 17px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.phones img { display: block; width: 400px; border-radius: 24px; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 24px 70px rgba(0,0,0,.5); }
+
+/* app window */
+.s-app .win { position: absolute; left: var(--pad); top: 270px; width: 1100px; height: 688px; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 30px 90px rgba(0,0,0,.55); }
+.s-app .win img { display: block; width: 100%; height: 100%; }
+.pin { position: absolute; width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: #06120c;
+  font: 600 24px/46px var(--mono); text-align: center; box-shadow: 0 0 0 5px rgba(127,207,164,.28), 0 6px 18px rgba(0,0,0,.4); }
+.legend { position: absolute; left: 1270px; top: 270px; width: 530px; }
+.legend div { display: grid; grid-template-columns: 46px 1fr; column-gap: 18px; padding: 13px 0; border-top: 1px solid var(--line); }
+.legend div:last-child { border-bottom: 1px solid var(--line); }
+.legend .pin { position: static; width: 40px; height: 40px; font-size: 21px; line-height: 40px; box-shadow: none; }
+.legend p { font: 400 23px/1.3 var(--sans); color: var(--body); }
+.legend p b { color: var(--paper); font-weight: 500; }
+.s-app .mini { position: absolute; left: 1270px; top: 652px; width: 530px; height: 331px; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 20px 60px rgba(0,0,0,.5); }
+.s-app .mini img { display: block; width: 100%; height: 100%; }
+.tag { position: absolute; padding: 7px 12px; border-radius: 8px; background: rgba(11,11,15,.82); color: var(--paper);
+  font: 500 16px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 </style>
 </head>
 <body>
@@ -178,14 +212,29 @@ em.ac { font-style: normal; color: var(--accent); }
   <div class="kicker">Inky · LOCAL HACK Copernicus Berlin × AMD</div>
   <h1>What you just saw <span>is real.</span></h1>
   <p class="sub">Inky runs on <b>this MacBook Air M2</b>. Every model runs in <b>AMD Lemonade</b>, offline.</p>
-  <div class="shot"><img src="assets/ink-l1-speaking.png" alt="Inky speaking from the MacBook notch" style="object-view-box: inset(0px 40px 560px 200px)"></div>
+  <div class="shot"><img src="assets/ink-l1-speaking.jpg" alt="Inky speaking from the MacBook notch" style="object-view-box: inset(0px 40px 560px 200px)"></div>
   <p class="cap c1">The real notch, rendered by our Mac app: “Netflix. During a Pomodoro. Daring.” (clip roast_netflix_l1_01)</p>
   <div class="links"><div>github.com/Inky-Hack/inky</div><div>inky-hack.github.io/inky/site</div></div>
 </section>
 
-<!-- 2. ARGUE -->
+<!-- 2. NOTCH -->
+<section class="slide s-notch" data-title="Every mood">
+  <div class="chrome"><span>The notch, every mood</span><span>02 / 08</span></div>
+  <h2 class="h">He lives in your notch.</h2>
+  <p class="sub">Real frames from our Mac app. Inky watches the app you switch to and gets louder each time you slip.</p>
+  <div class="grid6">
+    <figure><div class="im"><img src="assets/grid-calm.jpg" alt="Inky calm, peeking from the notch"></div><figcaption><b>Calm</b>On task. He just peeks.</figcaption></figure>
+    <figure><div class="im"><img src="assets/grid-suspicious.jpg" alt="Inky suspicious"></div><figcaption><b>Suspicious</b>You opened something new.</figcaption></figure>
+    <figure><div class="im"><img src="assets/grid-l1-speaking.jpg" alt="Level 1 roast"></div><figcaption><b>Level 1</b>“Netflix. During a Pomodoro. Daring.”</figcaption></figure>
+    <figure><div class="im"><img src="assets/grid-l2.jpg" alt="Level 2 roast"></div><figcaption><b>Level 2</b>Personal. He minimises the window.</figcaption></figure>
+    <figure><div class="im"><img src="assets/grid-l3.jpg" alt="Level 3 nuclear"></div><figcaption><b>Level 3</b>“Enough Netflix. Roll the credits. Now.”</figcaption></figure>
+    <figure><div class="im"><img src="assets/grid-report.jpg" alt="Report card"></div><figcaption><b>Report</b>Focus minutes, slips, worst app.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 3. ARGUE -->
 <section class="slide s-argue" data-title="Argue with him">
-  <div class="chrome"><span>Talk back</span><span>02 / 06</span></div>
+  <div class="chrome"><span>Talk back</span><span>03 / 08</span></div>
   <h2 class="h">Argue with him.</h2>
   <div class="say-col" style="left:120px">
     <div class="k">Hold ⌥Space and make your excuse</div>
@@ -195,7 +244,7 @@ em.ac { font-style: normal; color: var(--accent); }
   </div>
   <div class="say-col" style="left:1000px; width:800px">
     <div class="k">Quitting early takes a reason</div>
-    <div class="shot"><img src="assets/ink-bargain.png" alt="Inky asking why you are quitting" style="object-view-box: inset(0px 440px 548px 480px)"></div>
+    <div class="shot"><img src="assets/ink-bargain.jpg" alt="Inky asking why you are quitting" style="object-view-box: inset(0px 440px 548px 480px)"></div>
     <div class="outs">
       <div class="bub ink"><small>“My sister is locked out”</small><q>Go. Don’t give the work a second thought.</q></div>
       <div class="bub ink bad"><small>“I’m bored”</small><q>Bored. That’s what work feels like at this bit.</q></div>
@@ -205,24 +254,44 @@ em.ac { font-style: normal; color: var(--accent); }
   <p class="src">Whisper and Qwen3.5-4B run in <b>AMD Lemonade</b> on the laptop. Lines: <b>talk_excuse_tiktok_research_01</b>, <b>talk_allow_01</b>, <b>quit_fair_people_01</b>, <b>quit_guilt_bored_01</b> (tools/voice_library/lines.json).</p>
 </section>
 
-<!-- 3. LAPTOP AND PHONE -->
-<section class="slide s-phone" data-title="Laptop and phone">
-  <div class="chrome"><span>Laptop and phone</span><span>03 / 06</span></div>
+<!-- 4. PHONE -->
+<section class="slide s-phone" data-title="The phone">
+  <div class="chrome"><span>The phone, really wired up</span><span>04 / 08</span></div>
   <h2 class="h">He watches the phone too.</h2>
-  <div class="ph-list">
-    <div><small>iPhone Shortcuts</small><p>Every app you open sends its name to Inky on the laptop.</p></div>
-    <div><small>TikTok on the phone</small><p><q>TikTok? Nope.</q> Do it again and the phone jumps back to Inky’s page.</p></div>
-    <div><small>NFC tag</small><p>Tap: a session starts and Do Not Disturb turns on. Tap again to quit.</p></div>
-    <div><small>Level 2 on the laptop</small><p>He minimises the window for you.</p></div>
+  <p class="sub">Three iPhone Shortcuts. The phone only sends an app name to the laptop, over the local network.</p>
+  <div class="phones">
+    <figure><figcaption><b>1 · NFC tag</b>Tap to start, Focus on</figcaption><img src="assets/phone-4503.jpg" alt="Shortcut: GET /toggle, then Do Not Disturb on or off"></figure>
+    <div class="ar">→</div>
+    <figure><figcaption><b>2 · Automation</b>TikTok opened → tell Inky</figcaption><img src="assets/phone-4505.jpg" alt="Automation: when TikTok is opened, run Inky Open"></figure>
+    <div class="ar">→</div>
+    <figure><figcaption><b>3 · Inky Open</b>Inky says bounce → back to work</figcaption><img src="assets/phone-4513.jpg" alt="Shortcut: wait 5 s, ask /phone/verdict, open Inky if bounce"></figure>
   </div>
-  <div class="shot"><img src="assets/ink-report.png" alt="Inky's report card" style="object-view-box: inset(110px 620px 597px 760px)"></div>
-  <p class="cap c3"><b>The report card</b> at the end: focus minutes, slips, worst app, and why you left.</p>
-  <p class="src">Sources: <b>phone/SHORTCUTS.md</b> (app name over the LAN, bounce, NFC + Focus) · <b>README.md</b> · line <b>roast_tiktok_phone_l12_01</b>. Still: the Mac app’s notch renderer.</p>
+  <p class="src">Real screenshots from the founder’s iPhone. Setup: <b>phone/SHORTCUTS.md</b>.</p>
 </section>
 
-<!-- 4. NUMBERS -->
+<!-- 5. APP -->
+<section class="slide s-app" data-title="The app window">
+  <div class="chrome"><span>The full app window</span><span>05 / 08</span></div>
+  <h2 class="h">Everything he sees, on one page.</h2>
+  <div class="win"><img src="assets/ui-level2-proof.jpg" alt="Inky's page at level 2 with the proof panel">
+    <span class="pin" style="left:305px; top:268px">1</span>
+    <span class="pin" style="left:706px; top:150px">2</span>
+    <span class="pin" style="left:823px; top:566px">3</span>
+    <span class="pin" style="left:706px; top:370px">4</span>
+    <span class="tag" style="right:16px; top:80px">Sample session</span>
+  </div>
+  <div class="legend">
+    <div><span class="pin">1</span><p><b>Timer</b>: Pomodoro focus, with your task on top.</p></div>
+    <div><span class="pin">2</span><p><b>What Inky sees</b>: the app and title, judged on or off task.</p></div>
+    <div><span class="pin">3</span><p><b>Push to talk</b>: make your case out loud.</p></div>
+    <div><span class="pin">4</span><p><b>Proof panel</b>: every model call counted, 0 internet connections.</p></div>
+  </div>
+  <div class="mini"><img src="assets/ui-quit-bargain.jpg" alt="Quit bargain: five more minutes?"><span class="tag" style="left:10px; bottom:10px">Quit early? He bargains</span></div>
+</section>
+
+<!-- 6. NUMBERS -->
 <section class="slide s-num4" data-title="Gremlin-Judge, measured">
-  <div class="chrome"><span>Gremlin-Judge, our 510 MB model</span><span>04 / 06</span></div>
+  <div class="chrome"><span>Gremlin-Judge, our 510 MB model</span><span>06 / 08</span></div>
   <h2 class="h" style="font-size:72px">Measured in AMD Lemonade on this MacBook Air M2.</h2>
   <table class="bench">
     <tr><th>Test set</th><th>Accuracy</th><th>Slips missed</th><th>Keyword rules</th></tr>
@@ -240,9 +309,9 @@ em.ac { font-style: normal; color: var(--accent); }
   <p class="src">Matches Opus on the same 317 rows. Rerun it: <b>python eval/lemonade_bench.py</b>. Sources: <b>eval/lemonade_bench.md</b> (AMD Lemonade 2026.50.10, llamacpp, MacBook Air M2, 8 GB) · <b>training/MODEL_CARD.md</b> (claude-opus-5-5).</p>
 </section>
 
-<!-- 5. PRIVATE -->
+<!-- 7. PRIVATE -->
 <section class="slide s-priv5" data-title="Private by design">
-  <div class="chrome"><span>Private by design</span><span>05 / 06</span></div>
+  <div class="chrome"><span>Private by design</span><span>07 / 08</span></div>
   <h2 class="h">The whole stack, in AMD Lemonade.</h2>
   <div class="arch">
     <div class="bx"><small>Watcher</small><b>App name + window title</b><p>That’s all. No camera, no screenshots.</p></div>
@@ -263,9 +332,9 @@ em.ac { font-style: normal; color: var(--accent); }
   <p class="src">Evidence: <b>server/lemonade.py</b> is the only model client · <b>server/config.py</b> · <b>server/ledger.py</b> · <b>watcher/laptop.py</b> · README “Private by design” · AGENTS.md maps every claim to its file.</p>
 </section>
 
-<!-- 6. BUILT -->
+<!-- 8. BUILT -->
 <section class="slide s-built" data-title="Built in one day">
-  <div class="chrome"><span>Built in one day</span><span>06 / 06</span></div>
+  <div class="chrome"><span>Built in one day</span><span>08 / 08</span></div>
   <h2 class="h">Built in one day.</h2>
   <div class="big4">
     <div><b>703</b><span>Python tests</span></div>
