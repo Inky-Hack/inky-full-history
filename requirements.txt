@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+httpx
+python-multipart
+pywin32; sys_platform == "win32"
+psutil
+pytest
