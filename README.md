@@ -276,7 +276,13 @@ cd mac && ./build.sh && cd ..   # optional: builds Inky.app (the notch, ⌥Space
 scripts/run.sh --demo      # Lemonade + Inky with 3-minute Pomodoros, prints the phone URL
 ```
 
-The Gremlin-Judge GGUF (510 MB) isn't in git. Put it at `training/models/gremlin-judge.gguf`; `scripts/setup.sh` points Lemonade's `extra_models_dir` there. Without it, `GREMLIN_JUDGE=prompted scripts/run.sh --demo --no-app` uses Qwen3.5-4B as the judge. (`--no-app` matters here: Inky.app is opened by macOS and doesn't inherit your shell's variables.)
+The Gremlin-Judge GGUF (510 MB) is too big for git, so it's a [release download](https://github.com/Inky-Hack/inky/releases/tag/gremlin-judge-v1) (SHA-256 `5ee1004c…f5ee`, header already fixed):
+
+```bash
+gh release download gremlin-judge-v1 -R Inky-Hack/inky -D training/models
+```
+
+It goes at `training/models/gremlin-judge.gguf`; `scripts/setup.sh` points Lemonade's `extra_models_dir` there. Without it, `GREMLIN_JUDGE=prompted scripts/run.sh --demo --no-app` uses Qwen3.5-4B as the judge. (`--no-app` matters here: Inky.app is opened by macOS and doesn't inherit your shell's variables.)
 
 Without Lemonade at all, a mock stands in for every model:
 
