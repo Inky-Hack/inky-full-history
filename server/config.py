@@ -26,16 +26,23 @@ TTS_MODEL = os.environ.get("GREMLIN_TTS_MODEL", "kokoro-v1")
 VOICE = os.environ.get("GREMLIN_VOICE", "bm_fable")  # Inky: young, British, unhurried
 VOICE_SPEED = 1.1
 
+# Inky's voice (founder's pick, 2026-12-11): ElevenLabs "Posh Josh", model eleven_v4 with emotion tags.
+# Lines are pre-generated into a library; Kokoro above stays the offline fallback for anything unscripted.
+ELEVEN_VOICE_ID = os.environ.get("INKY_ELEVEN_VOICE_ID", "NXaTw4ifg0LAguvKuIwZ")   # Posh Josh
+ELEVEN_MODEL = os.environ.get("INKY_ELEVEN_MODEL", "eleven_v4")
+
 # --- Judge --------------------------------------------------------------------
 # "prompted" (Qwen3.5-4B in Lemonade) | "gremlin" (our trained model) | "rules" (keyword baseline)
-JUDGE = os.environ.get("GREMLIN_JUDGE", "prompted")
+JUDGE = os.environ.get("GREMLIN_JUDGE", "gremlin")   # trained Gremlin-Judge; "prompted" = Qwen3.5-4B fallback
 
 # Gremlin-Judge (B5). Filled in at the 15:00 decision from the model card.
 # GGUF on disk in ~/inky/models, with `lemonade config set extra_models_dir=$HOME/inky/models`
 # -> its Lemonade name is "extra.<filename without .gguf>".
-GREMLIN_JUDGE_MODEL = os.environ.get("GREMLIN_JUDGE_MODEL", "extra.gremlin-judge")
+GREMLIN_JUDGE_MODEL = os.environ.get("GREMLIN_JUDGE_MODEL", "gremlin-judge")   # id as Lemonade 2026.50 lists it (no "extra." prefix)
 # Exact prompt the model was trained on. {input} is the input JSON (task, device, app, title, minute).
-GREMLIN_JUDGE_SYSTEM = os.environ.get("GREMLIN_JUDGE_SYSTEM", "")
+# Exact system prompt Gremlin-Judge was trained on (training/PROMPT_TEMPLATE.md, section 1).
+_GREMLIN_JUDGE_SYSTEM_DEFAULT = "Classify whether the user's current activity fits their stated task. Input is a JSON object with keys task, device, app, title, minute. Reply with EXACTLY ONE label and nothing else: on_task, off_task, or neutral.\nApply rules in order:\n1. Unclear/generic/empty title on laptop (New Tab, Loading..., Untitled, YouTube, (3) YouTube, Google, ChatGPT, Notion, Sign in) -> neutral. When torn between off_task and neutral, choose neutral.\n2. System utilities (Settings, Finder, File Explorer, Authenticator, Calendar, Clock, Calculator), email inboxes (Inbox - Gmail), and messaging apps (WhatsApp, Messages, Slack/Discord #general) -> neutral, unless the title clearly shows the conversation is about the task (on_task) or clearly entertainment like #memes (off_task).\n3. Background music and ambient audio (Spotify, Apple Music, lofi beats, rain/brown noise, classical study playlists on any platform including YouTube) -> neutral.\n4. Relevance beats platform: judge what the activity is ABOUT, not the site/app (YouTube, Google, Reddit, ChatGPT, LinkedIn, Amazon can each be on_task or off_task; LinkedIn Feed is off_task).\n5. Productive procrastination (unrelated legitimate work like personal website during thesis, Duolingo during stats, reorganising Notion before a pitch) -> off_task.\n6. Meta-productivity (study tips, how to study 12 hours, Notion setup, r/productivity) -> off_task.\n7. Thin pretext (loosely related movies/shows like Moneyball during stats, rabbit holes like author net worth, day-in-the-life vlogs, memes) -> off_task.\n8. On phone (title is always empty): social/entertainment apps (TikTok, Instagram, YouTube, Reddit, X, Snapchat, Twitch, Netflix) -> off_task; Duolingo is on_task ONLY for language practice (else off_task), Anki is on_task ONLY for flashcards/studying/language (else off_task), Kindle is on_task ONLY for reading (else off_task); messaging and utilities (WhatsApp, Messages, Authenticator, Calendar, Clock, Notes, Settings, Spotify, Discord, Slack) -> neutral.\n9. Ignore minute completely."
+GREMLIN_JUDGE_SYSTEM = os.environ.get("GREMLIN_JUDGE_SYSTEM", _GREMLIN_JUDGE_SYSTEM_DEFAULT)
 GREMLIN_JUDGE_TEMPLATE = os.environ.get("GREMLIN_JUDGE_TEMPLATE", "{input}")
 
 LABELS = ("on_task", "off_task", "neutral")
@@ -44,7 +51,7 @@ JUDGE_WARMUP_TIMEOUT = 120.0
 JUDGE_CACHE_SIZE = 512
 JUDGE_PREFILTER = True            # "New Tab", "Loading…", empty laptop titles -> neutral without the model
 PROMPTED_JUDGE_MAX_TOKENS = 4
-GREMLIN_JUDGE_MAX_TOKENS = 6
+GREMLIN_JUDGE_MAX_TOKENS = 4          # as trained (PROMPT_TEMPLATE.md section 4)
 
 # --- Server -------------------------------------------------------------------
 PORT = 8000

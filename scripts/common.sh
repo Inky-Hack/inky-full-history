@@ -16,7 +16,7 @@ TTS_MODEL="${GREMLIN_TTS_MODEL:-kokoro-v1}"
 VOICE="${GREMLIN_VOICE:-bm_fable}"
 
 # Where the trained Gremlin-Judge GGUF goes. Lemonade lists every .gguf in it as extra.<name>.
-MODELS_DIR="${GREMLIN_MODELS_DIR:-$HOME/inky/models}"
+MODELS_DIR="${GREMLIN_MODELS_DIR:-$ROOT/training/models}"
 
 if [ -t 1 ]; then
     C_STEP=$'\033[36m'; C_OK=$'\033[32m'; C_WARN=$'\033[33m'; C_ERR=$'\033[31m'; C_OFF=$'\033[0m'

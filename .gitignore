@@ -3,9 +3,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.wav
+*.gguf
 !ui/**/*.wav
 eval/_cache/
 .DS_Store
 mac/.build/
 mac/build/
 mac/.swiftpm/
+training/models/*.gguf
+training/ORCHESTRATOR_STATE.md

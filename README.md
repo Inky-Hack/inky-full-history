@@ -187,7 +187,7 @@ lemonade pull Qwen3.5-4B-GGUF                  # roast writer + prompted judge, 
 lemonade pull Whisper-Base                     # speech to text, 0.15 GB
 lemonade pull kokoro-v1                        # Inky's voice, 0.35 GB
 lemonade config set max_loaded_models=2        # judge and roast writer stay loaded together
-lemonade config set extra_models_dir="$HOME/inky/models"   # Gremlin-Judge .gguf goes here -> extra.<file name>
+lemonade config set extra_models_dir="$PWD/training/models"   # Gremlin-Judge lives here; Lemonade lists it as gremlin-judge
 ```
 
 **8 GB of RAM is tight.** The 4B model, Gremlin-Judge, Whisper, Kokoro, Python and a browser all share the M2's 8 GB. If the Mac starts swapping, use the 2B model: `lemonade pull Qwen3.5-2B-GGUF`, then `export GREMLIN_ROAST_MODEL=Qwen3.5-2B-GGUF` before `scripts/run.sh`.

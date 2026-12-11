@@ -24,7 +24,7 @@ Modes
     1. Serve the model in Lemonade, either
          a) file on disk:  copy gremlin-judge.gguf to C:\\gremlin\\models and run
             ``lemonade config set extra_models_dir="C:\\gremlin\\models"``
-            -> model name is ``extra.gremlin-judge`` (``extra.<file without .gguf>``)
+            -> model name is ``gremlin-judge`` (the file name without .gguf; Lemonade 2026.50 adds no "extra." prefix)
          b) from Hugging Face:
             ``lemonade pull user.GremlinJudge --checkpoint main <org>/<repo>:<file>.gguf --recipe llamacpp``
             -> model name is ``user.GremlinJudge``
@@ -234,7 +234,7 @@ def build_messages(mode: str, task: str, device: str, app: str, title: str, minu
     """-> (model, messages, max_tokens) for a model mode."""
     inp = input_json(task, device, app, title, minute)
     if mode == "gremlin":
-        model = _cfg("GREMLIN_JUDGE_MODEL", "extra.gremlin-judge")
+        model = _cfg("GREMLIN_JUDGE_MODEL", "gremlin-judge")
         system = _cfg("GREMLIN_JUDGE_SYSTEM", "") or ""
         template = _cfg("GREMLIN_JUDGE_TEMPLATE", "{input}") or "{input}"
         user = template.replace("{input}", inp) if "{input}" in template else template + inp

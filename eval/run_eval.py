@@ -161,7 +161,7 @@ def is_mock(url: str) -> bool:
 
 def model_for(mode: str) -> str:
     if mode == "gremlin":
-        return getattr(config, "GREMLIN_JUDGE_MODEL", "extra.gremlin-judge")
+        return getattr(config, "GREMLIN_JUDGE_MODEL", "gremlin-judge")
     return getattr(config, "PROMPTED_JUDGE_MODEL", "Qwen3.5-4B-GGUF")
 
 

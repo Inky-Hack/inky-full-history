@@ -379,7 +379,7 @@ States: `idle → awaiting_task → focus ⇄ break`, plus `bargain` and `report
 
 If training delivered a GGUF:
 
-- **File on disk:** put it in `~/inky/models/` (setup already ran `lemonade config set extra_models_dir="$HOME/inky/models"`). Lemonade lists it as `extra.<filename without .gguf>`, e.g. `extra.gremlin-judge`. Check with `lemonade list`.
+- **File on disk:** it is in `training/models/gremlin-judge.gguf`; run `lemonade config set extra_models_dir="$PWD/training/models"`. Lemonade 2026.50 lists it under its file name, `gremlin-judge` (no `extra.` prefix). Check with `lemonade list`.
 - **On Hugging Face:** `lemonade pull user.GremlinJudge --checkpoint main <org>/<repo>:<file>.gguf --recipe llamacpp`.
 
 Set the model name and its exact prompt template (from the model card) with `GREMLIN_JUDGE_MODEL`, `GREMLIN_JUDGE_SYSTEM` and `GREMLIN_JUDGE_TEMPLATE` (see `server/config.py`) and run `eval/run_eval.py`. Use Gremlin-Judge live **only if it meets the targets in the objective**. Either way, the table goes in the README and on the slide.
