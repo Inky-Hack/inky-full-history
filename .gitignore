@@ -13,3 +13,4 @@ mac/.swiftpm/
 training/models/*.gguf
 training/ORCHESTRATOR_STATE.md
 docs/video/inky-launch.mp4
+docs/video/

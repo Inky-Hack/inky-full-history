@@ -6,7 +6,7 @@
 
 <p align="center"><b>Open Netflix in the middle of your stats assignment, and a drop of ink drips out of your MacBook's notch and says, out loud: "Netflix. During a Pomodoro. Daring."</b></p>
 
-<p align="center"><b><a href="https://inky-hack.github.io/inky/site/">Website</a> · <a href="docs/pitch/inky-pitch.pdf">Pitch PDF</a> · <a href="docs/video/inky-film-60s.mp4">60-second film</a> · <a href="https://github.com/Inky-Hack/inky/releases/tag/gremlin-judge-v1">Download Gremlin-Judge</a> · <a href="AGENTS.md">Reviewer guide</a></b></p>
+<p align="center"><b><a href="https://inky-hack.github.io/inky/site/">Website</a> · <a href="docs/pitch/inky-pitch.pdf">Pitch PDF</a> · <a href="https://github.com/Inky-Hack/inky/releases/tag/inky-film-v1">60-second film</a> · <a href="https://github.com/Inky-Hack/inky/releases/tag/gremlin-judge-v1">Download Gremlin-Judge</a> · <a href="AGENTS.md">Reviewer guide</a></b></p>
 
 <p align="center">
   <a href="eval/lemonade_bench.md"><img src="https://img.shields.io/badge/AMD%20Lemonade%20on%20M2-99.37%25%20on%20317%20unseen%20tasks-2ea44f" alt="Measured in AMD Lemonade on an M2: 99.37% on 317 unseen tasks"></a>
