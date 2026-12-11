@@ -1,6 +1,36 @@
-# Inky
+<p align="center">
+  <img src="docs/assets/inky-moods.gif" width="240" alt="Inky, a drop of black ink with two white eyes, cycling through its moods">
+</p>
 
-**A personal trainer for your attention span.** Inky is a small drop of ink with two white eyes that lives on your laptop, watches what you do on your laptop *and* your phone, and talks you back to work out loud. The decisions are made by our own trained model. Everything runs on-device on AMD Lemonade. Our demo machine is a MacBook (Apple M2, 8 GB).
+<h1 align="center">Inky</h1>
+
+<p align="center"><b>A personal trainer for your attention span.</b><br>
+Inky watches your laptop <i>and</i> your phone, judges every switch against what you said you'd do,<br>
+and talks you back to work out loud. Every model runs on this laptop in AMD Lemonade.<br>
+<sub>Our demo machine is a MacBook (Apple M2, 8 GB).</sub></p>
+
+<p align="center">
+  <a href="#how-we-use-the-amd-stack"><img src="https://img.shields.io/badge/runs%20on-AMD%20Lemonade-0f5a3e" alt="Runs on AMD Lemonade"></a>
+  <a href="#prove-its-offline"><img src="https://img.shields.io/badge/internet%20connections-0%2C%20live%20in%20the%20UI-2ea44f" alt="Internet connections: 0, shown live in the UI"></a>
+  <a href="#why-it-has-to-be-local"><img src="https://img.shields.io/badge/camera%20%26%20screenshots-none-2ea44f" alt="Camera and screenshots: none"></a>
+  <a href="AGENTS.md"><img src="https://img.shields.io/badge/tests-560%20passing-2ea44f" alt="560 tests passing"></a>
+  <a href="#gremlin-judge-our-own-model"><img src="https://img.shields.io/badge/held--out%20eval-41%20rows%2C%200%20overlap-6f42c1" alt="Held-out eval: 41 rows, 0 overlap with training"></a>
+  <img src="https://img.shields.io/badge/built%20at-Copernicus%20Berlin%20%C3%97%20AMD%20Local%20Hack-0b0b0f" alt="Built at Copernicus Berlin x AMD Local Hack">
+</p>
+
+<p align="center">
+  <a href="#the-problem">Problem</a> ·
+  <a href="#what-inky-does">What Inky does</a> ·
+  <a href="#how-we-use-the-amd-stack">AMD stack</a> ·
+  <a href="#gremlin-judge-our-own-model">Our model</a> ·
+  <a href="#prove-its-offline">Prove it's offline</a> ·
+  <a href="AGENTS.md"><b>Reviewer guide: every claim, its evidence</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/inky-ui.png" width="820" alt="The Inky page mid-roast: timer, Inky's angry face, the TikTok activity judged off task, the patience meter at level 2, and the proof panel showing 0 internet connections"><br>
+  <sub>The Inky page mid-roast. The proof panel on the right shows sample numbers here; live, it counts real calls.</sub>
+</p>
 
 No camera. No screenshots. No cloud. No token bill.
 
@@ -53,6 +83,8 @@ A session is one or more 25-minute Pomodoros with 5-minute breaks.
 8. **Report.** At the end it reads out your focus minutes, slips, worst app and best excuse.
 
 ### Meet Inky
+
+<p align="center"><img src="docs/assets/inky-moods.png" width="900" alt="Inky's 13 moods: asleep, listening, on task, suspicious, nudge, personal, nuclear, proud, won the deal, hearing your excuse, break, you tried to quit, rough day mode"></p>
 
 Inky is a drop of ink: the smart friend one year ahead of you at uni. Warm, a little dry, always on your side. He doesn't shout; he raises an eyebrow, and that's worse. He speaks English with a young British voice.
 
@@ -218,6 +250,18 @@ The full objective, label policy and success targets are in [`training/OBJECTIVE
 - **Session-only memory.** Excuses and deals live for the session and are wiped at the end; only the report card is kept, locally.
 - **Kind by design.** Inky roasts behaviour, never identity; it has a supportive mode; it never shames a slip, it just calls it.
 
+## Prove it's offline
+
+Don't take our word for it.
+
+1. **Watch it live.** The Inky page has a panel, *All AI runs on this laptop*: the internet connections of Inky and Lemonade (0, in green), local AI calls, tokens processed with $0 billed, and how fast the judge decides. It reads `GET /proof` ([`server/ledger.py`](server/ledger.py)), which counts every call Lemonade serves and sorts every live connection into loopback, local network or internet.
+2. **Check it without our code.** While Inky runs:
+   ```bash
+   scripts/prove_offline.sh --watch
+   ```
+   [`scripts/prove_offline.sh`](scripts/prove_offline.sh) lists every established TCP connection of the Inky server and the Lemonade processes with the system's own `lsof`, and prints `PASS: 0 connections to the internet` or `FAIL`. On Windows: `scripts\prove_offline.ps1 -Watch` does the same with `Get-NetTCPConnection`.
+3. **Pull the plug.** Switch the laptop's internet off. Inky keeps judging, roasting and listening. The phone still reaches it over the local network.
+
 ## Reviewer's guide
 
 | If you're judging... | Look at |
@@ -243,6 +287,10 @@ ui/                       Inky web UI, also usable on the phone                 
 scripts/                  setup.sh and run.sh for the Mac (the .ps1 files are the old Windows path)
 phone/                    iPhone Shortcuts setup guide                                   (built during the hack)
 eval/                     comparison script: rules vs 4B vs Gremlin-Judge                (built during the hack)
+server/ledger.py          the proof panel: every Lemonade call, every live connection    (built during the hack)
+scripts/prove_offline.sh  independent check: no connection to the internet (.ps1: Windows) (built during the hack)
+docs/assets/              Inky's moods (GIF and strip) and a screenshot of the page
+AGENTS.md                 reviewer guide: every claim, its evidence, how to check it
 ```
 
 ## Roadmap

@@ -55,6 +55,18 @@ public enum HTTP {
                                     headers: headers, body: body))
     }
 
+    /// Why a request must be refused, or nil. Only local programs (watcher/enforce.py) call this
+    /// endpoint. Browsers send Origin on every cross-site request, and a DNS-rebinding page arrives
+    /// with its own name in Host, so either one means a web page is calling.
+    public static func refusal(_ req: HTTPRequest) -> String? {
+        if req.headers["origin"] != nil { return "browser requests are not allowed" }
+        if let host = req.headers["host"] {
+            let name = host.split(separator: ":").first.map { $0.lowercased() } ?? ""
+            if name != "127.0.0.1" && name != "localhost" { return "unexpected host" }
+        }
+        return nil
+    }
+
     static let reasons = [200: "OK", 400: "Bad Request", 403: "Forbidden", 404: "Not Found",
                           405: "Method Not Allowed", 413: "Payload Too Large", 500: "Internal Server Error",
                           503: "Service Unavailable"]
@@ -64,7 +76,6 @@ public enum HTTP {
         var head = "HTTP/1.1 \(status) \(reasons[status] ?? "Status")\r\n"
         head += "Content-Type: application/json\r\n"
         head += "Content-Length: \(body.count)\r\n"
-        head += "Access-Control-Allow-Origin: *\r\n"
         head += "Connection: close\r\n\r\n"
         return Data(head.utf8) + body
     }
