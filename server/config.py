@@ -10,15 +10,19 @@ import os
 from dataclasses import dataclass
 
 # --- Lemonade -----------------------------------------------------------------
-# 127.0.0.1, not localhost: on Windows "localhost" tries ::1 first and an IPv4-only listener costs
-# 1-2 s per new connection. lemonade.py falls back to localhost once if 127.0.0.1 refuses.
+# 127.0.0.1, not localhost: "localhost" may try ::1 first (Windows always does) and an IPv4-only
+# listener then costs 1-2 s per new connection. lemonade.py falls back to localhost once if 127.0.0.1 refuses.
 LEMONADE_URL = os.environ.get("GREMLIN_LEMONADE_URL", "http://127.0.0.1:13305/api/v1")
 LEMONADE_TIMEOUT = 30.0
 
-ROAST_MODEL = "Qwen3.5-4B-GGUF"          # roast writer + talk-back + prompted judge
-PROMPTED_JUDGE_MODEL = "Qwen3.5-4B-GGUF"
-STT_MODEL = "Whisper-Base"               # accepts WAV only
-TTS_MODEL = "kokoro-v1"
+# Lemonade model names, as `lemonade list` shows them on macOS (Apple Silicon: llama.cpp,
+# whisper.cpp and Kokoro all on Metal). On an 8 GB Mac the 4B is the tight part; the lighter
+# fallback is GREMLIN_ROAST_MODEL=Qwen3.5-2B-GGUF (2.0 GB instead of 3.6 GB).
+ROAST_MODEL = os.environ.get("GREMLIN_ROAST_MODEL", "Qwen3.5-4B-GGUF")   # roast writer + talk-back
+# The prompted judge follows the roast model unless set on its own, so one LLM stays loaded.
+PROMPTED_JUDGE_MODEL = os.environ.get("GREMLIN_PROMPTED_JUDGE_MODEL", ROAST_MODEL)
+STT_MODEL = os.environ.get("GREMLIN_STT_MODEL", "Whisper-Base")          # accepts WAV only
+TTS_MODEL = os.environ.get("GREMLIN_TTS_MODEL", "kokoro-v1")
 VOICE = os.environ.get("GREMLIN_VOICE", "bm_fable")  # Inky: young, British, unhurried
 VOICE_SPEED = 1.1
 
@@ -27,7 +31,8 @@ VOICE_SPEED = 1.1
 JUDGE = os.environ.get("GREMLIN_JUDGE", "prompted")
 
 # Gremlin-Judge (B5). Filled in at the 15:00 decision from the model card.
-# File on disk in C:\gremlin\models -> name is "extra.<filename without .gguf>".
+# GGUF on disk in ~/inky/models, with `lemonade config set extra_models_dir=$HOME/inky/models`
+# -> its Lemonade name is "extra.<filename without .gguf>".
 GREMLIN_JUDGE_MODEL = os.environ.get("GREMLIN_JUDGE_MODEL", "extra.gremlin-judge")
 # Exact prompt the model was trained on. {input} is the input JSON (task, device, app, title, minute).
 GREMLIN_JUDGE_SYSTEM = os.environ.get("GREMLIN_JUDGE_SYSTEM", "")

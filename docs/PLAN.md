@@ -1,6 +1,6 @@
 # Inky: build plan
 
-**Goal at 17:15:** a live demo where a teammate opens TikTok, the phone in their hand talks back and jumps away, the laptop Inky roasts a YouTube tab while leaving the lecture video alone, and a table proves our own model judges distraction better than keyword rules and faster than a general model. Every model runs in AMD Lemonade on one laptop, with the internet off.
+**Goal at 17:15:** a live demo where a teammate opens TikTok, the phone in their hand talks back and jumps away, the laptop Inky roasts a YouTube tab while leaving the lecture video alone, and a table proves our own model judges distraction better than keyword rules and faster than a general model. Every model runs in AMD Lemonade on one MacBook, with the internet off.
 
 This is the how. The what-and-why is in the [README](../README.md). The model's objective is separate, in [`training/OBJECTIVE.md`](../training/OBJECTIVE.md).
 
@@ -60,7 +60,7 @@ Apple Watch, messages to an accountability friend, extra personalities, language
 
 | Role | Owns | Name |
 |---|---|---|
-| **A. Watchers + enforcement** | Laptop watcher, window minimiser, iPhone Shortcuts, NFC tag, Focus mode, the phone network link | |
+| **A. Watchers + enforcement** | Mac window watcher and minimiser (Inky.app, with the Python fallback), iPhone Shortcuts, NFC tag, Focus mode, the phone network link | |
 | **B. Brain** | Inky server, state machine, judge, escalation, memory, allowlist, evaluation, swapping in Gremlin-Judge | |
 | **C. Voice** | Speech to text, text to speech, the roast and talk-back prompts, latency | |
 | **D. UI + pitch** | Web UI (laptop and phone), push-to-talk button, comparison slide, demo script, backup video, the pitch | |
@@ -71,57 +71,80 @@ Whoever starts the Gremlin-Judge training (from `training/OBJECTIVE.md`) does it
 
 ## Setup (12:00–12:20)
 
-Everything runs on **one demo laptop** (Windows, AMD Ryzen AI). Other laptops are for writing code; pull and run on the demo laptop at every checkpoint.
+Everything runs on **one demo MacBook (Apple M2, 8 GB, macOS)**. Other laptops are for writing code; pull and run on the demo Mac at every checkpoint.
+
+`scripts/setup.sh` does steps 1 and 2 and is safe to run twice. `scripts/setup.sh --smoke` also loads each model once and tests it. The steps below are what it does, for when something needs doing by hand.
 
 ### 1. Lemonade (C does this, everyone needs it)
 
-Lemonade serves an OpenAI-compatible API at `http://localhost:13305/api/v1`.
+AMD Lemonade runs on Apple Silicon: llama.cpp, whisper.cpp and Kokoro all on the Metal GPU. It serves an OpenAI-compatible API at `http://127.0.0.1:13305/api/v1`.
 
-```powershell
-lemonade pull Qwen3.5-4B-GGUF      # prompted judge + roast writer, 3.6 GB
-lemonade pull Whisper-Base         # speech to text, 0.15 GB
-lemonade pull kokoro-v1            # text to speech, 0.35 GB
+```bash
+brew install --cask lemonade-server     # a .pkg: macOS asks for your password. Installs `lemonade` (CLI) and `lemond` (server)
+lemonade status                         # "Server is running on port 13305"
+nohup lemond >/tmp/lemond.log 2>&1 &    # only if status says it isn't running (or open the Lemonade app)
+lemonade pull Qwen3.5-4B-GGUF           # prompted judge + roast writer, 3.6 GB
+lemonade pull Whisper-Base              # speech to text, 0.15 GB
+lemonade pull kokoro-v1                 # text to speech, 0.35 GB
 lemonade config set max_loaded_models=2
-lemonade status
+lemonade config set extra_models_dir="$HOME/inky/models"   # Gremlin-Judge goes here (B5)
+lemonade list --downloaded
 ```
 
 **`max_loaded_models=2` is not optional.** The default is 1 model per type, so once Gremlin-Judge is in, it and the roast writer would unload each other on every slip and each decision would take seconds. With 2, both language models stay in memory.
 
-Smoke test (PowerShell: use `curl.exe`, not `curl`):
+Smoke test (it loads the models, so run it once, not while someone is demoing):
 
-```powershell
-curl.exe http://localhost:13305/api/v1/chat/completions -H "Content-Type: application/json" -d "{\"model\":\"Qwen3.5-4B-GGUF\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hi in five words\"}],\"enable_thinking\":false,\"max_tokens\":20}"
-curl.exe http://localhost:13305/api/v1/audio/speech -H "Content-Type: application/json" -d "{\"model\":\"kokoro-v1\",\"input\":\"Yo dude, that assignment ain't gonna finish itself.\",\"voice\":\"am_echo\",\"response_format\":\"wav\"}" -o test.wav
+```bash
+curl http://127.0.0.1:13305/api/v1/chat/completions -H "Content-Type: application/json" -d '{"model":"Qwen3.5-4B-GGUF","messages":[{"role":"user","content":"Say hi in five words"}],"enable_thinking":false,"max_tokens":20}'
+curl http://127.0.0.1:13305/api/v1/audio/speech -H "Content-Type: application/json" -d '{"model":"kokoro-v1","input":"Statistics, is it? Lovely.","voice":"bm_fable","response_format":"wav"}' -o test.wav && afplay test.wav
 ```
 
 **Done when** both commands answer and `test.wav` plays.
 
 ### 2. Python
 
-```powershell
-python -m venv .venv; .venv\Scripts\activate
-pip install fastapi "uvicorn[standard]" httpx pywin32 psutil python-multipart
+```bash
+uv venv --python 3.12 .venv         # or: python3 -m venv .venv
+uv pip install --python .venv/bin/python -r requirements.txt    # or: .venv/bin/pip install -r requirements.txt
 ```
 
-`winsound` (built into Python on Windows) plays the audio, so no audio library is needed.
+No pywin32 on the Mac. `afplay` (built into macOS) plays Inky's voice, so no audio library is needed.
 
-### 3. Phone link (A)
+### 3. RAM on 8 GB
 
-The phone must reach `http://<laptop-ip>:8000`.
+Everything shares the M2's 8 GB of unified memory: Qwen3.5-4B (3.6 GB on disk, more once loaded with its context cache), Gremlin-Judge (about 0.5–1 GB), Whisper-Base, Kokoro, Python and a browser. That fits, but only just.
 
-1. Open the Windows firewall for the Inky port (admin PowerShell):
-   ```powershell
-   New-NetFirewallRule -DisplayName "Inky" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow
-   ```
-2. Try the networks in this order and keep the first that works:
-   - **Laptop hotspot** (Settings → Network & internet → Mobile hotspot). The laptop is usually `192.168.137.1`.
-   - **iPhone Personal Hotspot** with the laptop joined. Find the laptop's IP with `ipconfig`.
+- Close everything you don't need for the demo (Docker, Xcode, extra browser windows).
+- If the Mac swaps or a model fails to load, switch to the 2B model. Nothing else changes:
+  ```bash
+  lemonade pull Qwen3.5-2B-GGUF             # 2.0 GB
+  export GREMLIN_ROAST_MODEL=Qwen3.5-2B-GGUF  # the prompted judge follows it
+  scripts/run.sh --demo
+  ```
+
+### 4. Phone link (A)
+
+The phone must reach `http://<mac-ip>:8000`.
+
+1. Try the networks in this order and keep the first that works:
+   - **iPhone Personal Hotspot**, with the Mac joined. The Mac gets a `172.20.10.x` address.
+   - **The same hotspot over a USB cable** (iPhone plugged into the Mac). Immune to a crowded room's Wi-Fi.
+   - **Mac Internet Sharing** (System Settings > General > Sharing). It only shares Wi-Fi out from a wired connection in, so it needs an Ethernet adapter. The Mac is usually `192.168.2.1`.
    - **Venue Wi-Fi.** It often blocks device-to-device traffic.
-3. Test it with a one-action Shortcut: *Get Contents of URL* `http://<laptop-ip>:8000/ping`. Accept the "Local Network" prompt.
+2. Find the Mac's IP with `ipconfig getifaddr en0` (Wi-Fi). `scripts/run.sh` prints every address with the phone URL.
+3. If the macOS firewall is on, click **Allow** when macOS asks whether Python (or Inky) may accept incoming connections. Missed it: System Settings > Network > Firewall > Options, set it to allow.
+4. Test it with a one-action Shortcut: *Get Contents of URL* `http://<mac-ip>:8000/ping`. Accept the "Local Network" prompt.
 
 **Done when** the Shortcut gets `{"ok": true}` back. Write the IP on the whiteboard; every Shortcut uses it.
 
-### 4. Repo
+### 5. macOS permissions (one time)
+
+- **Accessibility** for Inky.app: System Settings > Privacy & Security > Accessibility > switch on Inky. That one grant lets it read window titles and minimise windows. Without it Inky only sees app names and can't enforce.
+- Running the Python fallback instead (`scripts/run.sh --no-app`)? Then the terminal app (Terminal or iTerm) needs that Accessibility switch, and macOS asks once to let it control System Events: click **OK**.
+- **Microphone** for the browser, the first time you hold push-to-talk.
+
+### 6. Repo
 
 `git pull`, create the folders in [Repo layout](#repo-layout), and commit the stubs from [Shared contracts](#shared-contracts) **by 12:20**.
 
@@ -133,14 +156,20 @@ The phone must reach `http://<laptop-ip>:8000`.
 server/
   main.py         FastAPI app: endpoints, serves ui/, background tick        (B)
   session.py      state machine, timers, escalation, allowlist, memory       (B)
-  judge.py        judge(): rules | prompted | inky, with cache            (B)
+  judge.py        judge(): rules | prompted | gremlin, with cache           (B)
   config.py       timings, model names, demo mode                            (B)
   lemonade.py     thin httpx client: chat(), transcribe(), speech()          (C)
-  voice.py        speak() on the laptop, transcribe() for push-to-talk       (C)
+  voice.py        speak() on the Mac (afplay), transcribe() for push-to-talk (C)
   prompts.py      roast and talk-back prompts                                (C)
+mac/
+  Inky.app        menu-bar app: starts the server, watches the front window
+                  natively (Accessibility API), serves /minimise on :8765     (A)
 watcher/
-  laptop.py       foreground-window watcher, posts /event                    (A)
-  enforce.py      minimise_foreground()                                      (A)
+  laptop.py       fallback window watcher (osascript), posts /event          (A)
+  enforce.py      minimise_foreground(): asks Inky.app, else osascript       (A)
+scripts/
+  setup.sh        one-time setup on the Mac                                  (A)
+  run.sh          starts Lemonade, then Inky.app or the Python fallback      (A)
 ui/
   index.html      Inky page for laptop and phone                          (D)
   app.js          polling, push-to-talk, WAV encoding                        (D)
@@ -152,7 +181,7 @@ eval/
   results.md      the table that goes in the README and on the slide         (B)
 ```
 
-Run it: `uvicorn server.main:app --host 0.0.0.0 --port 8000` in one terminal, `python watcher/laptop.py` in another.
+Run it: `scripts/run.sh --demo`. Without Inky.app that's `uvicorn server.main:app --host 0.0.0.0 --port 8000` in one terminal and `.venv/bin/python watcher/laptop.py` in another.
 
 ---
 
@@ -186,8 +215,8 @@ def talk_back(ctx: dict, said: str) -> dict: ...   # {"reply": str, "intent": "e
 def speak(text: str) -> None: ...        # non-blocking, laptop speaker
 def transcribe(wav: bytes) -> str: ...
 
-# watcher/enforce.py (A). Stub: print("minimise")
-def minimise_foreground() -> None: ...
+# watcher/enforce.py (A). Stub: print("minimise") and return False
+def minimise_foreground(expect_app: str | None = None, expect_title: str | None = None) -> bool: ...   # True only if that window really went
 ```
 
 ### HTTP endpoints (server, port 8000)
@@ -249,51 +278,24 @@ Rules:
 
 ## Workstream A: watchers and enforcement
 
-### A1. Laptop watcher (`watcher/laptop.py`), by 12:50
+### A1. Mac window watcher (Inky.app, fallback `watcher/laptop.py`), by 12:50
 
-Poll the foreground window every 500 ms and post whenever the app **or the title** changes (switching YouTube videos inside one tab is the main case).
+Follow the front window and post to `/event` whenever the app **or the title** changes (switching YouTube videos inside one tab is the main case). A change only counts once it has held for about 1 s, so tab flicker and "Loading..." don't reach the judge.
 
-```python
-import time, httpx, psutil, win32gui, win32process
+- **Inky.app** (`mac/`) does it natively with the Accessibility API: the frontmost app, then its focused window's title.
+- **Fallback** when the app isn't running: `watcher/laptop.py`, polling `osascript` (System Events) every 500 ms. Same event, same title cleaning.
+- Titles are cleaned to the `Page - Site` form the training data uses. Inky's own windows (the app, the page, terminals titled Inky) are never activity; holding Inky's page in front posts one `away` event, judged neutral.
 
-SUFFIXES = (" - Google Chrome", " - Microsoft\u200b Edge", " - Microsoft Edge", " — Mozilla Firefox", " - Brave")
-NAMES = {"chrome.exe": "Chrome", "msedge.exe": "Edge", "firefox.exe": "Firefox", "code.exe": "Code",
-         "winword.exe": "Word", "powerpnt.exe": "PowerPoint", "spotify.exe": "Spotify",
-         "discord.exe": "Discord", "slack.exe": "Slack", "steam.exe": "Steam", "explorer.exe": "File Explorer"}
-IGNORE = {"", "Program Manager", "Task Switching"}
-
-last = None
-while True:
-    try:
-        hwnd = win32gui.GetForegroundWindow()
-        title = win32gui.GetWindowText(hwnd)
-        _, pid = win32process.GetWindowThreadProcessId(hwnd)
-        exe = psutil.Process(pid).name().lower()
-        for s in SUFFIXES:
-            title = title.removesuffix(s)
-        if title not in IGNORE and "Inky" not in title and (exe, title) != last:
-            last = (exe, title)
-            app = NAMES.get(exe, exe.removesuffix(".exe").title())
-            httpx.post("http://localhost:8000/event", timeout=5, json={
-                "device": "laptop", "app": app, "title": title, "ts": time.strftime("%Y-%m-%dT%H:%M:%S")})
-    except Exception as e:
-        print("watcher:", e)
-    time.sleep(0.5)
-```
-
-Inky's own page has "Inky" in its title, so Inky never roasts itself.
-
-**Done when** switching between three windows prints three clean events in the server log, without `- Google Chrome`.
+**Done when** switching between three windows prints three clean events in the server log.
 
 ### A2. Minimiser (`watcher/enforce.py`), by 14:30
 
-```python
-import win32gui, win32con
-def minimise_foreground():
-    win32gui.ShowWindow(win32gui.GetForegroundWindow(), win32con.SW_MINIMIZE)
-```
+`minimise_foreground(expect_app, expect_title)` minimises the front window only if it is still the one the server judged, and returns True only if it really went.
 
-The server calls it directly (same machine) at level 2, and on every new off-task window at level 3.
+1. It asks Inky.app first: `POST http://127.0.0.1:8765/minimise` with `{"expect_app", "expect_title"}`, answer `{"minimised": true|false}`, 1.5 s timeout.
+2. If nothing listens on 8765 (Inky.app not running), it reads the front window through `osascript`, checks it matches, and sets `AXMinimized` on it through System Events.
+
+It never minimises Inky itself, never raises, and `GREMLIN_ENFORCE=0` turns it off. The server calls it directly (same machine) at level 2, and on every new off-task window at level 3.
 
 **Done when** calling it with YouTube in front leaves the previous window showing.
 
@@ -303,11 +305,11 @@ Shortcuts app → **Automation** → **+** → **App**. Pick the watched apps: T
 
 Actions of the **open** automation:
 
-1. *Get Contents of URL* `http://<laptop-ip>:8000/phone?app=<App Name>&event=open`. Use the automation's input for the app name if Shortcuts offers it; if not, make one automation per app with the name typed in.
+1. *Get Contents of URL* `http://<mac-ip>:8000/phone?app=<App Name>&event=open`. Use the automation's input for the app name if Shortcuts offers it; if not, make one automation per app with the name typed in.
 2. *Wait* 10 seconds (5 in demo mode).
-3. *Get Contents of URL* `http://<laptop-ip>:8000/phone/verdict?app=<App Name>`.
+3. *Get Contents of URL* `http://<mac-ip>:8000/phone/verdict?app=<App Name>`.
 4. *Get Dictionary Value* `say` → *Speak Text*.
-5. *Get Dictionary Value* `action` → *If* is `bounce` → *Open URLs* `http://<laptop-ip>:8000/` (Inky's page with the angry face and the timer), or *Open App* with your study app.
+5. *Get Dictionary Value* `action` → *If* is `bounce` → *Open URLs* `http://<mac-ip>:8000/` (Inky's page with the angry face and the timer), or *Open App* with your study app.
 
 A second automation, **Is Closed**, for the same apps: *Get Contents of URL* `...&event=close`. It cancels the roast if you closed TikTok within the grace period.
 
@@ -317,7 +319,7 @@ A second automation, **Is Closed**, for the same apps: *Get Contents of URL* `..
 
 Shortcuts → Automation → **NFC** → scan the sticker, name it "Inky" → Run Immediately:
 
-1. *Get Contents of URL* `http://<laptop-ip>:8000/toggle`, method **POST**.
+1. *Get Contents of URL* `http://<mac-ip>:8000/toggle`, method **POST**.
 2. *Get Dictionary Value* `focus` → *If* is `on` → *Set Focus* Do Not Disturb **On**; *Otherwise* → **Off**.
 
 Stick the tag somewhere you have to stand up to reach.
@@ -326,7 +328,7 @@ Stick the tag somewhere you have to stand up to reach.
 
 ### A5. Network rehearsal, by 14:00
 
-Run A3 and A4 on the network chosen in setup step 3, with the demo laptop, in the room. **Done when** it works three times in a row.
+Run A3 and A4 on the network chosen in setup step 4, with the demo Mac, in the room. **Done when** it works three times in a row.
 
 ---
 
@@ -336,7 +338,7 @@ Run A3 and A4 on the network chosen in setup step 3, with the demo laptop, in th
 
 FastAPI with every endpoint from the [contract](#http-endpoints-server-port-8000) returning stub data, `ui/` mounted at `/`, and a background task that calls `session.tick()` every 250 ms.
 
-**Done when** `curl.exe localhost:8000/state` answers and the phone `/ping` works.
+**Done when** `curl 127.0.0.1:8000/state` answers and the phone `/ping` works.
 
 ### B2. Prompted judge (`server/judge.py`), by 12:50
 
@@ -377,10 +379,10 @@ States: `idle → awaiting_task → focus ⇄ break`, plus `bargain` and `report
 
 If training delivered a GGUF:
 
-- **File on disk:** put it in `C:\inky\models\` and run `lemonade config set extra_models_dir="C:\inky\models"`. Its name is `extra.<filename without .gguf>`.
+- **File on disk:** put it in `~/inky/models/` (setup already ran `lemonade config set extra_models_dir="$HOME/inky/models"`). Lemonade lists it as `extra.<filename without .gguf>`, e.g. `extra.gremlin-judge`. Check with `lemonade list`.
 - **On Hugging Face:** `lemonade pull user.GremlinJudge --checkpoint main <org>/<repo>:<file>.gguf --recipe llamacpp`.
 
-Set the model name and its exact prompt template (from the model card) in `config.py` and run `eval/run_eval.py`. Use Gremlin-Judge live **only if it meets the targets in the objective**. Either way, the table goes in the README and on the slide.
+Set the model name and its exact prompt template (from the model card) with `GREMLIN_JUDGE_MODEL`, `GREMLIN_JUDGE_SYSTEM` and `GREMLIN_JUDGE_TEMPLATE` (see `server/config.py`) and run `eval/run_eval.py`. Use Gremlin-Judge live **only if it meets the targets in the objective**. Either way, the table goes in the README and on the slide.
 
 ---
 
@@ -388,29 +390,17 @@ Set the model name and its exact prompt template (from the model card) in `confi
 
 ### C1. Lemonade client (`server/lemonade.py`), by 12:40
 
-One `httpx.Client(base_url="http://localhost:13305/api/v1", timeout=30)`:
+One `httpx.Client(base_url="http://127.0.0.1:13305/api/v1", timeout=30)`:
 
 - `chat(model, messages, **kw)` → text. Always send `enable_thinking: false`.
 - `transcribe(wav_bytes)` → `POST /audio/transcriptions`, multipart `file` (WAV only), `model=Whisper-Base`, `response_format=text`.
 - `speech(text)` → `POST /audio/speech` with `{"model": "kokoro-v1", "input": text, "voice": VOICE, "speed": 1.1, "response_format": "wav"}` → WAV bytes.
 
-### C2. Speaking on the laptop (`server/voice.py`), by 12:50
+### C2. Speaking on the Mac (`server/voice.py`), by 12:50
 
-```python
-import threading, winsound
-from server.lemonade import speech
+`speak(text)` returns at once. A player thread fetches the WAV from Kokoro and plays it with `afplay`, one line at a time, so Inky never talks over himself. Repeated lines come from a cache.
 
-_lock = threading.Lock()
-
-def speak(text):
-    def run():
-        wav = speech(text)
-        with _lock:                      # never talk over itself
-            winsound.PlaySound(wav, winsound.SND_MEMORY)
-    threading.Thread(target=run, daemon=True).start()
-```
-
-Pick the voice by ear before 13:00: try `am_echo`, `am_michael`, `bm_george` and `af_sky`, and choose the funniest one that's still clear in a noisy room. Set the Bluetooth speaker as the Windows default output.
+Pick the voice by ear before 13:00: try `bm_fable`, `bm_george`, `am_echo` and `am_michael`, and choose the funniest one that's still clear in a noisy room. Set the Bluetooth speaker as the Mac's output: System Settings > Sound > Output.
 
 **Done when** `speak("MrBeast is not on the syllabus.")` plays on the speaker in under 1.5 s.
 
@@ -423,7 +413,7 @@ System prompt, roughly:
 
 User message: `{"task", "device", "app", "title", "minute", "minutes_left", "level", "slips_today", "same_app_slips", "last_excuse", "supportive"}`.
 
-Settings: `Qwen3.5-4B-GGUF`, `temperature: 0.9`, `max_tokens: 50`. Post-process: strip quotes, and cut after the first sentence if it rambles.
+Settings: `Qwen3.5-4B-GGUF` (or `GREMLIN_ROAST_MODEL`), `temperature: 0.9`, `max_tokens: 50`. Post-process: strip quotes, and cut after the first sentence if it rambles.
 
 Also write: praise lines, the bargain offer, the greeting, the break-over callback and the report card (same model, short prompts).
 
@@ -474,9 +464,9 @@ It must also look right on the phone, because that's where the phone bounces to:
 
 ### D2. Push-to-talk, by 14:00
 
-Hold the button, or hold Space on the laptop. Record with `getUserMedia`, downsample to 16 kHz mono, **encode WAV in JavaScript** (about 30 lines; Lemonade's Whisper accepts WAV only), and on release `POST /talk` with the file. Show `heard` and `reply` under Inky.
+Hold the button, or hold Space on the Mac. Record with `getUserMedia`, downsample to 16 kHz mono, **encode WAV in JavaScript** (about 30 lines; Lemonade's Whisper accepts WAV only), and on release `POST /talk` with the file. Show `heard` and `reply` under Inky.
 
-Browsers allow the microphone only on `localhost` or HTTPS, so push-to-talk lives on the laptop. The phone page shows the text box instead.
+Browsers allow the microphone only on `localhost` or HTTPS, so push-to-talk lives on the Mac. The phone page shows the text box instead.
 
 **Done when** holding Space and saying "it's for the lecture" shows the transcript and plays a reply.
 
@@ -493,8 +483,8 @@ Browsers allow the microphone only on `localhost` or HTTPS, so push-to-talk live
 
 | Time | A: Watchers | B: Brain | C: Voice | D: UI + pitch |
 |---|---|---|---|---|
-| **12:00–12:20** | Setup step 3: firewall, network, `/ping` Shortcut | Repo layout, contracts and stubs committed; training started | Setup step 1: Lemonade models and smoke tests | Page skeleton polling the stub `/state` |
-| **12:20–13:00** | A1 laptop watcher | B1 server, B2 prompted judge | C1 client, C2 `speak()`, pick the voice | D1 timer, task, activity chip |
+| **12:00–12:20** | Setup steps 4–5: network, firewall, Accessibility, `/ping` Shortcut | Repo layout, contracts and stubs committed; training started | Setup step 1: Lemonade models and smoke tests | Page skeleton polling the stub `/state` |
+| **12:20–13:00** | A1 window watcher | B1 server, B2 prompted judge | C1 client, C2 `speak()`, pick the voice | D1 timer, task, activity chip |
 | **13:00** | **Checkpoint M1** | | | |
 | **13:00–14:00** | A3 phone automations, A4 NFC + Focus, A5 rehearsal | B3 state machine | C3 roast prompt and fixed lines | D1 finish, D2 push-to-talk |
 | **14:00** | **Checkpoint M2** | | | |
@@ -507,7 +497,7 @@ Browsers allow the microphone only on `localhost` or HTTPS, so push-to-talk live
 
 ## Checkpoints
 
-Every checkpoint runs on the demo laptop, with the real speaker, in the room.
+Every checkpoint runs on the demo Mac, with the real speaker, in the room.
 
 **M1 (13:00): a laptop slip is roasted out loud.**
 Session started from the UI with the typed task "Statistics assignment". Open "Linear regression explained" on YouTube: nothing. Open "MrBeast": a spoken line about MrBeast within about 10 s. **If not:** the next hour is fixing this, not starting the phone.
@@ -515,14 +505,14 @@ Session started from the UI with the typed task "Statistics assignment". Open "L
 **M2 (14:00): the phone loop works.**
 An NFC tap starts the session and Focus. Open TikTok on the phone: the phone and the laptop speak, and the phone bounces at the second slip. Close TikTok fast: silence. **If not:** start sessions from the UI button instead of NFC, and keep working on the automations.
 
-**M3 (15:00): the full demo script runs end to end, once, with the laptop's internet off.**
+**M3 (15:00): the full demo script runs end to end, once, with the Mac's internet off.**
 Including push-to-talk, enforcement, the bargain and the report. **Feature freeze.** Anything not working now is cut from the demo, not fixed.
 
 ---
 
 ## Demo script
 
-3 minutes. Bluetooth speaker, demo mode on, laptop internet off.
+3 minutes. Bluetooth speaker, demo mode on, the Mac's internet off, `scripts/run.sh --demo` started 5 minutes before.
 
 | Time | Beat | What happens |
 |---|---|---|
@@ -531,12 +521,12 @@ Including push-to-talk, enforcement, the bargain and the report. **Feature freez
 | 0:35 | Context | Open "Linear regression explained" on YouTube: the chip goes green and Inky stays quiet. Open "MrBeast": the chip goes red. *"MrBeast is not on the syllabus."* "A site blocker can't tell those apart. Our model can." |
 | 1:10 | Phone slip | A teammate opens TikTok. The phone says *"TikTok? Minute 4? Nope,"* and jumps to Inky's angry face. Hold Space: "It's for research!" → *"Research. On TikTok. At minute 4. Sure."* |
 | 1:50 | Judge's turn | Invite a judge to open a distracting site. Roast; on the second try the window minimises. |
-| 2:20 | Proof | Comparison slide: rules vs prompted 4B vs Gremlin-Judge. "Four models, all served by AMD Lemonade on this laptop. No internet." |
+| 2:20 | Proof | Comparison slide: rules vs prompted 4B vs Gremlin-Judge. "Four models, all served by AMD Lemonade on this MacBook. No internet." |
 | 2:45 | Close | Tap the tag: Inky bargains; tap again and it reads the report card. "No camera, no cloud, no subscription. Your laptop is the brain; your phone is the remote." |
 
 **Backup:** if something fails, say "here's the run from 16:15" and play the video from the same beat.
 
-**Offline proof:** switch the laptop's internet off at the start. If the phone link is the laptop's hotspot and it won't run without internet, do the laptop beats in airplane mode, turn the hotspot on only for the phone beat, and say so plainly.
+**Offline proof:** nothing in Inky needs the internet; only the phone link needs a network. The Mac's link to the phone is the iPhone's Personal Hotspot, which iOS ties to cellular data, so the Mac could reach the internet through it. To show it's local: do the laptop beats with the Mac's Wi-Fi off, join the hotspot (or plug in the USB cable) only for the phone beat, and say so plainly.
 
 ---
 
@@ -545,14 +535,18 @@ Including push-to-talk, enforcement, the bargain and the report. **Feature freez
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | Training not finished by 15:00 | Medium | Medium | Inky runs on the prompted 4B from 12:50; the table shows what Gremlin-Judge reached |
-| Phone can't reach the laptop | High | High | Firewall rule, hotspot, `/ping` test at 12:20; fallback is the laptop-only demo plus the phone view of the UI |
+| Phone can't reach the Mac | High | High | iPhone Personal Hotspot (USB cable if Wi-Fi is crowded), firewall allowed, `/ping` test at 12:20; fallback is the Mac-only demo plus the phone view of the UI |
+| Accessibility not granted (or reset after a rebuild of Inky.app) | High | High | Grant it in setup step 5 and check the watcher prints real titles at every checkpoint. A rebuilt app can lose the grant: switch it off and on again. Without it Inky sees app names only and can't minimise |
+| 8 GB RAM pressure: swapping, slow lines, a model fails to load | Medium | High | Close other apps; watch Activity Monitor > Memory at M3. Fallback: `GREMLIN_ROAST_MODEL=Qwen3.5-2B-GGUF` (setup step 3) |
+| Lemonade cold load on stage (first call loads the model: seconds) | Medium | High | Start `scripts/run.sh` 5 minutes early; the server warms every model at session start (C5). Do a full rehearsal right before going on |
+| After a reboot a different Lemonade answers (the .pkg's system service, which may keep models in another folder) | Low | High | `scripts/run.sh` checks the three models are downloaded and warns. Don't reboot the demo Mac after M3; if you must, run `lemonade list --downloaded` before going on |
 | Judge and roast model unload each other | High without the fix | High | `lemonade config set max_loaded_models=2` in setup |
-| Cold model load on stage | Medium | High | Warm every model at session start (C5) |
+| Inky.app not running or crashed | Low | Medium | `scripts/run.sh --no-app` runs the server and the osascript watcher from a terminal (that terminal needs Accessibility) |
 | Whisper rejects the audio | Medium | Medium | Encode 16 kHz mono WAV in the browser; the text box is the fallback |
-| Noisy room breaks speech to text | Medium | Medium | Speak close to the laptop mic; text box fallback |
+| Noisy room breaks speech to text | Medium | Medium | Speak close to the Mac's mic; text box fallback |
 | A false accusation on stage | Medium | High | `neutral` never roasted, grace periods, rehearse the exact titles; never demo an untested title |
 | Shortcuts asks for confirmation | Medium | Medium | Every automation on Run Immediately with the notification off; retest after any iOS prompt |
-| Speaker inaudible | High | High | Bluetooth speaker as the default output, tested in the room at 16:00 |
+| Speaker inaudible | High | High | Bluetooth speaker as the Mac's sound output, tested in the room at 16:00 |
 | Model download at the venue | High | High | All models pulled in setup, before the Wi-Fi gets crowded |
 | A last-minute change breaks the demo | High | High | Freeze at 15:00; nothing pushed after 16:45 |
 
@@ -566,8 +560,8 @@ Including push-to-talk, enforcement, the bargain and the report. **Feature freez
 | "Why train a model instead of a keyword list?" | The hard cases are the same platform with opposite verdicts. Our held-out table shows exactly which rows keyword rules get wrong. |
 | "Why not just use the 4B model?" | It works, and it's our fallback. Gremlin-Judge makes the same call at a fraction of the size and time, which matters because it runs on every tab switch, all day. |
 | "Why not a cloud model?" | It would see every app you open all day, cost money on every switch, and stop working offline. |
-| "Where does the AI run?" | Every model runs in AMD Lemonade on this laptop: judge, roast writer, Whisper and Kokoro. The phone runs nothing; it's a remote. |
-| "Where's the NPU?" | Lemonade can run Whisper on the Ryzen AI NPU on Windows; the language models run on the iGPU through llama.cpp. The point is that the whole loop fits on one AMD laptop. |
+| "Where does the AI run?" | Every model runs in AMD Lemonade on this MacBook: judge, roast writer, Whisper and Kokoro. The phone runs nothing; it's a remote. |
+| "Where's the NPU?" | Not on this machine. AMD Lemonade is our local AI server; on this Mac it runs everything on the Apple GPU through Metal. Inky only talks to Lemonade's API, so the same code runs on a Ryzen AI laptop, where Lemonade puts the models on the iGPU and can run Whisper on the NPU. We haven't benchmarked that here. |
 | "Doesn't roasting hurt people with ADHD?" | It roasts behaviour, never the person, and "rough day" switches it to supportive. The tone rules are in the prompt, and `neutral` is never roasted. |
 | "Does it work away from the laptop?" | Today the phone needs the same network. The roadmap has a private device-to-device tunnel and an Android app. |
 | "Is this a business?" | Focus apps are an established paid category. Inky is private, cross-device and conversational, with no cloud model to pay for per user. |

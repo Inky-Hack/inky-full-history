@@ -1,3 +1,6 @@
+# LEGACY / OPTIONAL: Windows only. The demo runs on the MacBook: use scripts/setup.sh and scripts/run.sh.
+# Kept for running Inky on a Windows (AMD Ryzen AI) laptop; not maintained for the demo.
+#
 # Start Inky on the demo laptop: server and watcher in two windows, then print the phone URL.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\run.ps1          # normal timings

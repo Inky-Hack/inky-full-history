@@ -1,6 +1,6 @@
 # Inky
 
-**A personal trainer for your attention span.** Inky is a small drop of ink with two white eyes that lives on your laptop, watches what you do on your laptop *and* your phone, and talks you back to work out loud. The decisions are made by our own trained model. Everything runs on-device on AMD Lemonade.
+**A personal trainer for your attention span.** Inky is a small drop of ink with two white eyes that lives on your laptop, watches what you do on your laptop *and* your phone, and talks you back to work out loud. The decisions are made by our own trained model. Everything runs on-device on AMD Lemonade. Our demo machine is a MacBook (Apple M2, 8 GB).
 
 No camera. No screenshots. No cloud. No token bill.
 
@@ -76,7 +76,7 @@ Inky is a drop of ink: the smart friend one year ahead of you at uni. Warm, a li
 | Reason | Detail |
 |---|---|
 | **Privacy** | Inky sees app names and window titles from two devices, all day. That's a diary. It stays on the laptop: no camera, no screenshots, no page content, no network calls outside your own desk. |
-| **Cost** | An agent that judges every app switch all day would cost real money in cloud tokens. On an AMD AI PC you pay once for the laptop. That's AMD's "agent computer" idea ([AMD](https://www.amd.com/en/blogs/2026/agent-computers-pay-once-for-cloud-grade-intelligence.html)). |
+| **Cost** | An agent that judges every app switch all day would cost real money in cloud tokens. On a laptop you already own, each decision costs nothing. That's AMD's "agent computer" idea: pay once for the machine ([AMD](https://www.amd.com/en/blogs/2026/agent-computers-pay-once-for-cloud-grade-intelligence.html)). |
 | **Latency** | The roast has to land while the phone is still in your hand. A small local judge decides in milliseconds. |
 | **Offline** | It works in a library with bad Wi-Fi, on a train, or on stage with the internet switched off. The phone talks to the laptop over the local network or a hotspot. |
 
@@ -89,18 +89,18 @@ flowchart LR
     PA["Speak Text<br/>Open study app"]
   end
   NFC["NFC tag"] --> TOG["Shortcut: toggle session<br/>+ iOS Focus mode"]
-  subgraph LAPTOP["AMD Ryzen AI laptop"]
-    WW["Window watcher<br/>app + window title"]
+  subgraph LAPTOP["MacBook (Apple M2)"]
+    WW["Inky.app window watcher<br/>app + window title<br/>(Accessibility API)"]
     PTT["Push-to-talk mic"]
     SRV["Inky server (FastAPI)<br/>session, Pomodoro, escalation,<br/>grace periods, allowlist, memory"]
-    subgraph LEM["AMD Lemonade on localhost"]
+    subgraph LEM["AMD Lemonade on localhost (Metal GPU)"]
       J["Gremlin-Judge<br/>on_task / off_task / neutral"]
       R["Qwen3.5-4B<br/>writes the roast"]
       STT["Whisper<br/>speech to text"]
       TTS["Kokoro<br/>Inky's voice"]
     end
     UI["Inky web UI<br/>timer, mood, report card"]
-    MIN["Window minimiser"]
+    MIN["Inky.app window minimiser"]
     SPK["Speaker"]
   end
   SC -- "HTTP over LAN / hotspot" --> SRV
@@ -114,6 +114,8 @@ flowchart LR
   SRV --> MIN
   SRV -- "line to speak + action" --> PA
 ```
+
+**One Accessibility grant.** Inky.app is a small menu-bar app (`mac/`). It starts the Python server, follows the front window with the macOS Accessibility API and minimises it when the server asks (`POST 127.0.0.1:8765/minimise`). If the app isn't running, `watcher/laptop.py` and `watcher/enforce.py` do the same jobs through `osascript`.
 
 **Two models, two jobs.** Gremlin-Judge runs on *every* activity change, so it has to be tiny and fast. The roast writer only wakes up after a slip, so it can be a bigger, more creative general model. *"Our tiny model decides in milliseconds. The bigger local model only wakes up to roast you."*
 
@@ -157,14 +159,40 @@ Internal event, from either device:
 
 ## How we use the AMD stack
 
-| Component | Served by | Target device | Why |
+| Component | Served by | Device on our MacBook (Apple M2) | Why |
 |---|---|---|---|
-| Gremlin-Judge | AMD Lemonade (`/api/v1/chat/completions`) | CPU or iGPU | Runs on every app switch; small enough to be instant |
-| Roast writer: Qwen3.5-4B | AMD Lemonade (`/api/v1/chat/completions`) | iGPU (llama.cpp) | Creative lines only after a slip |
-| Speech to text: Whisper | AMD Lemonade (`/api/v1/audio/transcriptions`) | NPU on Windows Ryzen AI; GPU or CPU otherwise | Push-to-talk excuses |
-| Inky's voice: Kokoro | AMD Lemonade (`/api/v1/audio/speech`) | CPU | The roast, out loud |
+| Gremlin-Judge (our GGUF) | AMD Lemonade, llama.cpp (`/api/v1/chat/completions`) | Metal GPU | Runs on every app switch; small enough to be instant |
+| Roast writer: `Qwen3.5-4B-GGUF` | AMD Lemonade, llama.cpp (`/api/v1/chat/completions`) | Metal GPU | Creative lines only after a slip |
+| Speech to text: `Whisper-Base` | AMD Lemonade, whisper.cpp (`/api/v1/audio/transcriptions`) | Metal GPU | Push-to-talk excuses |
+| Inky's voice: `kokoro-v1` | AMD Lemonade, Kokoro (`/api/v1/audio/speech`) | Metal GPU | The roast, out loud |
 
 One local server, four models, three kinds of AI (classification, generation, speech both ways), all on one laptop. The phone is a remote control for that laptop, which is the "your PC is your private AI server" idea that Lemonade is built around ([Lemonade](https://github.com/lemonade-sdk/lemonade)).
+
+Inky only talks to Lemonade's OpenAI-compatible API, so nothing in our code is Mac-specific on the AI side. On a Ryzen AI laptop the same server runs the same model names on the iGPU, and Lemonade can run Whisper on the NPU. Moving the roast writer to the NPU would mean pointing one setting at Lemonade's NPU build of the model (`GREMLIN_ROAST_MODEL=Qwen3.5-4B-NPU`); we haven't tested that. The demo runs on the MacBook we brought.
+
+## Run it (macOS, Apple Silicon)
+
+```bash
+scripts/setup.sh           # installs AMD Lemonade (brew cask, asks for your password), .venv, models
+scripts/setup.sh --smoke   # once: loads each model and checks chat, voice and speech to text
+scripts/run.sh --demo      # Lemonade + Inky.app (or the Python fallback), prints the phone URL
+```
+
+By hand, the Lemonade part is:
+
+```bash
+brew install --cask lemonade-server            # a .pkg: macOS asks for your password
+lemonade status                                # "Server is running on port 13305"; if not: nohup lemond >/tmp/lemond.log 2>&1 &
+lemonade pull Qwen3.5-4B-GGUF                  # roast writer + prompted judge, 3.6 GB
+lemonade pull Whisper-Base                     # speech to text, 0.15 GB
+lemonade pull kokoro-v1                        # Inky's voice, 0.35 GB
+lemonade config set max_loaded_models=2        # judge and roast writer stay loaded together
+lemonade config set extra_models_dir="$HOME/inky/models"   # Gremlin-Judge .gguf goes here -> extra.<file name>
+```
+
+**8 GB of RAM is tight.** The 4B model, Gremlin-Judge, Whisper, Kokoro, Python and a browser all share the M2's 8 GB. If the Mac starts swapping, use the 2B model: `lemonade pull Qwen3.5-2B-GGUF`, then `export GREMLIN_ROAST_MODEL=Qwen3.5-2B-GGUF` before `scripts/run.sh`.
+
+The full setup, including the phone link and the macOS permissions, is in [`docs/PLAN.md`](docs/PLAN.md#setup-1200-1220).
 
 ## Gremlin-Judge: our own model
 
@@ -196,7 +224,7 @@ The full objective, label policy and success targets are in [`training/OBJECTIVE
 |---|---|
 | **Innovation** | The insight (relevance, not blocklists); one brain, two devices, no phone app; enforcement by voice and action |
 | **Technical depth** | Gremlin-Judge and its held-out evaluation; the two-model split; the cross-device event contract; the session state machine |
-| **Use of AMD tech** | Every model served locally by AMD Lemonade; the laptop as a private AI server; an internet-off demo |
+| **Use of AMD tech** | Every model, our own included, served locally by AMD Lemonade; the laptop as a private AI server; an internet-off demo |
 | **Impact** | ADHD and procrastination; the 1,963-upvote request for exactly this; privacy-first design |
 | **Execution** | The live demo: a phone that talks back and jumps away from TikTok; the scope we cut on purpose ([`docs/PLAN.md`](docs/PLAN.md)) |
 
@@ -209,8 +237,10 @@ training/OBJECTIVE.md     what Gremlin-Judge must learn, label policy, success t
 training/seed_examples.jsonl   gold examples given to training
 training/heldout_eval.jsonl    test set the model never sees
 server/                   Inky server (FastAPI): session, escalation, Lemonade calls   (built during the hack)
-watcher/                  laptop active-window watcher and window minimiser              (built during the hack)
+mac/                      Inky.app: menu-bar app, starts the server, native window watcher + minimiser
+watcher/                  fallback window watcher and minimiser (osascript on the Mac)   (built during the hack)
 ui/                       Inky web UI, also usable on the phone                       (built during the hack)
+scripts/                  setup.sh and run.sh for the Mac (the .ps1 files are the old Windows path)
 phone/                    iPhone Shortcuts setup guide                                   (built during the hack)
 eval/                     comparison script: rules vs 4B vs Gremlin-Judge                (built during the hack)
 ```

@@ -1,3 +1,6 @@
+# LEGACY / OPTIONAL: Windows only. The demo runs on the MacBook: use scripts/setup.sh and scripts/run.sh.
+# Kept for running Inky on a Windows (AMD Ryzen AI) laptop; not maintained for the demo.
+#
 # Inky one-time setup on the demo laptop (Windows, AMD Ryzen AI).
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\setup.ps1              # everything

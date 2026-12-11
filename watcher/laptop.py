@@ -5,9 +5,11 @@
 
 Polls the front window every 500 ms. An event is posted when the app OR the title
 changes and the new (app, title) has been stable for two polls, so tab-switch flicker
-and "Loading..." don't spam the judge. Windows backend: pywin32 + psutil. Any other
-OS (the dev Mac): osascript. The pure parts (clean_title, friendly_app, is_ignored,
-Debouncer) carry no OS imports and are unit-tested in tests/test_watcher.py.
+and "Loading..." don't spam the judge. macOS backend: osascript (System Events); on the
+demo Mac, Inky.app watches windows natively and this script is the fallback for when
+the app isn't running. Windows backend: pywin32 + psutil. The pure parts (clean_title,
+friendly_app, is_ignored, Debouncer) carry no OS imports and are unit-tested in
+tests/test_watcher.py.
 
 Event contract (docs/PLAN.md "Activity event"):
     {"device": "laptop", "app": "Chrome", "title": "Page - Site", "ts": "2026-12-11T14:12:03"}
@@ -353,17 +355,38 @@ class WindowsBackend:
         return exe, title, cls
 
 
+# The front window on macOS: the frontmost process and its focused window's title
+# (window 1 if the app doesn't report a focused window). watcher/enforce.py's osascript
+# fallback picks the window the same way, so what it checks is what the watcher saw.
+# Window titles need Accessibility permission for whatever runs this (Terminal, iTerm,
+# Inky.app's Python child); without it the title comes back "".
+MAC_FRONT_WINDOW = """
+    set w to missing value
+    try
+        set w to value of attribute "AXFocusedWindow" of p
+    end try
+    if w is missing value then
+        try
+            set w to window 1 of p
+        end try
+    end if
+"""
 _MAC_FRONT = """
 tell application "System Events"
     set p to first application process whose frontmost is true
     set n to name of p
     set t to ""
-    try
-        set t to name of window 1 of p
-    end try
+""" + MAC_FRONT_WINDOW + """
+    if w is not missing value then
+        try
+            set t to value of attribute "AXTitle" of w
+        end try
+    end if
 end tell
-return n & linefeed & t
+if t is missing value then set t to ""
+return n & linefeed & (t as text)
 """
+_MAC_AX_ON = 'tell application "System Events" to return UI elements enabled'
 _MAC_TAB = {  # only asked when System Events gave no title (no Accessibility permission)
     "Google Chrome": 'tell application "Google Chrome" to return title of active tab of front window',
     "Brave Browser": 'tell application "Brave Browser" to return title of active tab of front window',
@@ -371,10 +394,16 @@ _MAC_TAB = {  # only asked when System Events gave no title (no Accessibility pe
     "Arc": 'tell application "Arc" to return title of active tab of front window',
     "Safari": 'tell application "Safari" to return name of current tab of front window',
 }
+AX_HINT = ("watcher: no window titles, so Inky only sees app names. Give the app running this "
+           "(Terminal, iTerm or Inky.app) Accessibility access: System Settings > Privacy & Security "
+           "> Accessibility, switch it on, then restart it.")
 
 
 class MacBackend:
-    """Dev aid: front app + window title through osascript."""
+    """macOS: front app + window title through osascript (System Events).
+
+    The fallback watcher when Inky.app (which watches natively) isn't running.
+    """
 
     def __init__(self) -> None:
         self._warned = False
@@ -386,17 +415,31 @@ class MacBackend:
             raise RuntimeError(r.stderr.strip() or "osascript failed")
         return r.stdout.rstrip("\n")
 
+    def _check_access(self) -> None:
+        """Print the Accessibility hint once, if System Events says UI scripting is off."""
+        if self._warned:
+            return
+        self._warned = True
+        try:
+            on = self._osa(_MAC_AX_ON).strip().lower() == "true"
+        except Exception:
+            on = False
+        if not on:
+            print(AX_HINT, flush=True)
+
     def read(self) -> tuple[str, str, str] | None:
         out = self._osa(_MAC_FRONT)
         app, _, title = out.partition("\n")
+        app, title = app.strip(), title.strip()
         if not title and app in _MAC_TAB:
             try:
-                title = self._osa(_MAC_TAB[app])
+                title = self._osa(_MAC_TAB[app]).strip()
             except Exception:
-                if not self._warned:
-                    self._warned = True
-                    print("watcher: no window titles. Give your terminal Accessibility access "
-                          "(System Settings > Privacy & Security > Accessibility).", flush=True)
+                pass
+        if not title and app and app.lower() not in IGNORE_EXES:
+            self._check_access()
+        if app and SELF_RE.search(app) and not SELF_RE.search(title):
+            title = "Inky"          # Inky.app's own window (or its menu) in front: that's "away", never activity
         return app, title, ""
 
 

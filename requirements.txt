@@ -2,6 +2,7 @@ fastapi
 uvicorn[standard]
 httpx
 python-multipart
-pywin32; sys_platform == "win32"
-psutil
 pytest
+# Windows-only: the pywin32 window watcher/minimiser. On the Mac, Inky.app (or osascript) does that.
+pywin32; sys_platform == "win32"
+psutil; sys_platform == "win32"

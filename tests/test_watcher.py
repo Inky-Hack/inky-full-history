@@ -302,7 +302,7 @@ def test_debounce_loading_waits_longer():
 # --- enforce --------------------------------------------------------------------------
 
 def test_enforce_imports_and_never_raises(capsys, monkeypatch):
-    monkeypatch.delenv("GREMLIN_ENFORCE_MAC", raising=False)
+    monkeypatch.setenv("GREMLIN_ENFORCE", "0")          # never touch a real window on the dev Mac
     enforce = importlib.import_module("watcher.enforce")
     if not enforce._WIN:
         assert enforce.minimise_foreground() is False
@@ -400,19 +400,187 @@ def test_enforce_never_raises(win, monkeypatch):
     assert enforce.minimise_foreground("Chrome", "x") is False
 
 
-def test_enforce_mac_path(monkeypatch):
+# --- enforce on macOS: Inky.app first, osascript fallback ---------------------------------
+
+class FakeResp:
+    def __init__(self, status=200, body=None):
+        self.status_code, self._body = status, body
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise RuntimeError(f"HTTP {self.status_code}")
+
+    def json(self):
+        if isinstance(self._body, Exception):
+            raise self._body
+        return self._body
+
+
+class FakeOsa:
+    """Stand-in for subprocess.run(["osascript", ...]): records argv, answers like the script."""
+
+    def __init__(self, out="ok"):
+        self.out, self.calls = out, []
+
+    def __call__(self, argv, **kw):
+        import subprocess
+        self.calls.append(argv)
+        return subprocess.CompletedProcess(argv, 0, stdout=self.out + "\n", stderr="")
+
+
+@pytest.fixture
+def mac(monkeypatch):
+    """Drive the macOS path of minimise_foreground on any OS, with no network and no osascript."""
+    import httpx
     enforce = importlib.import_module("watcher.enforce")
+    state = {"raw": ("Google Chrome", "Moneyball (2011) - Netflix", ""), "app": FakeResp(200, {"minimised": True}),
+             "posts": []}
+
+    def post(url, json=None, timeout=None):
+        state["posts"].append((url, json))
+        a = state["app"]
+        if isinstance(a, Exception):
+            raise a
+        return a
+
+    osa = FakeOsa()
     monkeypatch.setattr(enforce, "_WIN", False)
     monkeypatch.setattr(enforce.sys, "platform", "darwin")
-    hidden = []
-    monkeypatch.setattr(enforce, "_read_foreground_mac", lambda: ("Google Chrome", "Moneyball (2011) - Netflix", ""))
-    monkeypatch.setattr(enforce, "_hide_app_mac", lambda app: hidden.append(app) or True)
+    monkeypatch.delenv("GREMLIN_ENFORCE", raising=False)
     monkeypatch.delenv("GREMLIN_ENFORCE_MAC", raising=False)
-    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False and hidden == []
-    monkeypatch.setenv("GREMLIN_ENFORCE_MAC", "1")
-    assert enforce.minimise_foreground("Chrome", "Something else entirely") is False and hidden == []
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(enforce, "_read_foreground_mac", lambda: state["raw"])
+    monkeypatch.setattr(enforce.subprocess, "run", osa)
+    state["osa"] = osa
+    return enforce, state
+
+
+def test_mac_asks_inky_app_first(mac):
+    enforce, st = mac
     assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is True
-    assert hidden == ["Google Chrome"]
+    url, body = st["posts"][0]
+    assert url == "http://127.0.0.1:8765/minimise"
+    assert body == {"expect_app": "Chrome", "expect_title": "Moneyball (2011) - Netflix"}
+    assert st["osa"].calls == []                       # the app answered: no osascript
+
+
+def test_mac_inky_app_says_no(mac):
+    enforce, st = mac
+    st["app"] = FakeResp(200, {"minimised": False})
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False
+    assert st["osa"].calls == []                       # the app's "no" is final: no fallback
+
+
+def test_mac_inky_app_odd_answers_are_false_without_fallback(mac):
+    import httpx
+    enforce, st = mac
+    for bad in (FakeResp(500, {}), FakeResp(200, ValueError("not json")), FakeResp(200, {"minimised": "yes"}),
+                httpx.ReadTimeout("slow")):
+        st["app"] = bad
+        assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False
+    assert st["osa"].calls == []
+
+
+def test_mac_falls_back_to_osascript_when_app_not_running(mac):
+    import httpx
+    enforce, st = mac
+    for down in (httpx.ConnectError("refused"), httpx.ConnectTimeout("no route"), FakeResp(404, {})):
+        st["app"] = down
+        st["osa"].calls.clear()
+        assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is True
+        argv = st["osa"].calls[0]
+        assert argv[0] == "osascript" and "AXMinimized" in argv[2]
+        assert argv[3:] == ["Google Chrome", "Moneyball (2011) - Netflix"]   # process name + raw title, as read
+
+
+def test_mac_fallback_true_only_if_really_minimised(mac):
+    import httpx
+    enforce, st = mac
+    st["app"] = httpx.ConnectError("refused")
+    for said in ("refused", "moved", "err:System Events got an error: osascript is not allowed assistive access."):
+        st["osa"].out = said
+        assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False
+
+
+def test_mac_fallback_checks_the_window_first(mac):
+    import httpx
+    enforce, st = mac
+    st["app"] = httpx.ConnectError("refused")
+    st["raw"] = ("Code", "regression_hw.R — AmdHack", "")
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False
+    st["raw"] = ("Google Chrome", "Linear regression explained in 10 minutes - YouTube", "")
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False   # same app, other tab
+    st["raw"] = ("Dock", "", "")
+    assert enforce.minimise_foreground() is False
+    assert st["osa"].calls == []
+
+
+def test_mac_never_minimises_inky(mac):
+    import httpx
+    enforce, st = mac
+    assert enforce.minimise_foreground("Inky", "") is False                 # refused before asking anyone
+    assert enforce.minimise_foreground("Chrome", "Inky - Statistics assignment") is False
+    assert st["posts"] == []
+    st["app"] = httpx.ConnectError("refused")
+    for raw in [("Inky", "", ""), ("Inky", "Inky", ""), ("Google Chrome", "Inky", ""),
+                ("Terminal", "Inky server — python", "")]:
+        st["raw"] = raw
+        assert enforce.minimise_foreground() is False
+    assert st["osa"].calls == []
+
+
+def test_mac_gremlins_film_is_not_inky(mac):
+    enforce, st = mac
+    assert enforce.minimise_foreground("Netflix", "Gremlins (1984) - Netflix") is True
+
+
+def test_mac_enforce_can_be_switched_off(mac, monkeypatch, capsys):
+    enforce, st = mac
+    monkeypatch.setenv("GREMLIN_ENFORCE", "0")
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False
+    assert st["posts"] == [] and st["osa"].calls == [] and "minimise" in capsys.readouterr().out
+
+
+def test_mac_never_raises(mac, monkeypatch):
+    import httpx
+    enforce, st = mac
+    st["app"] = httpx.ConnectError("refused")
+
+    def boom(*a, **kw):
+        raise OSError("osascript missing")
+    monkeypatch.setattr(enforce.subprocess, "run", boom)
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False
+    monkeypatch.setattr(enforce, "_ask_inky_app", boom)
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False
+
+
+def test_mac_backend_marks_inky_app_as_self(monkeypatch):
+    from watcher.laptop import MacBackend
+    b = MacBackend()
+    monkeypatch.setattr(MacBackend, "_osa", staticmethod(lambda script: "Inky\n"))
+    raw = b.read()
+    assert is_self(raw) and observe(raw) is None
+
+
+def test_mac_backend_reads_app_and_title(monkeypatch):
+    from watcher.laptop import MacBackend
+    monkeypatch.setattr(MacBackend, "_osa", staticmethod(lambda script: "Google Chrome\nMrBeast: I Survived - YouTube"))
+    raw = MacBackend().read()
+    assert observe(raw) == ("Chrome", "MrBeast: I Survived - YouTube")
+
+
+def test_mac_backend_hints_accessibility_once(monkeypatch, capsys):
+    from watcher.laptop import MacBackend
+
+    def osa(script):
+        if "UI elements enabled" in script:
+            return "false"
+        return "Google Chrome\n" if "frontmost" in script else ""
+    monkeypatch.setattr(MacBackend, "_osa", staticmethod(osa))
+    b = MacBackend()
+    b.read()
+    b.read()
+    assert capsys.readouterr().out.count("watcher: no window titles") == 1
 
 
 def test_server_imports_enforce():
