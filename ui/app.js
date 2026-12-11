@@ -1,6 +1,879 @@
-// STUB: polls /state every 500 ms.
-setInterval(async () => {
-  const s = await (await fetch('/state')).json();
-  document.getElementById('state').textContent = JSON.stringify(s, null, 2);
-}, 500);
-document.getElementById('toggle').onclick = () => fetch('/toggle', {method: 'POST'});
+/* Inky · focus. Polls GET /state every 500 ms and renders it; push-to-talk records WAV.
+ *
+ * URL params (for rehearsal and review, never needed on stage):
+ *   ?mock=<scene>   fake /state locally: idle, awaiting, focus, watching, l1, l2, l3, break,
+ *                   bargain, report, supportive, proud, deal, excuse, down, cycle
+ *   ?sheet=1        every emotion side by side, animating, for review (?sheet=furious: one, big)
+ *   ?theme=dark     dark canvas (the default is paper, which projects best and suits black ink)
+ */
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const MOCK = params.get('mock');
+  const SHEET = params.get('sheet');          // '1' for all, or one emotion name to see it alone
+  if (params.get('theme') === 'dark') document.body.classList.add('theme-dark');
+
+  const POLL_MS = 500;
+  const BARGAIN_S = 20;
+  const INTENT_HOLD_MS = 9000;
+  const TALK_MS_PER_CHAR = 60;
+  const MIN_PTT_MS = 300;
+
+  // ------------------------------------------------------------------ Inky
+  const DROP = 'M100 6C118 46 178 92 178 152a78 78 0 0 1-156 0C22 92 82 46 100 6Z';
+  // Points on the upper outline: when he boils, these bulge out of the silhouette.
+  const BOIL = [[124.8, 43.8, 8], [145.8, 71.5, 11], [164.6, 101.6, 12], [176.3, 134.4, 10],
+    [75.2, 43.8, 8], [54.2, 71.5, 11], [35.4, 101.6, 12], [23.7, 134.4, 10], [100, 14, 5]];
+  const BUBBLES = [[92, 30, 3.5], [126, 52, 3], [66, 64, 3], [146, 86, 3.5], [104, 18, 2.5]];
+
+  function eye(side, cx) {
+    const x = side === 'l' ? 68 : 100;
+    const tear = side === 'l' ? 'M76 166c1.6 3 3.4 5.2 3.4 7.2a3.4 3.4 0 0 1-6.8 0c0-2 1.8-4.2 3.4-7.2Z'
+                              : 'M124 166c1.6 3 3.4 5.2 3.4 7.2a3.4 3.4 0 0 1-6.8 0c0-2 1.8-4.2 3.4-7.2Z';
+    return `<g class="eye eye-${side}">
+      <ellipse class="pupil" cx="${cx}" cy="160" rx="8.5" ry="8.5"/>
+      <rect class="ul" x="${x}" y="129.5" width="32" height="22"/>
+      <rect class="ll" x="${x}" y="168.5" width="32" height="18"/>
+      <path class="arc" d="M${cx - 10} 164q10-13 20 0"/>
+      <path class="tear" d="${tear}"/>
+    </g>`;
+  }
+
+  let inkyCount = 0;
+  function inkySVG(label) {
+    const id = `inky-boil-${++inkyCount}`;
+    return `<svg class="inky" viewBox="-50 -40 300 310" role="img" aria-label="${label || 'Inky'}" style="--boil-filter:url(#${id})">
+  <defs>
+    <filter id="${id}" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="3" result="n">
+        <animate attributeName="baseFrequency" dur="1.1s" values="0.026;0.04;0.03;0.026" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <ellipse class="shadow" cx="100" cy="244" rx="68" ry="8"/>
+  <g class="mark" aria-hidden="true">
+    <path d="M182 62l11 11 24-28"/>
+    <path class="spark" d="M206 92l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+  </g>
+  <g class="fx"><g class="mic"><g class="body"><g class="lean">
+    <g class="hide-boil"><g class="boil">${BOIL.map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" style="--i:${i}"/>`).join('')}</g>
+    <path class="ink" d="${DROP}"/></g>
+    <path class="ink ink-core" d="${DROP}"/>
+    <g class="bubbles">${BUBBLES.map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" style="--i:${i}"/>`).join('')}</g>
+    <g class="eyes">${eye('l', 84)}${eye('r', 116)}</g>
+    <g class="mouth-g"><ellipse class="mouth" cx="100" cy="191" rx="10" ry="6.5"/></g>
+    <path class="bead" d="M100 226c3 5 5.5 9 5.5 12.5a5.5 5.5 0 0 1-11 0c0-3.5 2.5-7.5 5.5-12.5Z"/>
+    <g class="drip"><path class="drip-drop" d="M150 206c3.4 6 7 10.4 7 14.6a7 7 0 0 1-14 0c0-4.2 3.6-8.6 7-14.6Z"/></g>
+  </g></g></g></g>
+  <g class="flicks"></g>
+</svg>`;
+  }
+
+  const NO_BLINK = new Set(['sleepy', 'proud', 'furious']);
+
+  class Inky {
+    constructor(host, splatHost) {
+      host.innerHTML = inkySVG();
+      this.svg = host.querySelector('svg');
+      this.flicks = this.svg.querySelector('.flicks');
+      this.splatHost = splatHost || null;
+      this.emo = '';
+      this.talkTimer = 0;
+      this.setEmo('sleepy');
+      this.scheduleBlink();
+    }
+    setEmo(emo) {
+      if (emo === this.emo) return;
+      const prev = this.emo;
+      this.emo = emo;
+      this.svg.dataset.emo = emo;
+      this.svg.setAttribute('aria-label', `Inky, ${emo}`);
+      if (prev && emo === 'proud') this.oneShot('do-hop', 650);
+    }
+    scheduleBlink() {
+      const wait = 2200 + Math.random() * 3800;
+      setTimeout(() => {
+        if (!NO_BLINK.has(this.emo) && !document.hidden) {
+          this.svg.classList.add('blink');
+          setTimeout(() => this.svg.classList.remove('blink'), 140);
+          if (Math.random() < 0.18) setTimeout(() => {           // the occasional double blink
+            this.svg.classList.add('blink');
+            setTimeout(() => this.svg.classList.remove('blink'), 120);
+          }, 260);
+        }
+        this.scheduleBlink();
+      }, wait);
+    }
+    oneShot(cls, ms) {
+      this.svg.classList.remove('do-hop', 'do-shake', 'do-thud');
+      void this.svg.getBoundingClientRect();                      // restart the animation
+      this.svg.classList.add(cls);
+      setTimeout(() => this.svg.classList.remove(cls), ms);
+    }
+    // A line lands: the mouth moves for about 60 ms a character, the body reacts to the mood.
+    speak(text) {
+      const ms = Math.max(1100, Math.min(9000, (text || '').length * TALK_MS_PER_CHAR));
+      this.svg.classList.add('talk');
+      clearTimeout(this.talkTimer);
+      this.talkTimer = setTimeout(() => this.svg.classList.remove('talk'), ms);
+      if (this.emo === 'furious') { this.oneShot('do-thud', 800); this.flick(7); this.splat(2 + Math.floor(Math.random() * 2)); }
+      else if (this.emo === 'angry') { this.oneShot('do-shake', 550); this.flick(4); }
+      else if (this.emo !== 'sleepy') this.oneShot('do-hop', 650);
+    }
+    // Small droplets flicked off the body.
+    flick(n) {
+      for (let i = 0; i < n; i++) {
+        const left = Math.random() < 0.5;
+        const x = left ? 40 + Math.random() * 30 : 130 + Math.random() * 30;
+        const y = 80 + Math.random() * 70;
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+        c.setAttribute('class', 'flick');
+        c.setAttribute('cx', x); c.setAttribute('cy', y);
+        const r = 2.5 + Math.random() * 4;
+        c.setAttribute('rx', r); c.setAttribute('ry', r * 1.15);
+        c.style.setProperty('--dx', `${(left ? -1 : 1) * (30 + Math.random() * 50)}px`);
+        c.style.setProperty('--dy', `${-20 - Math.random() * 45}px`);
+        c.style.animationDelay = `${Math.random() * 80}ms`;
+        this.flicks.appendChild(c);
+        setTimeout(() => c.remove(), 950);
+      }
+    }
+    // Ink splattered onto the page around him. Stays until clearSplats().
+    splat(n) {
+      if (!this.splatHost) return;
+      const have = this.splatHost.querySelectorAll('.splat:not(.gone)').length;
+      for (let i = 0; i < n && have + i < 14; i++) this.splatHost.appendChild(makeSplat());
+    }
+    clearSplats() {
+      if (!this.splatHost) return;
+      this.splatHost.querySelectorAll('.splat:not(.gone)').forEach((s) => {
+        s.classList.add('gone');
+        setTimeout(() => s.remove(), 1300);
+      });
+    }
+    setMic(v) { this.svg.style.setProperty('--mic', v.toFixed(3)); }
+  }
+
+  // An irregular ink blot with satellite drops and one streak, placed around Inky but off his body.
+  function makeSplat() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '-60 -60 120 120');
+    svg.setAttribute('class', 'splat');
+    const pts = [];
+    const k = 9 + Math.floor(Math.random() * 4);
+    const R = 16 + Math.random() * 10;
+    for (let i = 0; i < k; i++) {
+      const a = (i / k) * Math.PI * 2;
+      const r = R * (0.72 + Math.random() * 0.5);
+      pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+    }
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    let d = `M${mid(pts[k - 1], pts[0]).join(' ')}`;
+    for (let i = 0; i < k; i++) {
+      const p = pts[i]; const m = mid(p, pts[(i + 1) % k]);
+      d += `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`;
+    }
+    let html = `<path d="${d}Z"/>`;
+    const drops = 4 + Math.floor(Math.random() * 5);
+    for (let i = 0; i < drops; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const dist = R * (1.25 + Math.random() * 1.1);
+      const r = 1.5 + Math.random() * 4.5;
+      html += `<circle cx="${(Math.cos(a) * dist).toFixed(1)}" cy="${(Math.sin(a) * dist).toFixed(1)}" r="${r.toFixed(1)}"/>`;
+    }
+    // a few drops flung outward, stretched along the direction they flew
+    const flung = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < flung; i++) {
+      const deg = Math.random() * 360;
+      const dist = R * (1.9 + Math.random() * 0.9);
+      const len = 3 + Math.random() * 5;
+      html += `<ellipse cx="${dist.toFixed(1)}" cy="0" rx="${len.toFixed(1)}" ry="${(len * 0.42).toFixed(1)}" transform="rotate(${deg.toFixed(0)})"/>`;
+    }
+    svg.innerHTML = html;
+    // Around him, never on his face: angle anywhere, distance past his body radius.
+    // Sideways only: never on his head and never down into the subtitle.
+    const side = Math.random() < 0.5 ? 0 : Math.PI;
+    const a = side + (Math.random() - 0.5) * (Math.PI * 0.62);
+    const dist = 0.32 + Math.random() * 0.16;
+    svg.style.left = `${50 + Math.cos(a) * dist * 100}%`;
+    svg.style.top = `${54 + Math.sin(a) * dist * 88}%`;
+    svg.style.setProperty('--rot', `${Math.floor(Math.random() * 360)}deg`);
+    svg.style.setProperty('--sc', (0.6 + Math.random() * 0.8).toFixed(2));
+    return svg;
+  }
+
+  // ------------------------------------------------------------------ emotions
+  // Derived from /state. watching and last_intent are optional fields; without them
+  // the activity label stands in for watching, and talk responses supply the intent.
+  const EMOTIONS = [
+    ['sleepy', 'Sleepy', 'Idle, no session'],
+    ['listening', 'Listening', 'Waiting for your task, or you hold talk'],
+    ['content', 'Content', 'Focus, on task or neutral'],
+    ['suspicious', 'Suspicious', 'Off task, grace period running'],
+    ['annoyed', 'Annoyed', 'Level 1, nudge'],
+    ['angry', 'Angry', 'Level 2, personal'],
+    ['furious', 'Furious', 'Level 3, nuclear'],
+    ['proud', 'Proud', 'Back on task, clean Pomodoro'],
+    ['smug', 'Smug', 'Won a deal or an argument'],
+    ['skeptical', 'Skeptical', 'Replying to an excuse'],
+    ['relaxed', 'Relaxed', 'Break'],
+    ['pleading', 'Pleading', 'Bargain, you tapped to quit'],
+    ['caring', 'Caring', 'Supportive mode after a rough day'],
+  ];
+
+  let intent = null;          // {kind, at}
+  let pttHeld = false;
+
+  function noteIntent(kind) {
+    if (!kind) return;
+    intent = { kind, at: Date.now() };
+  }
+
+  function currentIntent() {
+    if (!intent) return null;
+    const age = Date.now() - intent.at;
+    if (age > INTENT_HOLD_MS) return null;
+    // An excuse gets a skeptical reply, then he settles into having won.
+    if (intent.kind === 'excuse') return age < 3800 ? 'skeptical' : 'smug';
+    return intent.kind;
+  }
+
+  function isOffNow(s) {
+    if (s.watching === true) return true;
+    return !!(s.activity && s.activity.label === 'off_task');
+  }
+
+  function deriveEmo(s) {
+    if (pttHeld) return 'listening';
+    const p = s.phase;
+    if (p === 'idle') return 'sleepy';
+    if (p === 'awaiting_task') return 'listening';
+    if (p === 'bargain') return s.supportive ? 'caring' : 'pleading';
+    if (p === 'report') return (s.report && (s.report.slips || 0) <= 1) ? 'proud' : 'smug';
+    if (p === 'break') return s.supportive ? 'caring' : 'relaxed';
+    if (s.mood === 'proud') return 'proud';
+    if (s.supportive) return 'caring';
+    const level = s.level || 0;
+    const it = currentIntent();
+    if (it === 'allow') return 'content';
+    if (it === 'rough_day') return 'caring';
+    if (it && level < 3) {
+      if (it === 'deal' || it === 'smug') return 'smug';
+      if (it === 'skeptical') return 'skeptical';
+    }
+    const offNow = isOffNow(s);
+    // Anger follows the level only while you're still off task. Back at work, he cools
+    // to a dry stare until the level resets.
+    if (offNow) {
+      if (level >= 3) return 'furious';
+      if (level === 2) return 'angry';
+      if (level === 1) return 'annoyed';
+      return 'suspicious';
+    }
+    if (level >= 2) return 'annoyed';
+    return 'content';
+  }
+
+  // ------------------------------------------------------------------ sheet
+  if (SHEET) { buildSheet(); return; }
+
+  function buildSheet() {
+    document.title = 'Inky · emotion sheet';
+    document.body.className = 'sheet-mode';
+    document.body.innerHTML = `<div class="light" aria-hidden="true"></div>
+      <header class="sheet-head"><div class="brand"><span>Inky</span></div><p>Every emotion, live. A line lands every few seconds so you can see the reactions.</p></header>
+      <main class="sheet" id="sheet"></main>`;
+    const grid = $('sheet');
+    let all = [...EMOTIONS, ['talking', 'Talking', 'Any emotion while a line is spoken']];
+    if (SHEET !== '1') {
+      all = all.filter(([e]) => e === SHEET);
+      if (!all.length) all = EMOTIONS.slice(0, 1);
+      grid.classList.add('solo');
+    }
+    const inkies = [];
+    for (const [emo, name, when] of all) {
+      const cell = document.createElement('section');
+      cell.className = `cell cell-${emo}`;
+      cell.innerHTML = `<div class="cell-stage"><div class="spot"></div><div class="splats"></div><div class="inky-host"></div></div>
+        <h3>${name}</h3><p>${when}</p>`;
+      grid.appendChild(cell);
+      const inky = new Inky(cell.querySelector('.inky-host'), cell.querySelector('.splats'));
+      inky.setEmo(emo === 'talking' ? 'content' : emo);
+      inkies.push([emo, inky]);
+      if (emo === 'furious') inky.splat(5);
+    }
+    let t = 0;
+    setInterval(() => {
+      t += 1;
+      for (const [emo, inky] of inkies) {
+        if (emo === 'talking') inky.speak('Close the tab. You know which one.');
+        if (emo === 'angry' && t % 2 === 0) inky.speak('TikTok again? Stats is due Friday.');
+        if (emo === 'furious' && t % 2 === 1) {
+          inky.speak('Third time. I am minimising it.');
+          if (inky.splatHost.querySelectorAll('.splat:not(.gone)').length > 9) inky.clearSplats();
+        }
+      }
+    }, 1800);
+    const listen = inkies.find(([e]) => e === 'listening')[1];
+    let ph = 0;
+    setInterval(() => { ph += 0.35; listen.setMic(Math.max(0, Math.sin(ph) * Math.sin(ph * 2.3)) * 0.9); }, 60);
+  }
+
+  // ------------------------------------------------------------------ page
+  const inky = new Inky($('inky-host'), $('splats'));
+  const el = {
+    task: $('task'), taskK: $('task-k'), toggle: $('toggle'), demo: $('demo'),
+    offline: $('offline'), offlineText: $('offline-text'),
+    phase: $('phase'), time: $('time'), pomo: $('pomo'),
+    bargain: $('bargain'), bargainN: $('bargain-n'), ring: $('ring'),
+    line: $('line'), said: $('said'), saidV: $('said-v'),
+    chip: $('chip'), chipDev: $('chip-dev'), chipApp: $('chip-app'), chipDevice: $('chip-device'),
+    chipTitle: $('chip-title'), pill: $('pill'), meterN: $('meter-n'), gentle: $('gentle'),
+    form: $('say-form'), input: $('say'), send: $('say-send'),
+    ptt: $('ptt'), pttMain: $('ptt-main'), pttSub: $('ptt-sub'), pttLevel: $('ptt-level'),
+    report: $('report'), reportClose: $('report-close'),
+  };
+
+  const ICONS = {
+    laptop: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>',
+    phone: '<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg>',
+    none: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 8.5v4l2.5 1.5"/></svg>',
+  };
+  const LABEL_TEXT = { on_task: 'On task', off_task: 'Off task', neutral: 'Neutral' };
+  const PHASE_TEXT = { idle: 'Asleep', awaiting_task: 'What are we working on?', focus: 'Focus', break: 'Break', bargain: 'Bargain', report: 'Session over' };
+  const PLACEHOLDER = {
+    idle: 'Press Start, then tell Inky your task',
+    awaiting_task: 'Your task, e.g. Stats, two Pomodoros',
+    focus: "Make your case: it's for the lecture",
+    break: 'Talk to Inky',
+    bargain: 'Two more minutes?',
+    report: 'Start a new session to talk to Inky',
+  };
+  const PLACEHOLDER_SHORT = { idle: 'Press Start first', awaiting_task: 'Your task, e.g. Stats', focus: 'Make your case', bargain: 'Two more minutes?', report: 'Start a new session' };
+  const narrow = () => matchMedia('(max-width: 820px)').matches;
+  const LEVEL_NAME = ['Level 0', 'Level 1 · Nudge', 'Level 2 · Personal', 'Level 3 · Nuclear'];
+
+  let S = null;                 // last state
+  let prevServerLine = null;
+  let shownLine = '';
+  let prevActivityKey = null;
+  let prevLabel = null;
+  let prevLevel = 0;
+  let prevIntent = undefined;
+  let bargainStart = 0;
+  let down = false;
+  let busy = false;
+
+  // ---------- rendering
+  function fmt(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  }
+
+  function showLine(text, opts = {}) {
+    text = (text || '').trim();
+    if (!text) {
+      const hint = S && S.phase === 'idle' ? 'Inky is asleep. Tap the tag or press Start.' : '';
+      if (el.line.textContent !== hint) { el.line.textContent = hint; el.line.className = 'spoken empty'; }
+      shownLine = '';
+      return;
+    }
+    if (text === shownLine) return;
+    shownLine = text;
+    el.line.className = 'spoken';
+    el.line.textContent = '';
+    const sr = document.createElement('span');
+    sr.className = 'sr-only';
+    sr.textContent = text;
+    el.line.appendChild(sr);
+    const words = text.split(/\s+/);
+    words.forEach((w, i) => {
+      const span = document.createElement('span');
+      span.className = 'w';
+      span.setAttribute('aria-hidden', 'true');
+      span.textContent = w;
+      span.style.animationDelay = `${Math.min(i * 55, 1400)}ms`;
+      el.line.appendChild(span);
+      if (i < words.length - 1) el.line.appendChild(document.createTextNode(' '));
+    });
+    if (opts.speak !== false) inky.speak(text);
+  }
+
+  let saidTimer = 0;
+  function showSaid(text, thinking) {
+    clearTimeout(saidTimer);
+    if (!text) { el.said.hidden = true; return; }
+    if (!thinking) saidTimer = setTimeout(() => { el.said.hidden = true; }, 14000);
+    el.said.hidden = false;
+    el.said.classList.toggle('thinking', !!thinking);
+    el.saidV.textContent = text;
+  }
+
+  function render(s) {
+    S = s;
+    const b = document.body;
+    const phase = s.phase || 'idle';
+    const level = phase === 'focus' ? Math.max(0, Math.min(3, s.level || 0)) : 0;
+    b.dataset.phase = phase;
+    b.dataset.level = String(level);
+    b.classList.toggle('supportive', !!s.supportive);
+    const nuclear = level === 3 && !s.supportive && isOffNow(s);
+    if (nuclear && !b.classList.contains('nuclear')) {
+      b.classList.add('quake');
+      inky.splat(3);
+      setTimeout(() => b.classList.remove('quake'), 600);
+    }
+    b.classList.toggle('nuclear', nuclear);
+    if (prevLevel === 3 && level < 3) inky.clearSplats();
+    prevLevel = level;
+
+    // task
+    const hasTask = !!(s.task && s.task.trim());
+    el.task.textContent = hasTask ? s.task : (phase === 'awaiting_task' ? 'Tell Inky your task' : 'Nothing yet');
+    el.task.classList.toggle('empty', !hasTask);
+
+    // controls
+    const T = {
+      idle: ['Start session', false], awaiting_task: ['End session', false], focus: ['End session', false],
+      break: ['End session', false], bargain: ['Quit for real', true], report: ['New session', false],
+    }[phase] || ['Start session', false];
+    el.toggle.textContent = T[0];
+    el.toggle.classList.toggle('danger', T[1]);
+    if (document.activeElement !== el.demo) el.demo.checked = !!s.demo;
+    const ph = (narrow() ? PLACEHOLDER_SHORT[phase] : null) || PLACEHOLDER[phase] || PLACEHOLDER.focus;
+    if (el.input.placeholder !== ph) el.input.placeholder = ph;
+
+    // timer
+    el.phase.textContent = PHASE_TEXT[phase] || phase;
+    const pomo = s.pomodoro || {};
+    const running = phase === 'focus' || phase === 'break' || phase === 'bargain';
+    // Before a session: the length of a Pomodoro, greyed out.
+    el.time.textContent = running || (pomo.seconds_left > 0) ? fmt(pomo.seconds_left) : (s.demo ? '03:00' : '25:00');
+    if (pomo.total > 0 && phase !== 'idle') {
+      const dots = Array.from({ length: Math.min(pomo.total, 8) }, (_, i) =>
+        `<i class="${i + 1 < pomo.index ? 'done' : i + 1 === pomo.index ? 'now' : ''}"></i>`).join('');
+      el.pomo.innerHTML = `Pomodoro ${pomo.index} of ${pomo.total}<span class="pomo-dots" aria-hidden="true">${dots}</span>`;
+    } else {
+      el.pomo.textContent = phase === 'awaiting_task' ? 'Say or type your task' : 'No session';
+    }
+
+    // bargain countdown (client side: the window is 20 s from when the bargain began)
+    if (phase === 'bargain') {
+      if (!bargainStart) bargainStart = Date.now();
+      el.bargain.hidden = false;
+      tickBargain();
+    } else {
+      bargainStart = 0;
+      el.bargain.hidden = true;
+    }
+
+    // activity chip
+    const a = s.activity;
+    const label = a ? (a.label || 'neutral') : 'none';
+    const key = a ? `${a.device}|${a.app}|${a.title}|${label}` : 'none';
+    if (key !== prevActivityKey) {
+      el.chip.dataset.label = label;
+      if (a) {
+        const dev = a.device === 'phone' ? 'phone' : 'laptop';
+        el.chipDev.innerHTML = ICONS[dev];
+        el.chipApp.textContent = a.app || 'Unknown app';
+        el.chipDevice.textContent = dev === 'phone' ? 'Phone' : 'Laptop';
+        el.chipTitle.textContent = a.title || (dev === 'phone' ? 'App opened on the phone' : 'No window title');
+        el.chipTitle.title = a.title || '';
+        el.pill.textContent = LABEL_TEXT[label] || label;
+      } else {
+        el.chipDev.innerHTML = ICONS.none;
+        el.chipApp.textContent = 'Nothing yet';
+        el.chipDevice.textContent = '';
+        el.chipTitle.textContent = 'Switch a window and Inky judges it against your task.';
+        el.pill.textContent = 'Waiting';
+      }
+      if (prevActivityKey !== null && label !== prevLabel && a) {
+        el.chip.classList.remove('changed');
+        void el.chip.offsetWidth;
+        el.chip.classList.add('changed');
+        // he glances at what just changed
+        if (label === 'off_task' || label === 'on_task') glanceAtChip();
+      }
+      prevActivityKey = key;
+      prevLabel = label;
+    }
+
+    // level meter
+    el.meterN.textContent = LEVEL_NAME[level];
+    el.gentle.hidden = !s.supportive;
+
+    // intent from state (optional field)
+    if (s.last_intent !== undefined && s.last_intent !== prevIntent) {
+      if ((prevIntent !== undefined || MOCK) && s.last_intent) noteIntent(s.last_intent);
+      prevIntent = s.last_intent;
+    }
+
+    // emotion before the line, so the line lands with the right reaction
+    inky.setEmo(deriveEmo(s));
+
+    // line
+    const line = s.last_line || '';
+    if (line !== prevServerLine) {
+      const first = prevServerLine === null;
+      prevServerLine = line;
+      showLine(line, { speak: !first });
+    } else if (!line && !shownLine) {
+      showLine('');
+    }
+
+    // report card
+    if (phase === 'report' && s.report) showReport(s.report, s.task);
+    else { el.report.hidden = true; reportDismissed = null; }
+  }
+
+  function glanceAtChip() {
+    const svg = inky.svg;
+    const down = narrow();
+    svg.classList.toggle('side-down', down);
+    if (inky.emo === 'suspicious') return;  // already side-eyeing
+    svg.style.setProperty('--gx', down ? '0px' : '9px');
+    svg.style.setProperty('--gy', down ? '6px' : '-1px');
+    setTimeout(() => { svg.style.removeProperty('--gx'); svg.style.removeProperty('--gy'); }, 1300);
+  }
+
+  function tickBargain() {
+    if (!bargainStart) return;
+    const left = Math.max(0, BARGAIN_S - (Date.now() - bargainStart) / 1000);
+    el.bargainN.textContent = Math.ceil(left);
+    el.ring.style.strokeDashoffset = String(326.7 * (1 - left / BARGAIN_S));
+  }
+  setInterval(tickBargain, 200);
+
+  let reportShownFor = null;
+  function showReport(r, task) {
+    const key = JSON.stringify(r);
+    if (reportDismissed === key) return;
+    if (reportShownFor === key && !el.report.hidden) return;
+    reportShownFor = key;
+    $('report-h').textContent = r.task || task || 'Your session';
+    $('r-min').textContent = Math.round(r.focus_minutes || 0);
+    $('r-pomo').textContent = r.pomodoros_done ?? 0;
+    $('r-slips').textContent = r.slips ?? 0;
+    $('r-worst').textContent = r.worst_app || 'None';
+    const ex = $('r-excuse');
+    if (r.best_excuse) { ex.textContent = r.best_excuse; ex.classList.remove('none'); }
+    else { ex.textContent = 'None. Suspicious.'; ex.classList.add('none'); }
+    const slips = r.slips || 0;
+    $('stamp-t').textContent = slips === 0 ? 'Clean run' : slips <= 2 ? 'Survived' : 'Messy, but done';
+    // replay the stamp and the counters
+    el.report.hidden = false;
+    el.report.querySelectorAll('.card, .stamp, .stat dd').forEach((n) => {
+      n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
+    });
+  }
+
+  // ---------- connection
+  function setDown(isDown, why) {
+    if (down === isDown) return;
+    down = isDown;
+    document.body.classList.toggle('down', isDown);
+    el.offline.hidden = !isDown;
+    if (isDown) {
+      el.offlineText.textContent = why || `Inky can't reach the server at ${location.host || 'this address'}. Trying again…`;
+      inky.setEmo('sleepy');
+    }
+  }
+
+  async function getState() {
+    if (MOCK) return mockState();
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 2500);
+    try {
+      const r = await fetch('/state', { cache: 'no-store', signal: ctl.signal });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
+
+  async function poll() {
+    let wait = POLL_MS;
+    try {
+      const s = await getState();
+      if (s === null) throw new Error('mock down');
+      setDown(false);
+      render(s);
+    } catch (e) {
+      setDown(true);
+      wait = 2000;              // back off while the server is down
+    }
+    setTimeout(poll, wait);
+  }
+
+  async function post(path, body) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 30000);
+    try {
+      const r = await fetch(path, { method: 'POST', body, signal: ctl.signal });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const ct = r.headers.get('content-type') || '';
+      return ct.includes('json') ? await r.json() : {};
+    } finally { clearTimeout(t); }
+  }
+
+  // ---------- controls
+  el.toggle.addEventListener('click', async () => {
+    if (MOCK) return mockToggle();
+    el.toggle.disabled = true;
+    try { await post('/toggle'); } catch { flashError('Start/Stop did not reach the server.'); }
+    finally { el.toggle.disabled = false; }
+  });
+  // Closing the card only hides it; the session itself is already over.
+  let reportDismissed = null;
+  el.reportClose.addEventListener('click', () => { reportDismissed = reportShownFor; el.report.hidden = true; });
+  el.report.addEventListener('keydown', (e) => { if (e.key === 'Escape') el.reportClose.click(); });
+
+  el.demo.addEventListener('change', async () => {
+    const on = el.demo.checked ? 1 : 0;
+    if (MOCK) { mock.demo = !!on; return; }
+    try { await post(`/demo?on=${on}`); } catch { el.demo.checked = !on; flashError('Demo timings did not switch: server unreachable.'); }
+  });
+
+  el.form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = el.input.value.trim();
+    if (!text || busy) return;
+    el.input.value = '';
+    const fd = new FormData();
+    fd.append('text', text);
+    await talk(fd, text);
+  });
+
+  async function talk(fd, saidPreview) {
+    busy = true;
+    el.send.disabled = true;
+    el.ptt.classList.add('busy');
+    showSaid(saidPreview || 'Listening back…', true);
+    try {
+      const res = MOCK ? mockTalk(saidPreview) : await post('/talk', fd);
+      const heard = (res.heard || '').trim();
+      showSaid(heard || "Inky didn't catch that. Try again, closer to the mic.", false);
+      if (res.intent) noteIntent(res.intent);
+      if (S) inky.setEmo(deriveEmo(S));
+      if (res.reply) showLine(res.reply);
+      return res;
+    } catch (err) {
+      showSaid(saidPreview || '', false);
+      flashError('Inky did not answer. The server may be busy or down.');
+      return null;
+    } finally {
+      busy = false;
+      el.send.disabled = false;
+      el.ptt.classList.remove('busy');
+    }
+  }
+
+  let errTimer = 0;
+  function flashError(msg) {
+    if (down) return;
+    el.offline.hidden = false;
+    el.offlineText.textContent = msg;
+    clearTimeout(errTimer);
+    errTimer = setTimeout(() => { if (!down) el.offline.hidden = true; }, 4000);
+  }
+
+  // ------------------------------------------------------------------ push-to-talk (D2)
+  const host = location.hostname;
+  const micOk = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) &&
+    (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || window.isSecureContext);
+  el.ptt.hidden = !micOk;
+
+  const rec = { ctx: null, stream: null, sink: null, chunks: [], rate: 48000, active: false, t0: 0, ready: null };
+
+  const WORKLET = `class Tap extends AudioWorkletProcessor {
+    process(inputs) { const ch = inputs[0] && inputs[0][0]; if (ch) this.port.postMessage(ch.slice(0)); return true; }
+  } registerProcessor('inky-tap', Tap);`;
+
+  function onPCM(buf) {
+    if (!rec.active) return;
+    rec.chunks.push(buf);
+    const lvl = Math.min(1, InkyWav.rms(buf) * 7);
+    el.pttLevel.style.width = `${Math.round(lvl * 100)}%`;
+    inky.setMic(lvl);
+  }
+
+  function ensureMic() {
+    if (rec.ready) return rec.ready;
+    rec.ready = (async () => {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Ctx();
+      const src = ctx.createMediaStreamSource(stream);
+      const mute = ctx.createGain();
+      mute.gain.value = 0;
+      mute.connect(ctx.destination);
+      let node;
+      try {
+        const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
+        await ctx.audioWorklet.addModule(url);
+        URL.revokeObjectURL(url);
+        node = new AudioWorkletNode(ctx, 'inky-tap');
+        node.port.onmessage = (e) => onPCM(e.data);
+      } catch {
+        node = ctx.createScriptProcessor(4096, 1, 1);         // older browsers
+        node.onaudioprocess = (e) => onPCM(new Float32Array(e.inputBuffer.getChannelData(0)));
+      }
+      src.connect(node);
+      node.connect(mute);
+      rec.ctx = ctx; rec.stream = stream; rec.rate = ctx.sampleRate;
+    })();
+    rec.ready.catch(() => { rec.ready = null; });
+    return rec.ready;
+  }
+
+  async function pttDown() {
+    if (!micOk || rec.active || busy) return;
+    pttHeld = true;
+    rec.active = true;
+    rec.chunks = [];
+    rec.t0 = performance.now();
+    el.ptt.classList.add('rec');
+    el.pttMain.textContent = 'Listening…';
+    el.pttSub.textContent = 'release to send';
+    inky.setEmo('listening');
+    try {
+      await ensureMic();
+      if (rec.ctx.state === 'suspended') await rec.ctx.resume();
+    } catch (err) {
+      rec.active = false; pttHeld = false;
+      resetPtt();
+      flashError(err && err.name === 'NotAllowedError' ? 'Microphone blocked. Allow it in the address bar, or type instead.' : 'No microphone available. Type instead.');
+    }
+  }
+
+  async function pttUp() {
+    if (!rec.active) return;
+    rec.active = false;
+    pttHeld = false;
+    const held = performance.now() - rec.t0;
+    resetPtt();
+    if (S) inky.setEmo(deriveEmo(S));
+    if (held < MIN_PTT_MS || !rec.chunks.length) {
+      if (held < MIN_PTT_MS) flashHint('Hold to talk, then release');
+      return;
+    }
+    const pcm = InkyWav.concat(rec.chunks);
+    rec.chunks = [];
+    const wav = InkyWav.encodeWav(InkyWav.downsample(pcm, rec.rate, 16000), 16000);
+    const fd = new FormData();
+    fd.append('audio', new Blob([wav], { type: 'audio/wav' }), 'audio.wav');
+    await talk(fd, 'Transcribing…');
+  }
+
+  function resetPtt() {
+    el.ptt.classList.remove('rec');
+    el.pttMain.textContent = 'Hold to talk';
+    el.pttSub.textContent = 'or hold Space';
+    el.pttLevel.style.width = '0';
+    inky.setMic(0);
+  }
+
+  function flashHint(text) {
+    el.pttMain.textContent = text;
+    setTimeout(() => { if (!rec.active) el.pttMain.textContent = 'Hold to talk'; }, 1400);
+  }
+
+  el.ptt.addEventListener('pointerdown', (e) => { e.preventDefault(); el.ptt.setPointerCapture(e.pointerId); pttDown(); });
+  el.ptt.addEventListener('pointerup', pttUp);
+  el.ptt.addEventListener('pointercancel', pttUp);
+  el.ptt.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  const typing = () => {
+    const a = document.activeElement;
+    return a && (a.tagName === 'INPUT' && a.type !== 'checkbox' || a.tagName === 'TEXTAREA' || a.isContentEditable);
+  };
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || !micOk || typing()) return;
+    e.preventDefault();
+    if (!e.repeat) pttDown();
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code !== 'Space' || !micOk || typing()) return;
+    e.preventDefault();
+    pttUp();
+  });
+  window.addEventListener('blur', () => { if (rec.active) pttUp(); });
+
+  // Self-test for the WAV path: a synthetic tone through the same encoder and POST.
+  window.inkyWavSelfTest = async (seconds = 1.2, inRate = 48000) => {
+    const pcm = InkyWav.tone(seconds, 440, inRate);
+    const wav = InkyWav.encodeWav(InkyWav.downsample(pcm, inRate, 16000), 16000);
+    const v = new DataView(wav.buffer);
+    const tag = (o) => String.fromCharCode(...wav.slice(o, o + 4));
+    const header = { riff: tag(0), wave: tag(8), fmt: tag(12), data: tag(36), format: v.getUint16(20, true),
+      channels: v.getUint16(22, true), rate: v.getUint32(24, true), bits: v.getUint16(34, true), bytes: wav.length };
+    const fd = new FormData();
+    fd.append('audio', new Blob([wav], { type: 'audio/wav' }), 'audio.wav');
+    const r = await fetch('/talk', { method: 'POST', body: fd });
+    return { header, status: r.status, response: await r.json() };
+  };
+
+  // ------------------------------------------------------------------ mock /state
+  const mock = { demo: true, scene: MOCK, t0: Date.now() };
+  const ACT = {
+    on: { device: 'laptop', app: 'Chrome', title: 'Linear regression explained in 10 minutes - YouTube', label: 'on_task' },
+    off: { device: 'laptop', app: 'Chrome', title: 'MrBeast: I Survived 7 Days In An Abandoned City - YouTube', label: 'off_task' },
+    tiktok: { device: 'phone', app: 'TikTok', title: '', label: 'off_task' },
+    neutral: { device: 'laptop', app: 'WhatsApp', title: 'Mum', label: 'neutral' },
+  };
+  const SCENES = {
+    idle: { phase: 'idle', task: '', level: 0, mood: 'calm', activity: null, last_line: '' },
+    awaiting: { phase: 'awaiting_task', task: '', level: 0, mood: 'calm', activity: null, last_line: 'What are we working on?' },
+    focus: { phase: 'focus', level: 0, mood: 'calm', activity: ACT.on, last_line: 'Stats assignment, one Pomodoro. Go.' },
+    watching: { phase: 'focus', level: 0, mood: 'calm', activity: ACT.off, watching: true, last_line: 'Stats assignment, one Pomodoro. Go.' },
+    l1: { phase: 'focus', level: 1, mood: 'grumpy', activity: ACT.off, last_line: 'MrBeast is not on the syllabus.' },
+    l2: { phase: 'focus', level: 2, mood: 'grumpy', activity: ACT.tiktok, last_line: 'TikTok? Minute 4? Nope. Stats is due Friday.' },
+    l3: { phase: 'focus', level: 3, mood: 'furious', activity: ACT.off, last_line: "Third time. I'm closing it myself." },
+    proud: { phase: 'focus', level: 0, mood: 'proud', activity: ACT.on, last_line: "Look at you. Actual work. I'm proud and a little scared." },
+    deal: { phase: 'focus', level: 1, mood: 'grumpy', activity: ACT.off, last_intent: 'deal', last_line: 'You said that at 14:02. Deal: two minutes, then back.' },
+    excuse: { phase: 'focus', level: 1, mood: 'grumpy', activity: ACT.tiktok, last_intent: 'excuse', last_line: 'Research. On TikTok. At minute 3. Sure.' },
+    supportive: { phase: 'focus', level: 2, mood: 'grumpy', supportive: true, activity: ACT.off, last_line: "Rough day. Okay. Let's do one small thing, together." },
+    break: { phase: 'break', level: 0, mood: 'calm', activity: ACT.neutral, last_line: 'Five minutes. Stretch. I am timing you.' },
+    bargain: { phase: 'bargain', level: 0, mood: 'grumpy', activity: ACT.on, last_line: "Quitting at minute 12? Five more minutes and I'll shut up." },
+    report: { phase: 'report', level: 0, mood: 'proud', activity: null, last_line: 'Fifty-one minutes. Three slips. TikTok, we need to talk.',
+      report: { task: 'Statistics assignment', focus_minutes: 51, slips: 3, worst_app: 'TikTok', best_excuse: "It's for research", pomodoros_done: 2 } },
+    down: null,
+  };
+  const CYCLE = ['idle', 'awaiting', 'focus', 'watching', 'l1', 'l2', 'l3', 'proud', 'excuse', 'deal', 'supportive', 'break', 'bargain', 'report'];
+
+  function mockState() {
+    let name = mock.scene;
+    if (name === 'cycle') name = CYCLE[Math.floor((Date.now() - mock.t0) / 5000) % CYCLE.length];
+    if (!(name in SCENES)) name = 'focus';
+    const sc = SCENES[name];
+    if (sc === null) return null;
+    const age = (Date.now() - mock.t0) / 1000;
+    return {
+      task: 'Statistics assignment', supportive: false, report: null, watching: false, last_intent: null,
+      pomodoro: { index: 1, total: 2, seconds_left: sc.phase === 'break' ? Math.max(0, 60 - age) : Math.max(0, 134 - age) },
+      ...sc,
+      ...(sc.phase === 'idle' || sc.phase === 'awaiting_task' ? { task: '', pomodoro: { index: 0, total: 0, seconds_left: 0 } } : {}),
+      demo: mock.demo,
+    };
+  }
+  function mockToggle() {
+    const order = { idle: 'awaiting', awaiting: 'focus', focus: 'bargain', watching: 'bargain', l1: 'bargain', l2: 'bargain', l3: 'bargain', break: 'bargain', bargain: 'report', report: 'idle' };
+    mock.scene = order[mock.scene] || 'idle';
+    bargainStart = 0;
+  }
+  function mockTalk(said) {
+    const low = (said || '').toLowerCase();
+    if (low.includes('lecture')) return { heard: said, reply: "Fine, that video's allowed. If I catch Shorts, we're done.", intent: 'allow' };
+    if (low.includes('more minute')) return { heard: said, reply: 'Deal: two minutes, then back.', intent: 'deal' };
+    if (low.includes('rough day')) return { heard: said, reply: 'Okay. Gentle mode. One small step, together.', intent: 'rough_day' };
+    return { heard: said, reply: 'Research. Sure. Back to work.', intent: 'excuse' };
+  }
+
+  poll();
+})();
