@@ -101,6 +101,9 @@ def _play(wav: bytes) -> None:
                 pass
 
 
+_audible: str | None = None   # the line whose audio is playing right now (not while rendering)
+
+
 def _run() -> None:
     global _pending, _playing
     while True:
@@ -111,7 +114,12 @@ def _run() -> None:
         try:
             wav = _render(_playing)
             if wav:
-                _play(wav)
+                global _audible
+                _audible = _playing
+                try:
+                    _play(wav)
+                finally:
+                    _audible = None
         except Exception as e:  # noqa: BLE001
             print(f"VOICE: playback failed: {e}", file=sys.stderr)
         finally:
@@ -154,6 +162,11 @@ def speak(text: str) -> None:
 def is_speaking() -> bool:
     with _cv:
         return _playing is not None or _pending is not None
+
+
+def playing() -> str | None:
+    """The line whose audio is coming out of the speaker right now, else None (for lip-sync)."""
+    return _audible
 
 
 def wait_idle(timeout: float = 30.0) -> bool:

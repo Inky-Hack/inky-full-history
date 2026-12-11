@@ -118,7 +118,11 @@ def get_config():
 
 @app.get("/state")
 def state():
-    return {**session.state(), "demo": config.demo()}
+    try:
+        speaking = voice.playing()
+    except Exception:
+        speaking = None
+    return {**session.state(), "demo": config.demo(), "speaking": speaking}
 
 
 if UI_DIR.exists():
