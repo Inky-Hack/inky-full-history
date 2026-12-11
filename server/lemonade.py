@@ -8,10 +8,11 @@ from __future__ import annotations
 import os
 import re
 import threading
+import time
 
 import httpx
 
-from server import config
+from server import config, ledger
 
 # Also send llama.cpp's own switch for Qwen3 thinking. Lemonade's llamacpp backend and a bare
 # llama-server both honour it; servers that don't know the field ignore it.
@@ -66,25 +67,41 @@ def chat(model: str, messages: list[dict], **kw) -> str:
     except `timeout`, which is the HTTP timeout for this one call.
     """
     timeout = kw.pop("timeout", None)
+    # For the proof panel: judge calls are the tiny ones (a label, <= 8 tokens).
+    kind = kw.pop("_kind", None) or ("judge" if (kw.get("max_tokens") or 99) <= 8 else "chat")
     body = {"model": model, "messages": messages, **kw, "enable_thinking": False}
     if SEND_TEMPLATE_KWARGS:
         body.setdefault("chat_template_kwargs", {"enable_thinking": False})
-    r = _post("/chat/completions", json=body,
-                     timeout=timeout if timeout is not None else config.LEMONADE_TIMEOUT)
-    r.raise_for_status()
-    text = r.json()["choices"][0]["message"].get("content") or ""
+    t0 = time.perf_counter()
+    try:
+        r = _post("/chat/completions", json=body,
+                         timeout=timeout if timeout is not None else config.LEMONADE_TIMEOUT)
+        r.raise_for_status()
+        data = r.json()
+    except Exception:
+        ledger.record(model, kind, 0, ok=False)
+        raise
+    ledger.record(model, kind, (time.perf_counter() - t0) * 1000,
+                  (data.get("usage") or {}).get("total_tokens") or 0)
+    text = data["choices"][0]["message"].get("content") or ""
     return _THINK.sub("", text).strip()
 
 
 def transcribe(wav: bytes, timeout: float | None = None) -> str:
     """Speech to text. Lemonade's Whisper accepts WAV only."""
-    r = _post(
-        "/audio/transcriptions",
-        files={"file": ("audio.wav", wav, "audio/wav")},
-        data={"model": config.STT_MODEL, "response_format": "text"},
-        timeout=timeout if timeout is not None else config.LEMONADE_TIMEOUT,
-    )
-    r.raise_for_status()
+    t0 = time.perf_counter()
+    try:
+        r = _post(
+            "/audio/transcriptions",
+            files={"file": ("audio.wav", wav, "audio/wav")},
+            data={"model": config.STT_MODEL, "response_format": "text"},
+            timeout=timeout if timeout is not None else config.LEMONADE_TIMEOUT,
+        )
+        r.raise_for_status()
+    except Exception:
+        ledger.record(config.STT_MODEL, "stt", 0, ok=False)
+        raise
+    ledger.record(config.STT_MODEL, "stt", (time.perf_counter() - t0) * 1000)
     ctype = r.headers.get("content-type", "")
     if "json" in ctype:
         return (r.json().get("text") or "").strip()
@@ -93,14 +110,20 @@ def transcribe(wav: bytes, timeout: float | None = None) -> str:
 
 def speech(text: str, timeout: float | None = None) -> bytes:
     """Text to speech -> WAV bytes."""
-    r = _post("/audio/speech", json={
-        "model": config.TTS_MODEL, "input": text, "voice": config.VOICE,
-        "speed": config.VOICE_SPEED, "response_format": "wav",
-    }, timeout=timeout if timeout is not None else config.LEMONADE_TIMEOUT)
-    r.raise_for_status()
+    t0 = time.perf_counter()
+    try:
+        r = _post("/audio/speech", json={
+            "model": config.TTS_MODEL, "input": text, "voice": config.VOICE,
+            "speed": config.VOICE_SPEED, "response_format": "wav",
+        }, timeout=timeout if timeout is not None else config.LEMONADE_TIMEOUT)
+        r.raise_for_status()
+    except Exception:
+        ledger.record(config.TTS_MODEL, "tts", 0, ok=False)
+        raise
+    ledger.record(config.TTS_MODEL, "tts", (time.perf_counter() - t0) * 1000)
     return r.content
 
 
 def warm(model: str | None = None) -> None:
     """One-token request so the model is loaded before it matters. Raises on failure."""
-    chat(model or config.ROAST_MODEL, [{"role": "user", "content": "hi"}], max_tokens=1, temperature=0)
+    chat(model or config.ROAST_MODEL, [{"role": "user", "content": "hi"}], max_tokens=1, temperature=0, _kind="warmup")

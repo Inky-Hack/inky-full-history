@@ -97,6 +97,16 @@ if (/[?&]overlay=1(&|$)/.test(location.search) && !/[?&]sheet=/.test(location.se
       </ol>
     </div>
     <div class="gentle" id="gentle" hidden>Gentle mode is on. Same rules, kinder words.</div>
+
+    <div class="proof" id="proof" hidden data-state="unknown" aria-label="Where Inky's AI runs">
+      <div class="proof-k"><span class="proof-dot" aria-hidden="true"></span>All AI runs on this laptop</div>
+      <dl class="proof-stats">
+        <div class="proof-net"><dt id="pf-net-l">internet connections</dt><dd id="pf-net">0</dd></div>
+        <div><dt>local AI calls</dt><dd id="pf-calls">0</dd></div>
+        <div id="pf-tok-row" hidden><dt>tokens, $0 billed</dt><dd id="pf-tokens">0</dd></div>
+        <div id="pf-judge-row" hidden><dt>judge decides in</dt><dd id="pf-judge">–</dd></div>
+      </dl>
+    </div>
   </section>
 </main>
 
@@ -146,5 +156,6 @@ if (/[?&]overlay=1(&|$)/.test(location.search) && !/[?&]sheet=/.test(location.se
 <script src="wav.js"></script>
 <script src="overlay.js"></script>
 <script src="app.js"></script>
+<script src="proof.js"></script>
 </body>
 </html>
