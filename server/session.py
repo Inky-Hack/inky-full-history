@@ -1,55 +1,923 @@
-"""Session state machine, timers, escalation, allowlist, memory (B3). STUB."""
+"""Inky's session: state machine, timers, escalation, allowlist, memory (B3).
+
+Phases: idle -> awaiting_task -> focus <-> break, plus bargain and report.
+Follows "Behaviour rules" in docs/PLAN.md. Every timing is read through
+config.t() at the moment it's used, so demo mode switches live.
+
+Design notes (for the other lanes):
+- Time is injectable (`Session(clock=...)`), and so is the way background work
+  starts (`spawn=...`), so tests run instantly and deterministically.
+- The RLock guards all state. Model calls (judge, write_roast, talk_back, line)
+  never run while it's held: state changes are decided under the lock, then
+  side effects (speak, minimise, background threads) run after it's released.
+- Clocks are integrated in `_advance(now)`: grace, off-task and clean time only
+  run in the focus phase and outside a deal; `neutral` simply doesn't add time,
+  which is how it "pauses the off-task clock".
+- Laptop slips are counted by tick() when the grace expires. Phone slips are
+  counted only in phone_verdict(), once per open, so one open = at most one slip.
+- Time-based escalation (level 1->2, 2->3) only follows the laptop: a phone whose
+  "Is Closed" automation never fired must not keep escalating forever.
+- report: stays on screen until the next toggle (which starts a new session) or
+  REPORT_HOLD_S, then idle. /talk while idle or in report starts a session with
+  that sentence as the task.
+"""
 from __future__ import annotations
 
+import importlib
+import logging
+import math
+import re
 import threading
+import time
+from collections import Counter
+from typing import Callable
 
 from server import config
 
+log = logging.getLogger("inky.session")
+
+PHONE = "phone"
+LAPTOP = "laptop"
+WORKING = ("awaiting_task", "focus", "break", "bargain")
+INTENTS = ("excuse", "allow", "deal", "rough_day", "chat")
+
+# Fixed lines: used when prompts.line()/write_roast() fail or return nothing.
+FALLBACK = {
+    "greeting": "What are we working on?",
+    "task_ack": "{task}. {pomodoros} Pomodoro{plural}. I'll be watching.",
+    "praise": "There it is. Actual work.",
+    "bargain": "Quitting at minute {minute}? Five more minutes and I'll leave you alone.",
+    "bargain_kept": "Good call. Back to {task}.",
+    "break_start": "Break. Step away from the screen.",
+    "break_over": "Break's over. Back to {task}.",
+    "break_overrun": "That break ended {over_minutes} minutes ago. {task} is waiting.",
+    "deal_over": "Deal's done. {app} can wait. {task} can't.",
+    "report": "{focus_minutes} focus minutes, {slips} slips. {worst_line}",
+    "roast": "{app}? Really?",
+    "deal_refused": "You already had your deal at {clock}. Not twice. Back to {task}.",
+    "cancelled": "Fine. Another time.",
+    "no_task": "I didn't catch the task. What are we working on?",
+    "talk_fail": "Nice try.",
+}
+
+
+def _fmt(template: str, ctx: dict) -> str:
+    try:
+        return template.format(**ctx)
+    except Exception:
+        return re.sub(r"\{[^}]*\}", "", template).strip()
+
+
+def _call(module: str, fn: str, *args, default=None):
+    """Call module.fn(*args); any failure (import error mid-edit, model down) -> default."""
+    try:
+        f = getattr(importlib.import_module(module), fn, None)
+        if f is None:
+            return default
+        return f(*args)
+    except Exception as e:
+        log.warning("%s.%s failed: %r", module, fn, e)
+        return default
+
+
+def _judge(task: str, device: str, app: str, title: str, minute: int) -> str:
+    label = _call("server.judge", "judge", task, device, app, title, minute, default="neutral")
+    return label if label in config.LABELS else "neutral"
+
+
+def _line(kind: str, ctx: dict) -> str:
+    text = _call("server.prompts", "line", kind, ctx, default="")
+    if isinstance(text, str) and text.strip():
+        return text.strip()
+    if kind == "report":
+        worst = ctx.get("worst_app")
+        ctx = {**ctx, "worst_line": f"Worst offender: {worst}." if worst else "Not one slip. Suspicious."}
+    return _fmt(FALLBACK.get(kind, ""), ctx)
+
+
+def _roast(ctx: dict) -> str:
+    text = _call("server.prompts", "write_roast", ctx, default="")
+    if isinstance(text, str) and text.strip():
+        return text.strip()
+    return _fmt(FALLBACK["roast"], ctx)
+
+
+def _talk_back(ctx: dict, said: str) -> dict:
+    res = _call("server.prompts", "talk_back", ctx, said, default=None)
+    if not isinstance(res, dict) or not isinstance(res.get("reply"), str) or not res["reply"].strip():
+        return {"reply": FALLBACK["talk_fail"], "intent": "chat", "deal_minutes": None}
+    intent = res.get("intent") if res.get("intent") in INTENTS else "chat"
+    mins = res.get("deal_minutes")
+    try:
+        mins = int(mins) if mins is not None else None
+    except (TypeError, ValueError):
+        mins = None
+    return {"reply": res["reply"].strip(), "intent": intent, "deal_minutes": mins}
+
+
+def _speak(text: str) -> None:
+    if text:
+        _call("server.voice", "speak", text)
+
+
+def _minimise() -> None:
+    _call("watcher.enforce", "minimise_foreground")
+
+
+def _warmup() -> None:
+    for mod in ("server.judge", "server.voice", "server.prompts"):
+        _call(mod, "warmup")
+
+
+# --- task sentence parsing -------------------------------------------------------
+_NUMS = {"a": 1, "an": 1, "one": 1, "single": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+         "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+_POMO_RE = re.compile(
+    r"[\s,;:.\-–—]*(?:\b(?:and|for|with|do|in)\s+)?"
+    r"\b(\d+|a|an|one|single|two|three|four|five|six|seven|eight|nine|ten)\s+"
+    r"(?:pomodoro|pomodori|pomo|pom)(?:'?s|es)?\b[\s,;:.!\-–—]*",
+    re.IGNORECASE,
+)
+_FILLER_RE = re.compile(
+    r"^\s*(?:(?:um+|uh+|so|okay|ok|well|right|hey|hi|inky)\b[\s,]*)*"
+    r"(?:(?:i'?m|i am|we'?re|we are|i'?ll be|i will be|i'?m gonna be|i'?m going to be|"
+    r"i want to|i need to|i have to|i'?ll|i will|let'?s|today i'?m|today i'?ll)\s+)?"
+    r"(?:(?:be\s+)?(?:working on|work on|doing|do)\s+|(?:my|the)\s+task\s+is\s+|task\s*[:\-]\s*|"
+    r"it'?s\s+)?",
+    re.IGNORECASE,
+)
+
+
+def parse_task(said: str, default_count: int) -> tuple[str, int]:
+    """"Stats assignment, two Pomodoros" -> ("Stats assignment", 2)."""
+    text = said.strip()
+    count = default_count
+    m = _POMO_RE.search(text)
+    if m:
+        word = m.group(1).lower()
+        count = int(word) if word.isdigit() else _NUMS.get(word, default_count)
+        text = (text[: m.start()] + " " + text[m.end():]).strip()
+    text = _FILLER_RE.sub("", text, count=1)
+    text = re.sub(r"\s+", " ", text).strip(" ,.;:!-–—\"'")
+    if text.lower().endswith(" please"):
+        text = text[:-7].rstrip(" ,")
+    if text:
+        text = text[0].upper() + text[1:]
+    return text, max(1, min(config.MAX_POMODOROS, count))
+
+
+_QUIT_RE = re.compile(r"\b(no|nope|nah|quit|stop|done|end it|finish|i'?m out|let me go)\b", re.I)
+_KEEP_RE = re.compile(r"\b(deal|ok|okay|fine|yes|yeah|yep|sure|alright|all right|you win|go on)\b", re.I)
+
+
+class _Dev:
+    """One device's current activity and its off-task episode."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self.activity: dict | None = None   # {device, app, title, label}
+        self.updated = 0.0
+        self.seq = 0                        # newest event wins when judge calls overlap
+        self.key: tuple | None = None       # (app, title) of the off-task run the grace clock follows
+        self.grace_s = 0.0                  # off-task time on `key` (neutral pauses it)
+        self.episode_off_s = 0.0            # off-task time since the last on_task
+        self.since_slip_s = 0.0             # off-task time since the last slip / escalation
+        self.slipped = False
+        self.slipped_keys: set = set()
+        self.gen = 0                        # roast generation; bumping it cancels the pending roast
+        self.roast: dict | None = None
+        self.open_id = 0                    # phone: one id per open
+        self.verdict: dict | None = None    # phone: the answer for the current open
+
+    @property
+    def label(self) -> str | None:
+        return (self.activity or {}).get("label")
+
+    def end_episode(self) -> bool:
+        had = self.slipped
+        self.key = None
+        self.grace_s = self.episode_off_s = self.since_slip_s = 0.0
+        self.slipped = False
+        self.slipped_keys = set()
+        self.gen += 1
+        self.roast = None
+        return had
+
 
 class Session:
-    def __init__(self) -> None:
+    def __init__(self, clock: Callable[[], float] | None = None,
+                 wall: Callable[[], float] | None = None,
+                 spawn: Callable[[Callable[[], None]], None] | None = None) -> None:
         self.lock = threading.RLock()
+        self.clock = clock or time.monotonic
+        self.wall = wall or time.time
+        self.spawn = spawn or (lambda fn: threading.Thread(target=fn, daemon=True).start())
+        self.devs = {LAPTOP: _Dev(LAPTOP), PHONE: _Dev(PHONE)}
         self.phase = "idle"
-        self.task = ""
-        self.activity = None
         self.last_line = ""
+        self.report: dict | None = None
+        self._say_seq = 0
+        self._said_seq = 0
+        self._last = self.clock()
+        self._reset_session()
 
-    # --- endpoints -----------------------------------------------------------
-    def state(self) -> dict:
+    # --- memory ---------------------------------------------------------------
+    def _reset_session(self) -> None:
+        """Wipe everything a session remembers (the report is kept separately)."""
+        self.task = ""
+        self.total = 0
+        self.index = 0
+        self.phase_elapsed = 0.0
+        self.session_start = self.clock()
+        self.level = 0
+        self.slips = 0
+        self.slips_pomo = 0
+        self.app_slips: Counter = Counter()
+        self.slip_order: list[str] = []
+        self.excuses: list[dict] = []
+        self.allow: set = set()
+        self.supportive = False
+        self.deal_until: float | None = None
+        self.deal_pomo: dict | None = None   # the deal taken in this Pomodoro
+        self.last_deal: dict | None = None
+        self.focus_s = 0.0
+        self.clean_s = 0.0
+        self.pomos_done = 0
+        self.clean_pomo = False
+        self.praise_due = False
+        self.last_praise: float | None = None
+        self.proud_until = 0.0
+        self.bargain_at = 0.0
+        self.bargain_from = "focus"
+        self.report_at = 0.0
+        self.overrun_since: float | None = None
+        self.last_intent: str | None = None
+        self.last_intent_at = 0.0
+        for d in self.devs.values():
+            d.end_episode()
+            d.verdict = None
+            if d.activity:
+                d.activity = {**d.activity, "label": "neutral"}
+
+    # --- small helpers (call with the lock held) --------------------------------
+    def _now(self) -> float:
+        now = self.clock()
+        self._advance(now)
+        return now
+
+    def _deal_active(self, now: float) -> bool:
+        return self.deal_until is not None and now < self.deal_until
+
+    def _any(self, label: str) -> bool:
+        return any(d.label == label for d in self.devs.values())
+
+    def _advance(self, now: float) -> None:
+        dt = now - self._last
+        self._last = max(self._last, now)
+        if dt <= 0:
+            return
+        if self.phase in ("focus", "break"):
+            self.phase_elapsed += dt
+        if self.phase == "focus":
+            off = self._any("off_task")
+            if not off:
+                self.focus_s += dt
+            self.clean_s = 0.0 if off else self.clean_s + dt
+            if not self._deal_active(now - dt):
+                for d in self.devs.values():
+                    if d.label == "off_task" and d.key is not None:
+                        d.grace_s += dt
+                        d.episode_off_s += dt
+                        if d.slipped:
+                            d.since_slip_s += dt
+        elif self.phase == "break":
+            self.clean_s += dt
+
+    def _minute(self, now: float) -> int:
+        if self.phase in ("idle", "awaiting_task", "report"):
+            return 0
+        return int(max(0.0, now - self.session_start) // 60)
+
+    def _seconds_left(self) -> int:
+        t = config.t()
+        phase = self.bargain_from if self.phase == "bargain" else self.phase
+        if phase == "focus":
+            return max(0, math.ceil(t.pomodoro_s - self.phase_elapsed))
+        if phase == "break":
+            return max(0, math.ceil(t.break_s - self.phase_elapsed))
+        return 0
+
+    def _minutes_left(self) -> int:
+        return math.ceil(self._seconds_left() / 60)
+
+    def _clock_str(self) -> str:
+        return time.strftime("%H:%M", time.localtime(self.wall()))
+
+    def _allowed(self, device: str, app: str, title: str) -> bool:
+        if device == PHONE:
+            return ("phone_app", app.lower()) in self.allow
+        if title:
+            return ("title", title.lower()) in self.allow
+        return ("app", app.lower()) in self.allow
+
+    def _focus_activity(self) -> dict | None:
+        """The activity talk-back and the UI care about: an off-task one first, else the newest."""
+        devs = [d for d in self.devs.values() if d.activity]
+        if not devs:
+            return None
+        off = [d for d in devs if d.label == "off_task"]
+        return dict(max(off or devs, key=lambda d: d.updated).activity)
+
+    # --- speaking -------------------------------------------------------------
+    def _commit(self, text: str, post: list) -> None:
+        """Show and speak a line that's already written (lock held)."""
+        if not text:
+            return
+        self._say_seq += 1
+        self._said_seq = self._say_seq
+        self.last_line = text
+        post.append(lambda: _speak(text))
+
+    def _say_later(self, make: Callable[[], str], post: list) -> None:
+        """Write a line in the background, then show and speak it unless something newer was said."""
+        self._say_seq += 1
+        seq = self._say_seq
+
+        def run() -> None:
+            text = make()
+            with self.lock:
+                if not text or seq < self._said_seq:
+                    return
+                self._said_seq = seq
+                self.last_line = text
+            _speak(text)
+
+        post.append(lambda: self.spawn(run))
+
+    def _line_later(self, kind: str, ctx: dict, post: list) -> None:
+        self._say_later(lambda: _line(kind, ctx), post)
+
+    def _run(self, post: list) -> None:
+        for fn in post:
+            try:
+                fn()
+            except Exception as e:
+                log.warning("side effect failed: %r", e)
+
+    # --- roasts ---------------------------------------------------------------
+    def _roast_ctx(self, d: _Dev, now: float, level: int | None = None) -> dict:
+        act = d.activity or {}
+        app = act.get("app", "")
+        last = self.excuses[-1]["excuse"] if self.excuses else None
         return {
-            "phase": self.phase,
-            "task": self.task,
-            "pomodoro": {"index": 0, "total": 0, "seconds_left": 0},
-            "activity": self.activity,
-            "level": 0,
-            "mood": "calm",
-            "last_line": self.last_line,
-            "supportive": False,
-            "report": None,
+            "task": self.task, "device": d.name, "app": app, "title": act.get("title", ""),
+            "minute": self._minute(now), "minutes_left": self._minutes_left(),
+            "level": level if level is not None else min(config.MAX_LEVEL, max(self.level + 1, self.slips_pomo + 1)),
+            "slips_today": self.slips + 1, "same_app_slips": self.app_slips[app] + 1,
+            "last_excuse": last, "supportive": self.supportive,
         }
 
-    def toggle(self) -> dict:
-        self.phase = "awaiting_task" if self.phase == "idle" else "idle"
-        return {"focus": "on" if self.phase != "idle" else "off", "say": ""}
+    def _arm(self, d: _Dev, now: float, post: list) -> None:
+        """Start the grace period for d's off-task activity and write the roast now."""
+        d.gen += 1
+        gen = d.gen
+        ctx = self._roast_ctx(d, now)
+        d.roast = {"gen": gen, "text": None, "wanted": False, "spoken": False,
+                   "deadline": None, "ready": threading.Event(), "ctx": ctx}
+        roast = d.roast
 
+        def write() -> None:
+            text = _roast(ctx)
+            out: list = []
+            with self.lock:
+                roast["text"] = text
+                roast["ready"].set()
+                if d.gen == gen and roast["wanted"] and not roast["spoken"]:
+                    roast["spoken"] = True
+                    self._commit(text, out)
+            self._run(out)
+
+        post.append(lambda: self.spawn(write))
+
+    def _count_slip(self, d: _Dev, now: float) -> int:
+        app = (d.activity or {}).get("app", "")
+        self.slips += 1
+        self.slips_pomo += 1
+        self.app_slips[app] += 1
+        self.slip_order.append(app)
+        self.level = min(config.MAX_LEVEL, max(self.level + 1, self.slips_pomo))
+        d.slipped = True
+        d.since_slip_s = 0.0
+        if d.key is not None:
+            d.slipped_keys.add(d.key)
+        self.clean_s = 0.0
+        log.info("slip %s %s -> level %d", d.name, app, self.level)
+        return self.level
+
+    def _laptop_slip(self, d: _Dev, now: float, post: list) -> None:
+        level = self._count_slip(d, now)
+        r = d.roast
+        if r and r["gen"] == d.gen and r["text"]:
+            r["spoken"] = True
+            self._commit(r["text"], post)
+        elif r and r["gen"] == d.gen:
+            r["wanted"] = True
+            r["deadline"] = now + config.ROAST_WAIT_S
+        else:
+            self._commit(_fmt(FALLBACK["roast"], {"app": (d.activity or {}).get("app", "")}), post)
+        if level >= 2:
+            post.append(_minimise)
+
+    def _escalate(self, d: _Dev, now: float, post: list) -> None:
+        self.level = min(config.MAX_LEVEL, self.level + 1)
+        d.since_slip_s = 0.0
+        log.info("escalate %s -> level %d", d.name, self.level)
+        ctx = self._roast_ctx(d, now, level=self.level)
+        self._say_later(lambda: _roast(ctx), post)
+        if d.name != PHONE and self.level >= 2:
+            post.append(_minimise)
+
+    # --- applying a judged activity ----------------------------------------------
+    def _apply(self, d: _Dev, act: dict, now: float, post: list) -> None:
+        d.activity = act
+        d.updated = now
+        label = act["label"]
+        key = (act["app"], act["title"])
+        focus = self.phase == "focus"
+        if label == "off_task":
+            if d.key != key:
+                d.key = key
+                d.grace_s = 0.0
+                if focus:
+                    self._arm(d, now, post)
+                    if (d.name != PHONE and self.level >= config.MAX_LEVEL
+                            and not self._deal_active(now)):
+                        post.append(_minimise)   # level 3: every new off-task window goes
+        elif label == "on_task":
+            if d.end_episode():
+                self.praise_due = True
+            if d.name == PHONE:
+                d.verdict = None
+            self._maybe_praise(now, post)
+        # neutral: nothing. The grace clock pauses because _advance only counts off_task.
+
+    def _maybe_praise(self, now: float, post: list) -> None:
+        if not self.praise_due or self.phase != "focus":
+            return
+        if self._any("off_task") or not self._any("on_task"):
+            return
+        self.praise_due = False
+        if self.last_praise is not None and now - self.last_praise < config.t().praise_every_s:
+            return
+        self.last_praise = now
+        self.proud_until = now + config.PROUD_S
+        act = self._focus_activity() or {}
+        ctx = {"task": self.task, "app": act.get("app", ""), "minute": self._minute(now),
+               "supportive": self.supportive}
+        self._line_later("praise", ctx, post)
+
+    def _rearm(self, now: float, post: list) -> None:
+        """Entering focus: every off-task activity gets a fresh grace period."""
+        for d in self.devs.values():
+            d.key = None
+            d.grace_s = 0.0
+            d.roast = None
+            d.gen += 1
+            if d.label == "off_task" and d.activity:
+                d.key = (d.activity["app"], d.activity["title"])
+                if d.name != PHONE:
+                    self._arm(d, now, post)
+
+    def _judge_now(self, device: str, app: str, title: str) -> tuple[_Dev, int, str]:
+        """Allowlist, then the judge (outside the lock). Returns (dev, seq, label)."""
+        with self.lock:
+            now = self._now()
+            d = self.devs.setdefault(device, _Dev(device))
+            d.seq += 1
+            seq = d.seq
+            task = self.task if self.phase in ("focus", "break", "bargain") else ""
+            allowed = self._allowed(device, app, title)
+            minute = self._minute(now)
+        if allowed:
+            return d, seq, "on_task"
+        if not task:
+            return d, seq, "neutral"
+        return d, seq, _judge(task, device, app, title, minute)
+
+    # --- endpoints --------------------------------------------------------------
     def on_event(self, ev: dict) -> str:
-        self.activity = {**ev, "label": "neutral"}
-        return "neutral"
+        device = (ev.get("device") or LAPTOP).lower()
+        app = str(ev.get("app") or "")
+        title = str(ev.get("title") or "")
+        d, seq, label = self._judge_now(device, app, title)
+        post: list = []
+        with self.lock:
+            now = self._now()
+            if d.seq == seq:   # a newer event for this device already landed: drop this one
+                self._apply(d, {"device": device, "app": app, "title": title, "label": label}, now, post)
+        self._run(post)
+        return label
 
+    def _rejudge(self, device: str) -> str | None:
+        with self.lock:
+            d = self.devs.get(device)
+            act = dict(d.activity) if d and d.activity else None
+        if not act:
+            return None
+        return self.on_event(act)
+
+    def toggle(self) -> dict:
+        post: list = []
+        with self.lock:
+            now = self._now()
+            phase = self.phase
+            if phase in ("idle", "report"):
+                self._reset_session()
+                self.report = None
+                self.phase = "awaiting_task"
+                post.append(lambda: self.spawn(_warmup))
+                kind, ctx = "greeting", {}
+            elif phase == "awaiting_task":
+                self.phase = "idle"
+                self._commit(FALLBACK["cancelled"], post)
+                kind = None
+            elif phase == "bargain":
+                report = self._end_session(now)
+                kind, ctx = "report", {**report, "task": report["task"]}
+            else:   # focus or break
+                self.phase = "bargain"
+                self.bargain_from = phase
+                self.bargain_at = now
+                kind, ctx = "bargain", {"task": self.task, "minute": max(1, self._minute(now)),
+                                        "minutes_left": self._minutes_left()}
+            focus = "on" if self.phase in WORKING else "off"
+            log.info("toggle %s -> %s", phase, self.phase)
+        self._run(post)
+        if kind is None:
+            return {"focus": focus, "say": self.last_line}
+        text = _line(kind, ctx)
+        with self.lock:
+            post = []
+            self._commit(text, post)
+        self._run(post)
+        return {"focus": focus, "say": text}
+
+    def _end_session(self, now: float) -> dict:
+        """-> report; wipes memory except the report (lock held)."""
+        if self.phase == "focus" or (self.phase == "bargain" and self.bargain_from == "focus"):
+            if self.phase_elapsed >= config.t().pomodoro_s:
+                self.pomos_done += 1
+        worst = None
+        if self.app_slips:
+            top = max(self.app_slips.values())
+            worst = next(a for a in reversed(self.slip_order) if self.app_slips[a] == top)
+        pool = [e for e in self.excuses if e.get("intent") == "excuse"] or self.excuses
+        best = None
+        if pool:
+            best = max(reversed(pool), key=lambda e: len(e["excuse"]))["excuse"]
+        self.report = {
+            "task": self.task,
+            "focus_minutes": round(self.focus_s / 60),
+            "slips": self.slips,
+            "worst_app": worst or None,
+            "best_excuse": best,
+            "pomodoros_done": self.pomos_done,
+        }
+        report = dict(self.report)
+        self._reset_session()
+        _call("server.judge", "clear_cache")
+        self.phase = "report"
+        self.report_at = now
+        log.info("report %s", report)
+        return report
+
+    def _start_session(self, task: str, count: int, now: float, post: list) -> None:
+        self._reset_session()
+        self.report = None
+        self.task = task
+        self.total = count
+        self.session_start = now
+        self._start_pomodoro(1, now, post)
+        # Activities seen before the task was known were labelled neutral: judge them now.
+        for name, d in self.devs.items():
+            if d.activity:
+                post.append(lambda n=name: self.spawn(lambda: self._rejudge(n)))
+
+    def _start_pomodoro(self, index: int, now: float, post: list) -> None:
+        self.phase = "focus"
+        self.index = index
+        self.phase_elapsed = 0.0
+        self.slips_pomo = 0
+        self.deal_pomo = None
+        self.deal_until = None
+        self._rearm(now, post)
+        log.info("pomodoro %d/%d", index, self.total)
+
+    def _keep_going(self, now: float, post: list) -> str:
+        """Bargain kept: back to where we were. -> the line (lock held)."""
+        self.phase = self.bargain_from
+        if self.phase == "focus":
+            self._rearm(now, post)
+        return "bargain_kept"
+
+    def talk(self, said: str) -> dict:
+        said = (said or "").strip()
+        if not said:
+            return {"heard": "", "reply": "", "intent": None}
+        post: list = []
+        with self.lock:
+            now = self._now()
+            phase = self.phase
+            if phase in ("idle", "report", "awaiting_task"):
+                task, count = parse_task(said, config.t().default_pomodoros)
+                if not task:
+                    if phase != "awaiting_task":
+                        return {"heard": said, "reply": "", "intent": None}
+                    self._commit(FALLBACK["no_task"], post)
+                    reply = FALLBACK["no_task"]
+                    kind = None
+                else:
+                    if phase != "awaiting_task":
+                        post.append(lambda: self.spawn(_warmup))
+                    self._start_session(task, count, now, post)
+                    kind, ctx = "task_ack", {"task": task, "pomodoros": count,
+                                             "plural": "" if count == 1 else "s"}
+            elif phase == "bargain" and (_QUIT_RE.search(said) or _KEEP_RE.search(said)):
+                if _QUIT_RE.search(said):
+                    report = self._end_session(now)
+                    kind, ctx = "report", report
+                else:
+                    kind = self._keep_going(now, post)
+                    ctx = {"task": self.task}
+            else:
+                kind = "talk_back"
+                act = self._focus_activity()
+                ctx = {
+                    "task": self.task,
+                    "activity": act,
+                    "excuses": [{k: e[k] for k in ("minute", "clock", "app", "excuse")} for e in self.excuses[-3:]],
+                    "level": self.level,
+                    "minute": self._minute(now),
+                    "minutes_left": self._minutes_left(),
+                    "last_deal": dict(self.last_deal) if self.last_deal else None,
+                    "supportive": self.supportive,
+                }
+        self._run(post)
+        post = []
+        if kind is None:
+            return {"heard": said, "reply": reply, "intent": "task"}
+        if kind != "talk_back":
+            reply = _line(kind, ctx)
+            with self.lock:
+                self._commit(reply, post)
+            self._run(post)
+            return {"heard": said, "reply": reply, "intent": "task" if kind == "task_ack" else "bargain"}
+
+        res = _talk_back(ctx, said)
+        reply = res["reply"]
+        with self.lock:
+            now = self._now()
+            act = ctx["activity"]
+            self.excuses.append({"minute": self._minute(now), "clock": self._clock_str(),
+                                 "app": act.get("app") if act else None, "excuse": said,
+                                 "intent": res["intent"]})
+            in_session = self.phase in ("focus", "break", "bargain")
+            intent = res["intent"]
+            self.last_intent, self.last_intent_at = intent, now
+            if in_session and intent == "allow" and act:
+                self._allow(act, now)
+            elif in_session and intent == "deal" and self.phase == "focus":
+                if self.deal_pomo:
+                    reply = _fmt(FALLBACK["deal_refused"], {**self.deal_pomo, "task": self.task})
+                    intent = self.last_intent = "excuse"   # refused: it was just an excuse
+                else:
+                    mins = res["deal_minutes"] or config.DEAL_DEFAULT_MINUTES
+                    mins = max(1, min(config.DEAL_MAX_MINUTES, mins))
+                    self.deal_until = now + mins * 60
+                    self.deal_pomo = self.last_deal = {"minute": self._minute(now), "clock": self._clock_str(),
+                                                       "minutes": mins}
+                    for d in self.devs.values():   # a slip in progress is forgiven for the deal
+                        if d.roast:
+                            d.roast["wanted"] = False
+                    log.info("deal %d min", mins)
+            elif in_session and intent == "rough_day":
+                self.supportive = True
+            self._commit(reply, post)
+        self._run(post)
+        return {"heard": said, "reply": reply, "intent": intent}
+
+    def _allow(self, act: dict, now: float) -> None:
+        if act["device"] == PHONE:
+            self.allow.add(("phone_app", act["app"].lower()))
+        elif act.get("title"):
+            self.allow.add(("title", act["title"].lower()))
+        else:
+            self.allow.add(("app", act["app"].lower()))
+        d = self.devs.get(act["device"])
+        if d and d.activity and (d.activity["app"], d.activity["title"]) == (act["app"], act["title"]):
+            d.activity = {**d.activity, "label": "on_task"}
+            d.end_episode()   # no praise: the reply was the answer
+        log.info("allow %s", act)
+
+    # --- phone ----------------------------------------------------------------
     def phone_open(self, app: str) -> dict:
+        with self.lock:
+            d = self.devs[PHONE]
+            d.open_id += 1
+            d.verdict = None
+            d.key = None          # every open is its own grace period and its own roast
+            d.roast = None
+            d.gen += 1
+        self.on_event({"device": PHONE, "app": app, "title": ""})
         return {"wait": config.t().phone_grace_s}
 
     def phone_close(self, app: str) -> dict:
+        post: list = []
+        with self.lock:
+            now = self._now()
+            d = self.devs[PHONE]
+            if d.activity is None or d.activity["app"].lower() == (app or "").lower() or not app:
+                d.seq += 1          # a judge call still running for the open must not resurrect it
+                d.activity = None
+                d.updated = now
+                if d.end_episode():
+                    self.praise_due = True
+                self._maybe_praise(now, post)
+        self._run(post)
         return {"ok": True}
 
     def phone_verdict(self, app: str) -> dict:
-        return {"say": "", "action": "none"}
+        none = {"say": "", "action": "none"}
+        with self.lock:
+            now = self._now()
+            d = self.devs[PHONE]
 
-    def talk(self, said: str) -> dict:
-        return {"heard": said, "reply": "Nice try."}
+            def live() -> bool:
+                return (self.phase == "focus" and d.activity is not None
+                        and d.activity["app"].lower() == (app or "").lower()
+                        and d.label == "off_task" and not self._deal_active(self.clock()))
 
+            if not live():
+                return none
+            if d.verdict and d.verdict["open_id"] == d.open_id:
+                return {"say": d.verdict["say"], "action": d.verdict["action"]}
+            r = d.roast
+            ready = r["ready"] if r and r["gen"] == d.gen else None
+        if ready is not None:
+            ready.wait(config.PHONE_ROAST_WAIT_S)
+        post: list = []
+        with self.lock:
+            now = self._now()
+            if not live():
+                return none
+            if d.verdict and d.verdict["open_id"] == d.open_id:
+                return {"say": d.verdict["say"], "action": d.verdict["action"]}
+            level = self._count_slip(d, now)
+            r = d.roast
+            text = r["text"] if r and r["gen"] == d.gen and r["text"] else _fmt(FALLBACK["roast"], {"app": d.activity["app"]})
+            if r:
+                r["spoken"] = True
+            action = "bounce" if level >= 2 else "none"
+            d.verdict = {"open_id": d.open_id, "say": text, "action": action}
+            self._commit(text, post)   # the laptop says the same line at the same moment
+        self._run(post)
+        return {"say": text, "action": action}
+
+    # --- the clock --------------------------------------------------------------
     def tick(self) -> None:
-        pass
+        post: list = []
+        with self.lock:
+            now = self._now()
+            t = config.t()
+            phase = self.phase
+            if phase == "bargain":
+                if now - self.bargain_at >= t.bargain_s:
+                    kind = self._keep_going(now, post)
+                    self._line_later(kind, {"task": self.task}, post)
+            elif phase == "report":
+                if now - self.report_at >= config.REPORT_HOLD_S:
+                    self.phase = "idle"
+            elif phase == "break":
+                if self.phase_elapsed >= t.break_s:
+                    self._start_pomodoro(self.index + 1, now, post)
+                    self.overrun_since = now
+                    self._line_later("break_over", {"task": self.task}, post)
+            elif phase == "focus":
+                self._tick_focus(now, t, post)
+        self._run(post)
+
+    def _tick_focus(self, now: float, t, post: list) -> None:
+        if self.deal_until is not None and now >= self.deal_until:
+            self.deal_until = None
+            for d in self.devs.values():
+                if d.label == "off_task":
+                    d.key = None   # re-judged below; still off task -> a fresh grace period
+            post.append(lambda: self.spawn(self._after_deal))
+        if self.phase_elapsed >= t.pomodoro_s:
+            self._end_pomodoro(now, post)
+            return
+        deal = self._deal_active(now)
+        for d in self.devs.values():
+            r = d.roast
+            if r and r["wanted"] and not r["spoken"] and r["deadline"] is not None and now >= r["deadline"]:
+                r["spoken"] = True
+                self._commit(_fmt(FALLBACK["roast"], {"app": (d.activity or {}).get("app", "")}), post)
+            if deal or d.name == PHONE or d.label != "off_task" or d.key is None:
+                continue
+            if d.key not in d.slipped_keys and d.grace_s >= t.laptop_grace_s:
+                self._laptop_slip(d, now, post)
+            elif d.slipped and self.level == 1 and d.since_slip_s >= t.level2_after_s:
+                self._escalate(d, now, post)
+            elif d.slipped and self.level == 2 and d.episode_off_s >= t.level3_after_s:
+                self._escalate(d, now, post)
+        self._maybe_praise(now, post)
+        if self.level and not self._any("off_task") and self.clean_s >= t.level_reset_s:
+            self.level = 0
+            log.info("level reset")
+        if self.overrun_since is not None:
+            if self._any("on_task"):
+                self.overrun_since = None
+            elif now - self.overrun_since >= t.break_overrun_s:
+                over = max(1, round((now - self.overrun_since) / 60))
+                self.overrun_since = None
+                self._line_later("break_overrun", {"task": self.task, "over_minutes": over}, post)
+
+    def _end_pomodoro(self, now: float, post: list) -> None:
+        clean = self.slips_pomo == 0
+        if self.index < self.total:
+            self.pomos_done += 1
+            self.phase = "break"
+            self.phase_elapsed = 0.0
+            self.clean_pomo = clean
+            self.deal_until = None
+            self.overrun_since = None
+            for d in self.devs.values():   # nothing is judged on a break
+                d.key = None
+                d.roast = None
+                d.gen += 1
+            self._line_later("break_start", {"index": self.index, "total": self.total}, post)
+            log.info("break after %d/%d (clean=%s)", self.index, self.total, clean)
+        else:
+            report = self._end_session(now)   # counts this finished Pomodoro
+            self._line_later("report", report, post)
+
+    def _after_deal(self) -> None:
+        offs = []
+        for name in list(self.devs):
+            if self._rejudge(name) == "off_task":
+                offs.append(name)
+        if not offs:
+            return
+        post: list = []
+        with self.lock:
+            if self.phase != "focus":
+                return
+            act = self.devs[offs[0]].activity or {}
+            self._line_later("deal_over", {"task": self.task, "app": act.get("app", "")}, post)
+        self._run(post)
+
+    # --- what the UI sees -----------------------------------------------------------
+    def state(self) -> dict:
+        with self.lock:
+            now = self._now()
+            return {
+                "phase": self.phase,
+                "task": self.task if self.phase != "report" else (self.report or {}).get("task", ""),
+                "pomodoro": {"index": self.index, "total": self.total, "seconds_left": self._seconds_left()},
+                "activity": self._focus_activity(),
+                "level": self.level,
+                "mood": self._mood(now),
+                "last_line": self.last_line,
+                "supportive": self.supportive,
+                "report": dict(self.report) if self.phase == "report" and self.report else None,
+                "watching": self._watching(now),
+                "last_intent": self.last_intent if now - self.last_intent_at < config.INTENT_SHOW_S else None,
+            }
+
+    def _watching(self, now: float) -> bool:
+        """True while an off-task grace period is running: a slip is about to happen."""
+        if self.phase != "focus" or self._deal_active(now):
+            return False
+        for d in self.devs.values():
+            if d.label != "off_task" or d.key is None:
+                continue
+            if d.name == PHONE:
+                if not (d.verdict and d.verdict["open_id"] == d.open_id):
+                    return True
+            elif d.key not in d.slipped_keys:
+                return True
+        return False
+
+    def _mood(self, now: float) -> str:
+        if self.phase == "report":
+            return "proud" if self.report and not self.report["slips"] else "calm"
+        if now < self.proud_until or (self.phase == "break" and self.clean_pomo):
+            return "proud"
+        if self.level >= 2:
+            return "furious"
+        if self.level == 1:
+            return "grumpy"
+        return "calm"
 
 
 session = Session()

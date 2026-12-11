@@ -1,4 +1,4 @@
-"""Gremlin server: endpoints, serves ui/, background tick (B1).
+"""Inky server: endpoints, serves ui/, background tick (B1).
 
 Run: uvicorn server.main:app --host 0.0.0.0 --port 8000
 """
@@ -6,6 +6,9 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import dataclasses
+import logging
+import threading
 import time
 from pathlib import Path
 
@@ -14,10 +17,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from server import config, voice
-from server.session import session
+from server import config
+from server.session import _call, _warmup, session
 
 UI_DIR = Path(__file__).resolve().parent.parent / "ui"
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
+log = logging.getLogger("inky")
 
 
 async def _ticker() -> None:
@@ -25,18 +31,21 @@ async def _ticker() -> None:
         try:
             await asyncio.to_thread(session.tick)
         except Exception as e:  # never let the tick loop die
-            print("tick:", repr(e))
+            log.warning("tick: %r", e)
         await asyncio.sleep(config.TICK_SECONDS)
 
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Warm the models in the background so nothing loads cold on stage; never blocks startup.
+    threading.Thread(target=_warmup, daemon=True, name="warmup").start()
     task = asyncio.create_task(_ticker())
+    log.info("Inky up: demo=%s judge=%s lemonade=%s", config.demo(), config.JUDGE, config.LEMONADE_URL)
     yield
     task.cancel()
 
 
-app = FastAPI(title="Gremlin", lifespan=lifespan)
+app = FastAPI(title="Inky", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -56,8 +65,9 @@ def ping():
 def event(ev: Event):
     d = ev.model_dump()
     d["ts"] = d["ts"] or time.strftime("%Y-%m-%dT%H:%M:%S")
-    print(f"event: {d['device']} | {d['app']} | {d['title']}")
-    return {"label": session.on_event(d)}
+    label = session.on_event(d)
+    log.info("event: %s | %s | %s -> %s", d["device"], d["app"], d["title"], label)
+    return {"label": label}
 
 
 @app.api_route("/toggle", methods=["GET", "POST"])
@@ -67,6 +77,7 @@ def toggle():
 
 @app.get("/phone")
 def phone(app: str, event: str = "open"):
+    log.info("phone: %s %s", app, event)
     if event == "close":
         return session.phone_close(app)
     return session.phone_open(app)
@@ -74,7 +85,9 @@ def phone(app: str, event: str = "open"):
 
 @app.get("/phone/verdict")
 def phone_verdict(app: str):
-    return session.phone_verdict(app)
+    out = session.phone_verdict(app)
+    log.info("phone verdict: %s -> %s", app, out)
+    return out
 
 
 @app.post("/talk")
@@ -82,16 +95,24 @@ async def talk(audio: UploadFile | None = File(None), text: str | None = Form(No
     said = (text or "").strip()
     if not said and audio is not None:
         wav = await audio.read()
-        said = await asyncio.to_thread(voice.transcribe, wav)
+        said = await asyncio.to_thread(_call, "server.voice", "transcribe", wav, default="")
+        said = (said or "").strip() if isinstance(said, str) else ""
     if not said:
-        return {"heard": "", "reply": ""}
+        return {"heard": "", "reply": "", "intent": None}
     return await asyncio.to_thread(session.talk, said)
 
 
 @app.post("/demo")
 def demo(on: int = 1):
     config.set_demo(bool(on))
+    log.info("demo mode %s", config.demo())
     return {"demo": config.demo()}
+
+
+@app.get("/config")
+def get_config():
+    """The timings in force right now (the UI can show grace and Pomodoro lengths)."""
+    return {"demo": config.demo(), "judge": config.JUDGE, **dataclasses.asdict(config.t())}
 
 
 @app.get("/state")

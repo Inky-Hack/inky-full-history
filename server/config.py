@@ -1,4 +1,4 @@
-"""Every number and name Gremlin depends on. Behaviour rules from docs/PLAN.md.
+"""Every number and name Inky depends on. Behaviour rules from docs/PLAN.md.
 
 Demo mode swaps the timing set so the whole demo fits in 3 minutes.
 Read timings through `t()` at the moment you need them, never cache them,
@@ -17,7 +17,7 @@ ROAST_MODEL = "Qwen3.5-4B-GGUF"          # roast writer + talk-back + prompted j
 PROMPTED_JUDGE_MODEL = "Qwen3.5-4B-GGUF"
 STT_MODEL = "Whisper-Base"               # accepts WAV only
 TTS_MODEL = "kokoro-v1"
-VOICE = os.environ.get("GREMLIN_VOICE", "am_echo")   # pick by ear: am_echo, am_michael, bm_george, af_sky
+VOICE = os.environ.get("GREMLIN_VOICE", "bm_fable")  # Inky: young, British, unhurried
 VOICE_SPEED = 1.1
 
 # --- Judge --------------------------------------------------------------------
@@ -32,6 +32,12 @@ GREMLIN_JUDGE_SYSTEM = os.environ.get("GREMLIN_JUDGE_SYSTEM", "")
 GREMLIN_JUDGE_TEMPLATE = os.environ.get("GREMLIN_JUDGE_TEMPLATE", "{input}")
 
 LABELS = ("on_task", "off_task", "neutral")
+JUDGE_TIMEOUT = 8.0               # seconds; a slower answer counts as neutral (cached when it arrives)
+JUDGE_WARMUP_TIMEOUT = 120.0
+JUDGE_CACHE_SIZE = 512
+JUDGE_PREFILTER = True            # "New Tab", "Loading…", empty laptop titles -> neutral without the model
+PROMPTED_JUDGE_MAX_TOKENS = 4
+GREMLIN_JUDGE_MAX_TOKENS = 6
 
 # --- Server -------------------------------------------------------------------
 PORT = 8000
@@ -84,6 +90,13 @@ DEMO = Timings(
 
 MAX_LEVEL = 3
 DEAL_MAX_MINUTES = 5          # talk-back deals: at most this many minutes, once per Pomodoro
+DEAL_DEFAULT_MINUTES = 2      # a deal where the model didn't say how long
+ROAST_WAIT_S = 1.5            # laptop slip: wait this long for the prepared roast, then use "{app}? Really?"
+PHONE_ROAST_WAIT_S = 2.5      # /phone/verdict: same, while the Shortcut waits for the answer
+PROUD_S = 5.0                 # mood stays "proud" this long after praise
+REPORT_HOLD_S = 600.0         # report card stays up this long (or until the next toggle), then idle
+INTENT_SHOW_S = 8.0           # /state last_intent clears after this long
+MAX_POMODOROS = 8             # cap on "N Pomodoros" in the task sentence
 
 _demo = os.environ.get("GREMLIN_DEMO", "0") == "1"
 
