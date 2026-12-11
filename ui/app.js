@@ -5,6 +5,15 @@
  *                   bargain, report, supportive, proud, deal, excuse, down, cycle
  *   ?sheet=1        every emotion side by side, animating, for review (?sheet=furious: one, big)
  *   ?theme=dark     dark canvas (the default is paper, which projects best and suits black ink)
+ *   ?overlay=1      only Inky and his caption bubble on a transparent page, for the macOS panel
+ *                   that carries him around the screen (combine with ?mock=<scene>; &bubble=top|left|right)
+ *   ?overlaypreview=1  the overlay at its four panel sizes on a desktop-like backdrop, for review
+ *                   (&scene=l2, &bg=wallpaper|light|dark|checker, &live=1 to let the lines come and go)
+ *   with ?mock:     &hold=1 keeps him speaking; &lips=estimate drops state.speaking (the old fallback)
+ *
+ * Lip-sync: state.speaking is the line whose audio is playing right now (null when quiet). The
+ * mouth moves exactly while it is set, shaped by the line's letters. Without the field, the old
+ * estimate (about 60 ms a character) stands in.
  */
 (() => {
   'use strict';
@@ -13,6 +22,8 @@
   const params = new URLSearchParams(location.search);
   const MOCK = params.get('mock');
   const SHEET = params.get('sheet');          // '1' for all, or one emotion name to see it alone
+  const OVERLAY = params.get('overlay') === '1' && !SHEET;
+  const PREVIEW = params.get('overlaypreview') === '1' || (params.get('overlay') === '1' && !!SHEET);
   if (params.get('theme') === 'dark') document.body.classList.add('theme-dark');
 
   const POLL_MS = 500;
@@ -73,6 +84,7 @@
   }
 
   const NO_BLINK = new Set(['sleepy', 'proud', 'furious']);
+  const estimateMs = (text) => Math.max(1100, Math.min(9000, (text || '').length * TALK_MS_PER_CHAR));
 
   class Inky {
     constructor(host, splatHost) {
@@ -80,8 +92,11 @@
       this.svg = host.querySelector('svg');
       this.flicks = this.svg.querySelector('.flicks');
       this.splatHost = splatHost || null;
+      this.mouth = this.svg.querySelector('.mouth');
       this.emo = '';
-      this.talkTimer = 0;
+      this.placeSplat = null;     // (svgEl, scale) => void; the overlay places splats in pixels
+      this.lip = null;            // {lips, t0, end, open, wide, last}
+      this.raf = 0;
       this.setEmo('sleepy');
       this.scheduleBlink();
     }
@@ -113,15 +128,49 @@
       this.svg.classList.add(cls);
       setTimeout(() => this.svg.classList.remove(cls), ms);
     }
-    // A line lands: the mouth moves for about 60 ms a character, the body reacts to the mood.
+    // A line lands without timing from the server: the mouth moves for an estimate of how
+    // long it takes to say (about 60 ms a character), and the body reacts to the mood.
     speak(text) {
-      const ms = Math.max(1100, Math.min(9000, (text || '').length * TALK_MS_PER_CHAR));
-      this.svg.classList.add('talk');
-      clearTimeout(this.talkTimer);
-      this.talkTimer = setTimeout(() => this.svg.classList.remove('talk'), ms);
+      this.lipsStart(text, estimateMs(text));
+      this.react();
+    }
+    react() {
       if (this.emo === 'furious') { this.oneShot('do-thud', 800); this.flick(7); this.splat(2 + Math.floor(Math.random() * 2)); }
       else if (this.emo === 'angry') { this.oneShot('do-shake', 550); this.flick(4); }
       else if (this.emo !== 'sleepy') this.oneShot('do-hop', 650);
+    }
+    // Lip-sync: the mouth follows the letters of the line until lipsStop() (or `ms`, if given).
+    lipsStart(text, ms) {
+      const now = performance.now();
+      this.lip = { lips: InkyOverlay.lips(text), t0: now, end: ms ? now + ms : Infinity,
+        open: this.lip ? this.lip.open : 0, wide: this.lip ? this.lip.wide : 0.6, last: now };
+      this.svg.classList.add('talk');
+      if (!this.raf) this.raf = requestAnimationFrame((t) => this.lipFrame(t));
+    }
+    lipsStop() {
+      if (this.lip) this.lip.end = 0;
+    }
+    get talking() { return !!this.lip && this.lip.end > performance.now(); }
+    lipFrame(now) {
+      const L = this.lip;
+      if (!L || now >= L.end) {
+        this.raf = 0;
+        this.lip = null;
+        this.svg.classList.remove('talk');
+        this.mouth.style.removeProperty('transform');      // the CSS closes it, with its transition
+        this.mouth.style.removeProperty('animation');
+        this.mouth.style.removeProperty('transition');
+        return;
+      }
+      const target = InkyOverlay.mouthAt(L.lips, now - L.t0);
+      const k = 1 - Math.exp(-(now - L.last) / 38);       // ease toward the shape, ~40 ms
+      L.last = now;
+      L.open += (target.open - L.open) * k;
+      L.wide += (target.wide - L.wide) * k;
+      this.mouth.style.animation = 'none';
+      this.mouth.style.transition = 'none';
+      this.mouth.style.transform = `scale(${(0.42 + 0.58 * L.wide).toFixed(3)}, ${Math.max(0.02, L.open).toFixed(3)})`;
+      this.raf = requestAnimationFrame((t) => this.lipFrame(t));
     }
     // Small droplets flicked off the body.
     flick(n) {
@@ -145,7 +194,11 @@
     splat(n) {
       if (!this.splatHost) return;
       const have = this.splatHost.querySelectorAll('.splat:not(.gone)').length;
-      for (let i = 0; i < n && have + i < 14; i++) this.splatHost.appendChild(makeSplat());
+      for (let i = 0; i < n && have + i < 14; i++) {
+        const sp = makeSplat();
+        if (this.placeSplat) this.placeSplat(sp, parseFloat(sp.style.getPropertyValue('--sc')) || 1);
+        this.splatHost.appendChild(sp);
+      }
     }
     clearSplats() {
       if (!this.splatHost) return;
@@ -323,8 +376,185 @@
     setInterval(() => { ph += 0.35; listen.setMic(Math.max(0, Math.sin(ph) * Math.sin(ph * 2.3)) * 0.9); }, 60);
   }
 
+  // ------------------------------------------------------------------ overlay preview
+  // The overlay at the four panel sizes the macOS app uses, on a desktop-like backdrop, so the
+  // transparency, the bubble and the fit can be judged by eye. Each frame is the real overlay page.
+  if (PREVIEW) { buildPreview(); return; }
+
+  function buildPreview() {
+    const SCENE_BTNS = [['calm', 'Calm'], ['suspicious', 'Suspicious'], ['l1', 'Level 1'], ['l2', 'Level 2'],
+      ['l3', 'Level 3'], ['proud', 'Proud'], ['phone', 'Phone slip'], ['excuse', 'Excuse'], ['long', 'Longest line'],
+      ['break', 'Break'], ['bargain', 'Bargain'], ['idle', 'Asleep'], ['down', 'Server down']];
+    const BGS = [['wallpaper', 'Wallpaper'], ['light', 'Light window'], ['dark', 'Dark window'], ['checker', 'Checker']];
+    const SLOTS = [
+      ['corner', 140, 170, 'Corner', 'calm, bottom-right'],
+      ['perched', 180, 220, 'Perched', 'on the offending window'],
+      ['phone', 360, 300, 'Centre-bottom', 'phone slip'],
+      ['big', 520, 560, 'Big, centred', 'level 3, screen dimmed'],
+    ];
+    const scene = params.get('scene') || 'l2';
+    const bg = params.get('bg') || 'wallpaper';
+    const live = params.get('live') === '1';
+    document.title = 'Inky · overlay preview';
+    document.documentElement.classList.add('pv-root');
+    document.body.className = 'pv-mode';
+    const link = (k, v) => { const q = new URLSearchParams(location.search); q.set('overlaypreview', '1'); q.delete('overlay'); q.delete('sheet'); q.set(k, v); return `?${q}`; };
+    document.body.innerHTML = `
+      <header class="pv-head">
+        <div class="brand"><span>Inky</span><span class="pv-sub">overlay preview</span></div>
+        <nav class="pv-nav" aria-label="Scene">${SCENE_BTNS.map(([k, n]) => `<a href="${link('scene', k)}" class="${k === scene ? 'on' : ''}">${n}</a>`).join('')}</nav>
+        <nav class="pv-nav" aria-label="Backdrop">${BGS.map(([k, n]) => `<a href="${link('bg', k)}" class="${k === bg ? 'on' : ''}">${n}</a>`).join('')}
+          <a href="${link('live', live ? '0' : '1')}" class="${live ? 'on' : ''}">${live ? 'Live lines' : 'Held line'}</a></nav>
+      </header>
+      <main class="pv-desk" data-bg="${bg}">
+        <div class="pv-win pv-win-a" aria-hidden="true"><i></i><i></i><i></i><b>Statistics assignment.pdf</b></div>
+        <div class="pv-win pv-win-b" aria-hidden="true"><i></i><i></i><i></i><b>MrBeast: I Survived 7 Days - YouTube</b></div>
+        ${scene === 'l3' ? '<div class="pv-dim" aria-hidden="true"></div>' : ''}
+        <div class="pv-row">${SLOTS.map(([k, w, h, name, role]) => `
+          <figure class="pv-slot pv-${k}">
+            <div class="pv-frame" style="width:${w}px;height:${h}px">
+              <iframe title="${name} overlay" tabindex="-1" scrolling="no" width="${w}" height="${h}"
+                src="?overlay=1&mock=${encodeURIComponent(scene)}${live ? '' : '&hold=1'}"></iframe>
+            </div>
+            ${k === 'perched' ? '<div class="pv-perch" aria-hidden="true"><i></i><i></i><i></i><b>YouTube</b></div>' : ''}
+            <figcaption><b>${name}</b> ${w}×${h} · ${role}</figcaption>
+          </figure>`).join('')}
+        </div>
+      </main>`;
+  }
+
+  // ------------------------------------------------------------------ overlay page
+  // Only Inky and his bubble. Everything else on the page stays in the DOM (render() keeps
+  // writing to it) but is hidden and inert, so nothing can take focus or scroll.
+  let ov = null;
+  if (OVERLAY) ov = buildOverlay();
+
+  function buildOverlay() {
+    document.title = 'Inky · overlay';
+    document.documentElement.classList.add('ov-root');
+    document.body.classList.add('ov-mode');
+    for (const n of document.body.children) n.inert = true;
+    const root = document.createElement('div');
+    root.className = 'ov';
+    root.innerHTML = `<div class="ov-spot" aria-hidden="true"></div>
+      <div class="ov-inky"><div class="ov-shake"></div></div>
+      <div class="ov-bubble" aria-hidden="true"><p class="ov-text"></p><span class="ov-tail"></span></div>
+      <div class="ov-bubble ov-measure" aria-hidden="true"><p class="ov-text"></p></div>`;
+    document.body.appendChild(root);
+    const splats = $('splats');
+    splats.className = 'ov-splats';
+    root.insertBefore(splats, root.querySelector('.ov-inky'));
+    root.querySelector('.ov-shake').appendChild($('inky-host'));
+    return {
+      root, splats,
+      inkyBox: root.querySelector('.ov-inky'),
+      spot: root.querySelector('.ov-spot'),
+      bubble: root.querySelector('.ov-bubble:not(.ov-measure)'),
+      text: root.querySelector('.ov-bubble:not(.ov-measure) .ov-text'),
+      tail: root.querySelector('.ov-tail'),
+      measureBox: root.querySelector('.ov-measure'),
+      measureText: root.querySelector('.ov-measure .ov-text'),
+      side: params.get('bubble') || 'auto',
+      line: '', shown: false, hideAt: 0, pendingTimer: 0, layout: null,
+    };
+  }
+
   // ------------------------------------------------------------------ page
   const inky = new Inky($('inky-host'), $('splats'));
+  if (ov) setupOverlay();
+
+  // ---------- overlay: fit Inky and the bubble to whatever size the panel is
+  function setupOverlay() {
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    inky.placeSplat = (sp, sc) => {
+      const L = ov.layout;
+      if (!L) return;
+      const W = innerWidth, H = innerHeight, i = L.inky;
+      const size = i.w * 0.2;
+      const half = size * sc * 0.5;
+      const cx = i.x + i.w / 2, cy = i.y + i.h * 0.6;
+      const a = (Math.random() < 0.5 ? 0 : Math.PI) + (Math.random() - 0.5) * Math.PI * 0.62;
+      const d = i.w * (0.36 + Math.random() * 0.14);
+      sp.style.width = `${size.toFixed(1)}px`;
+      sp.style.left = `${clamp(cx + Math.cos(a) * d, half, W - half).toFixed(1)}px`;
+      sp.style.top = `${clamp(cy + Math.sin(a) * d * 0.9, half, H - half).toFixed(1)}px`;
+    };
+    addEventListener('resize', ovLayout);
+    if (window.ResizeObserver) new ResizeObserver(ovLayout).observe(document.documentElement);
+    if (document.fonts) {
+      document.fonts.ready.then(ovLayout);
+      document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', ovLayout);
+    }
+    setInterval(() => { if (ov.shown && performance.now() >= ov.hideAt) { ov.shown = false; ovLayout(); } }, 150);
+    ovLayout();
+  }
+
+  // The bubble hugs its lines: wrap (balanced) at the width allowed, then shrink the box to
+  // the longest line and measure again at exactly that width, which the real bubble then uses.
+  function ovMeasure(f, maxW) {
+    const b = ov.measureBox, t = ov.measureText;
+    b.style.fontSize = `${f}px`;
+    b.style.maxWidth = `${maxW}px`;
+    const box = b.getBoundingClientRect();
+    let tight = maxW;
+    if (t.firstChild) {
+      const range = document.createRange();
+      range.selectNodeContents(t);
+      let lo = Infinity, hi = -Infinity;
+      for (const r of range.getClientRects()) { lo = Math.min(lo, r.left); hi = Math.max(hi, r.right); }
+      if (hi > lo) tight = Math.min(maxW, Math.ceil(box.width - t.getBoundingClientRect().width + (hi - lo)) + 1);
+    }
+    b.style.maxWidth = `${tight}px`;
+    const r = b.getBoundingClientRect();
+    return { w: Math.ceil(r.width), h: Math.ceil(r.height), maxW: tight };
+  }
+
+  function ovLayout() {
+    if (!ov) return;
+    const W = document.documentElement.clientWidth || innerWidth;
+    const H = document.documentElement.clientHeight || innerHeight;
+    ov.measureText.textContent = ov.line;
+    const L = InkyOverlay.fit(W, H, { speaking: ov.shown && !!ov.line, measure: ovMeasure, side: ov.side });
+    ov.layout = L;
+    const i = L.inky;
+    ov.inkyBox.style.transform = `translate(${i.x.toFixed(2)}px, ${i.y.toFixed(2)}px) scale(${(i.w / 300).toFixed(4)})`;
+    const sp = L.spot;
+    ov.spot.style.width = ov.spot.style.height = `${(sp.r * 2).toFixed(1)}px`;
+    ov.spot.style.transform = `translate(${(sp.cx - sp.r).toFixed(1)}px, ${(sp.cy - sp.r).toFixed(1)}px)`;
+    const b = L.bubble;
+    if (b) {
+      const el = ov.bubble;
+      if (ov.text.textContent !== ov.line) ov.text.textContent = ov.line;
+      el.style.fontSize = `${b.font}px`;
+      el.style.maxWidth = `${b.maxW}px`;
+      el.style.left = `${b.x.toFixed(1)}px`;
+      el.style.top = `${b.y.toFixed(1)}px`;
+      el.dataset.tail = b.tail.side;
+      el.style.setProperty('--t', `${b.tail.size.toFixed(1)}px`);
+      el.style.setProperty('--at', `${b.tail.at.toFixed(1)}px`);
+    }
+    ov.bubble.classList.toggle('on', !!b);
+    document.body.dataset.ovMode = L.mode;
+  }
+
+  // Show a line in the bubble: for as long as it is spoken (ms = Infinity, until ovQuiet), or
+  // for an estimate. It lingers 2.5 s after the voice stops so the end can still be read.
+  const LINGER_MS = 2500;
+  function ovSay(text, ms) {
+    if (!ov || !text) return;
+    ov.line = text;
+    ov.shown = true;
+    ov.hideAt = ms === Infinity ? Infinity : performance.now() + ms + LINGER_MS;
+    ovLayout();
+  }
+  function ovQuiet() {
+    if (ov && ov.shown && ov.hideAt === Infinity) ov.hideAt = performance.now() + LINGER_MS;
+  }
+  function ovHide() {
+    if (!ov || !ov.shown) return;
+    ov.shown = false;
+    ovLayout();
+  }
   const el = {
     task: $('task'), taskK: $('task-k'), toggle: $('toggle'), demo: $('demo'),
     offline: $('offline'), offlineText: $('offline-text'),
@@ -359,6 +589,8 @@
 
   let S = null;                 // last state
   let prevServerLine = null;
+  let prevSpeaking = null;
+  let voiceTimer = 0;
   let shownLine = '';
   let prevActivityKey = null;
   let prevLabel = null;
@@ -516,24 +748,56 @@
     // emotion before the line, so the line lands with the right reaction
     inky.setEmo(deriveEmo(s));
 
-    // line
-    const line = s.last_line || '';
+    // line, and lip-sync. state.speaking (when the server sends it) is the line whose audio is
+    // playing right now: the mouth moves exactly while it is set. Without it, an estimate.
+    const timed = Object.prototype.hasOwnProperty.call(s, 'speaking');
+    const speaking = timed && typeof s.speaking === 'string' && s.speaking.trim() ? s.speaking.trim() : null;
+    const line = speaking || s.last_line || '';
     if (line !== prevServerLine) {
       const first = prevServerLine === null;
       prevServerLine = line;
-      showLine(line, { speak: !first });
+      showLine(line, { speak: !first && !timed });
+      if (!first && line && !timed) ovSay(line, estimateMs(line));
+      if (!first && line && timed && !speaking) awaitVoice(line);
     } else if (!line && !shownLine) {
       showLine('');
     }
+    if (timed) {
+      if (speaking && speaking !== prevSpeaking) {
+        clearTimeout(voiceTimer);
+        inky.lipsStart(speaking);
+        inky.react();
+        ovSay(speaking, Infinity);
+      } else if (!speaking && prevSpeaking) {
+        inky.lipsStop();
+        ovQuiet();
+      }
+      prevSpeaking = speaking;
+    } else if (prevSpeaking) {             // the field went away mid-line
+      inky.lipsStop();
+      ovQuiet();
+      prevSpeaking = null;
+    }
 
-    // report card
-    if (phase === 'report' && s.report) showReport(s.report, s.task);
+    // report card (never in the overlay: it can't be dismissed there)
+    if (phase === 'report' && s.report && !ov) showReport(s.report, s.task);
     else { el.report.hidden = true; reportDismissed = null; }
+  }
+
+  // A new line is written but its audio hasn't started. If the voice never plays it (muted,
+  // or the speaker failed), still react and show it after 3 s, so the line is never lost.
+  function awaitVoice(line) {
+    clearTimeout(voiceTimer);
+    voiceTimer = setTimeout(() => {
+      if (prevSpeaking || prevServerLine !== line || down) return;
+      inky.react();
+      ovSay(line, estimateMs(line));
+    }, 3000);
   }
 
   function glanceAtChip() {
     const svg = inky.svg;
-    const down = narrow();
+    const down = narrow() || !!ov;          // in the overlay he's perched on the window: look down
     svg.classList.toggle('side-down', down);
     if (inky.emo === 'suspicious') return;  // already side-eyeing
     svg.style.setProperty('--gx', down ? '0px' : '9px');
@@ -581,6 +845,10 @@
     if (isDown) {
       el.offlineText.textContent = why || `Inky can't reach the server at ${location.host || 'this address'}. Trying again…`;
       inky.setEmo('sleepy');
+      inky.lipsStop();
+      clearTimeout(voiceTimer);
+      prevSpeaking = null;
+      ovHide();
     }
   }
 
@@ -602,6 +870,7 @@
       if (s === null) throw new Error('mock down');
       setDown(false);
       render(s);
+      if (prevSpeaking) wait = 250;           // close the mouth within a quarter second of the audio
     } catch (e) {
       setDown(true);
       wait = 2000;              // back off while the server is down
@@ -659,7 +928,8 @@
       showSaid(heard || "Inky didn't catch that. Try again, closer to the mic.", false);
       if (res.intent) noteIntent(res.intent);
       if (S) inky.setEmo(deriveEmo(S));
-      if (res.reply) showLine(res.reply);
+      // With server timing, the reply's audio drives the mouth when it plays (state.speaking).
+      if (res.reply) showLine(res.reply, { speak: !(S && Object.prototype.hasOwnProperty.call(S, 'speaking')) });
       return res;
     } catch (err) {
       showSaid(saidPreview || '', false);
@@ -683,7 +953,7 @@
 
   // ------------------------------------------------------------------ push-to-talk (D2)
   const host = location.hostname;
-  const micOk = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) &&
+  const micOk = !ov && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) &&
     (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || window.isSecureContext);
   el.ptt.hidden = !micOk;
 
@@ -820,7 +1090,7 @@
   };
 
   // ------------------------------------------------------------------ mock /state
-  const mock = { demo: true, scene: MOCK, t0: Date.now() };
+  const mock = { demo: true, scene: MOCK, t0: Date.now(), lastName: null, sceneT0: Date.now() };
   const ACT = {
     on: { device: 'laptop', app: 'Chrome', title: 'Linear regression explained in 10 minutes - YouTube', label: 'on_task' },
     off: { device: 'laptop', app: 'Chrome', title: 'MrBeast: I Survived 7 Days In An Abandoned City - YouTube', label: 'off_task' },
@@ -843,23 +1113,42 @@
     bargain: { phase: 'bargain', level: 0, mood: 'grumpy', activity: ACT.on, last_line: "Quitting at minute 12? Five more minutes and I'll shut up." },
     report: { phase: 'report', level: 0, mood: 'proud', activity: null, last_line: 'Fifty-one minutes. Three slips. TikTok, we need to talk.',
       report: { task: 'Statistics assignment', focus_minutes: 51, slips: 3, worst_app: 'TikTok', best_excuse: "It's for research", pomodoros_done: 2 } },
+    phone: { phase: 'focus', level: 1, mood: 'grumpy', activity: ACT.tiktok, last_line: 'Phone down. TikTok will still be there at the break.' },
+    long: { phase: 'focus', level: 2, mood: 'grumpy', activity: ACT.off,
+      last_line: 'Third MrBeast video this Pomodoro. Statistics is due Friday, and you are watching a stranger survive seven days in an abandoned city.' },
     down: null,
   };
+  SCENES.calm = SCENES.focus;
+  SCENES.suspicious = SCENES.watching;
   const CYCLE = ['idle', 'awaiting', 'focus', 'watching', 'l1', 'l2', 'l3', 'proud', 'excuse', 'deal', 'supportive', 'break', 'bargain', 'report'];
 
+  const MOCK_HOLD = params.get('hold') === '1';
+  const MOCK_ESTIMATE = params.get('lips') === 'estimate';
+  // A fake voice: the scene's line plays 0.6 s after the scene starts, then again every few
+  // seconds, so lip-sync and the bubble can be watched without a server. &hold=1: always speaking.
+  function mockSpeaking(line, now) {
+    if (!line) return null;
+    if (MOCK_HOLD) return line;
+    const dur = line.length * InkyOverlay.MS_PER_CHAR + 400;
+    const t = now - mock.sceneT0 - 600;
+    return t >= 0 && t % (dur + 4500) < dur ? line : null;
+  }
   function mockState() {
     let name = mock.scene;
     if (name === 'cycle') name = CYCLE[Math.floor((Date.now() - mock.t0) / 5000) % CYCLE.length];
     if (!(name in SCENES)) name = 'focus';
+    if (name !== mock.lastName) { mock.lastName = name; mock.sceneT0 = Date.now(); }
     const sc = SCENES[name];
     if (sc === null) return null;
     const age = (Date.now() - mock.t0) / 1000;
+    const speaking = MOCK_ESTIMATE ? {} : { speaking: mockSpeaking(sc.last_line, Date.now()) };
     return {
       task: 'Statistics assignment', supportive: false, report: null, watching: false, last_intent: null,
       pomodoro: { index: 1, total: 2, seconds_left: sc.phase === 'break' ? Math.max(0, 60 - age) : Math.max(0, 134 - age) },
       ...sc,
       ...(sc.phase === 'idle' || sc.phase === 'awaiting_task' ? { task: '', pomodoro: { index: 0, total: 0, seconds_left: 0 } } : {}),
       demo: mock.demo,
+      ...speaking,
     };
   }
   function mockToggle() {

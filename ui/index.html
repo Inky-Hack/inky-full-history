@@ -9,6 +9,8 @@
 <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>/* overlay mode: hide the page before first paint, so the transparent panel never flashes it */
+if (/[?&]overlay=1(&|$)/.test(location.search) && !/[?&]sheet=/.test(location.search)) document.documentElement.classList.add('ov-root');</script>
 </head>
 <body data-phase="idle" data-level="0">
 <div class="light" aria-hidden="true"></div>
@@ -127,6 +129,7 @@
 </div>
 
 <script src="wav.js"></script>
+<script src="overlay.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
