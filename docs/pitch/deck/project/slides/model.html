@@ -1,0 +1,15 @@
+<section id="model" class="light" data-transition="fade">
+<h2 class="title">0.8B parameters, level with Opus</h2>
+<table class="h2h rise" style="--i:1">
+<tr><th style="width:50%">Unseen tasks, never in training</th><th style="width:25%">Gremlin-Judge</th><th style="width:25%">Claude Opus 5.5</th></tr>
+<tr><td>Runs on</td><td class="win">This laptop, offline</td><td>Cloud</td></tr>
+<tr><td>Size</td><td class="win">509.9 MB</td><td>Frontier model</td></tr>
+<tr><td>Accuracy · 317 rows</td><td class="win">99.05%</td><td>98.74%</td></tr>
+<tr><td>False accusations · 317 rows</td><td>1.05%</td><td>1.05%</td></tr>
+<tr><td>Missed slips · 317 rows</td><td class="win">0.79%</td><td>1.57%</td></tr>
+<tr><td>Accuracy · adversarial, 100 rows</td><td>99.00%</td><td>99.00%</td></tr>
+<tr><td>Median time per decision</td><td class="win">40.3 ms*</td><td>1,202 ms</td></tr>
+</table>
+<p class="small foot">Gremlin-Judge scores: the same 509.9 MB file on llama-server (the engine Lemonade runs), on an L4 GPU. *Prompt cached; Opus timed over its API. The M2 time gets measured on the demo laptop. Source: training/MODEL_CARD.md</p>
+<aside>Gremlin-Judge is Qwen3.5-0.8B, fine-tuned on 6,000 balanced examples and quantised to Q4_K_M: a 509.9 MB file that runs in AMD Lemonade on this MacBook. It makes one call, on every app switch, all day, so it has to be tiny, fast and private. On the training session’s 317-row unseen-task validation set it is level with Claude Opus 5.5: 314 of 317 right against 313, the same false-accusation rate, and the same or fewer errors. Both score 99 of 100 on the adversarial set. The scores and the 40.3 ms were measured on an L4 GPU, not the M2; say so if asked.</aside>
+</section>

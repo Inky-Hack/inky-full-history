@@ -30,14 +30,15 @@ All scores below were measured live through `llama-server` (`/v1/chat/completion
 - **Adversarial Stress-Test (`100 rows`):** Unseen tasks targeting the hardest boundary traps across Rules 1–9 (same-platform flips, subtle productive procrastination, meta-productivity, thin pretexts, messy titles, phone vs laptop asymmetry).
 - **Gold Seeds (`43 rows`):** Policy alignment check on [`seed_examples.jsonl`](seed_examples.jsonl).
 
-### Comparison vs Frontier Teachers (Unseen-Task Val, 317 rows)
+### Comparison vs Frontier Models (Unseen-Task Val 317 + Adversarial 100)
 
-| Model | Size | Accuracy (≥90%) | False Accusations (≤5%) | Missed Slips (≤15%) | Valid Output (100%) | Minute Invariance (100%) |
-|---|---:|---:|---:|---:|---:|---:|
-| Untrained Base `Qwen3.5-0.8B` | 510 MB | 46.69% | — | — | — | — |
-| `Qwen/Qwen3-32B` Teacher (18-shot) | 64 GB | 93.38% | 1.05% (2/190) | 14.17% (18/127) | 100.00% | — |
-| `zai.glm-5.3-low-thinking` Frontier Teacher | Cloud | 95.27% | **0.53%** (1/190) | 10.24% (13/127) | 100.00% | — |
-| **Gremlin-Judge (`Qwen3.5-0.8B` `Q4_K_M`)** | **509.9 MB** | **99.05% (314/317)** | **1.05% (2/190)** | **0.79% (1/127)** | **100.00%** | **100.00% (317/317)** |
+| Model | Size / Runtime | Unseen Val (317) Acc | False Accusations (≤5%) | Missed Slips (≤15%) | Adversarial (100) Acc | Valid Output (100%) | Median Latency |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Untrained Base `Qwen3.5-0.8B` | 510 MB, offline | 46.69% | — | — | — | — | ~40 ms |
+| `Qwen/Qwen3-32B` (18-shot) | 64 GB, H100 | 93.38% (296/317) | 1.05% (2/190) | 14.17% (18/127) | — | 100.00% | Cloud |
+| `zai.glm-5.3-low-thinking` | Frontier Cloud | 95.27% (302/317) | **0.53% (1/190)** | 10.24% (13/127) | — | 100.00% | Cloud |
+| **`claude-opus-5-5`** | **Frontier Cloud** | **98.74% (313/317)** | **1.05% (2/190)** | **1.57% (2/127)** | **99.00% (99/100)** | **100.00%** | **1,202 ms** |
+| **Gremlin-Judge (`Qwen3.5-0.8B` `Q4_K_M`)** | **509.9 MB, offline GGUF** | **99.05% (314/317)** | **1.05% (2/190)** | **0.79% (1/127)** | **99.00% (99/100)** | **100.00%** | **40.3 ms** (L4 GPU) |
 
 ### Full Acceptance Metrics (Live `llama-server` GGUF)
 

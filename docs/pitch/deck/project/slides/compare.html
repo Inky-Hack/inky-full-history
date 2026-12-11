@@ -1,0 +1,31 @@
+<section id="compare" data-transition="fade">
+<h2 class="title">Right calls per 100 switches</h2>
+<div class="chart">
+<div class="crow rise" style="--i:1">
+<div class="cname"><p class="cname-t">Keyword rules</p><p class="cname-s">held-out set · 41 rows</p></div>
+<div class="track"><div class="bar" style="width:65.9%"></div></div>
+<p class="cval cval-dim">65.9%</p>
+</div>
+<div class="crow rise" style="--i:2">
+<div class="cname"><p class="cname-t">Qwen3.5-0.8B, untrained</p><p class="cname-s">unseen-task set · 317 rows</p></div>
+<div class="track"><div class="bar" style="width:46.69%"></div></div>
+<p class="cval cval-dim">46.7%</p>
+</div>
+<div class="crow rise" style="--i:3">
+<div class="cname"><p class="cname-t">Claude Opus 5.5, cloud</p><p class="cname-s">unseen-task set · 317 rows</p></div>
+<div class="track"><div class="bar bar-opus" style="width:98.74%"></div></div>
+<p class="cval">98.7%</p>
+</div>
+<div class="crow rise" style="--i:4">
+<div class="cname"><p class="cname-t">Gremlin-Judge, our 0.8B</p><p class="cname-s">unseen-task set · 317 rows</p></div>
+<div class="track"><div class="bar bar-win" style="width:99.05%"></div></div>
+<p class="cval cval-win">99.1%</p>
+</div>
+</div>
+<div class="fill rise" style="--i:6">
+<p class="fill-t">Held-out 41: Gremlin-Judge <b>__%</b></p>
+<p class="label">FILL IN after the M2 test run</p>
+</div>
+<p class="small chart-foot">Accuracy. Keyword rules: our 41-row held-out set (eval/results.md). The three models: the training session’s 317-row unseen-task validation set (training/MODEL_CARD.md). Different sets, so compare models with models.</p>
+<aside>Keyword rules on our held-out set: 65.9%. The untrained 0.8B base model gets 46.69% on the 317-row set: training is what made it good. On that 317-row unseen-task set, which shares no task with training, Gremlin-Judge gets 99.05% against 98.74% for Claude Opus 5.5. For reference, Qwen3-32B prompted with 18 examples got 93.38% and GLM-5.3 got 95.27% on the same set. The model scores were measured on llama-server on an L4 GPU. Our own 41-row held-out set gets scored on Gremlin-Judge when the real models load on the M2; fill in the dashed box then.</aside>
+</section>

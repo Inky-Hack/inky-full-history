@@ -1,0 +1,29 @@
+<section id="built" data-transition="fade">
+<h2 class="title">How it’s built</h2>
+<div class="arch">
+<div class="acol rise" style="--i:1; width:310px">
+<div class="acard"><p class="acard-t">iPhone</p><p class="acard-x">Shortcuts report each app you open. An NFC tag starts the session.</p></div>
+<div class="acard"><p class="acard-t">Inky.app</p><p class="acard-x">Reads the front app and window title on the Mac.</p></div>
+</div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="acol rise" style="--i:2; width:300px">
+<div class="acard"><p class="acard-t">Inky server</p><p class="acard-x">Session, grace periods, anger level, allowlist and what you said.</p></div>
+</div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="acol rise" style="--i:3; width:440px">
+<div class="lem">
+<p class="label">AMD Lemonade · localhost</p>
+<div class="lrow"><p class="lname">Gremlin-Judge</p><p class="lrole">on task, off task or neutral</p></div>
+<div class="lrow"><p class="lname">Qwen3.5-4B</p><p class="lrole">writes the roast</p></div>
+<div class="lrow"><p class="lname">Whisper-Base</p><p class="lrole">push-to-talk</p></div>
+<div class="lrow"><p class="lname">Kokoro</p><p class="lrole">Inky’s voice</p></div>
+</div>
+</div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="acol rise" style="--i:4; width:300px">
+<div class="acard"><p class="acard-t">Inky speaks</p><p class="acard-x">From the notch, the speaker and the phone. Minimises the window. Bounces the phone.</p></div>
+</div>
+</div>
+<p class="small">Inky only talks to Lemonade’s OpenAI-compatible API. A Ryzen AI laptop could point the same code at NPU builds; we haven’t tested that.</p>
+<aside>Two models, two jobs. Gremlin-Judge runs on every activity change, so it has to be tiny and fast. The roast writer only wakes up after a slip, so it can be a bigger, more creative model. The phone needs no app: iPhone Shortcuts report which watched app opened, speak Inky’s line and jump to the study app. The NFC tag starts and ends the session and turns on iOS Focus.</aside>
+</section>
