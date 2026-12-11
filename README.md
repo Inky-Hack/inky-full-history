@@ -29,8 +29,8 @@ Built at **LOCAL HACK | Copernicus Berlin × AMD** on 11 December 2026. Reviewin
 <p align="center"><b>Run it yourself:</b> <code>python eval/lemonade_bench.py</code> → <a href="eval/lemonade_bench.md"><code>eval/lemonade_bench.md</code></a>, every answer kept in <a href="eval/lemonade_runs"><code>eval/lemonade_runs/</code></a>.</p>
 
 <p align="center">
-  <img src="docs/readme/bench-accuracy.jpg" width="900" alt="Bar chart, accuracy on the 317-row unseen-task set: Qwen3.5-0.8B untrained 46.69%, Qwen3-32B 18-shot 93.38% (296/317), GLM-5.3 low thinking 95.27% (302/317), claude-opus-5-5 98.74% (313/317), Gremlin-Judge 99.05% (314/317)"><br>
-  <sub>From our <a href="docs/pitch/inky-pitch.pdf">pitch deck</a>. This chart shows the training run's GPU measurement (99.05%); in AMD Lemonade on the M2 the same model scores 99.37%, table below. Cloud models from <a href="training/MODEL_CARD.md"><code>training/MODEL_CARD.md</code></a>.</sub>
+  <img src="docs/readme/bench-accuracy.jpg" width="900" alt="Bar chart, accuracy on the same 317 unseen tasks: keyword rules 61.83%, Qwen3.5-0.8B untrained 46.69%, Qwen3-32B 93.38%, GLM-5.3 95.27%, claude-opus-5-5 98.74%, Gremlin-Judge in AMD Lemonade on a MacBook Air M2 99.37%"><br>
+  <sub>From our <a href="docs/pitch/inky-pitch-full.pdf">full deck</a>. Gremlin-Judge and keyword rules measured in AMD Lemonade on our MacBook Air M2 (<a href="eval/lemonade_bench.md"><code>eval/lemonade_bench.md</code></a>); cloud models from <a href="training/MODEL_CARD.md"><code>training/MODEL_CARD.md</code></a>, same 317 rows.</sub>
 </p>
 
 | What | Gremlin-Judge, in AMD Lemonade on a MacBook Air M2 | claude-opus-5-5, cloud | Keyword rules | Set |
@@ -179,8 +179,8 @@ The one held-out row Gremlin-Judge gets wrong: for "Prepare slides for Monday's 
 A false accusation is an `on_task` or `neutral` activity judged `off_task`. A missed slip is an `off_task` activity judged anything else. Our targets are 5% and 15% ([`training/OBJECTIVE.md`](training/OBJECTIVE.md)).
 
 <p align="center">
-  <img src="docs/readme/bench-errors.jpg" width="900" alt="Three cards on the 317-row unseen-task set: false accusations 1.05% (2/190) for both Gremlin-Judge and claude-opus-5-5; missed slips 0.79% (1/127) for Gremlin-Judge and 1.57% (2/127) for claude-opus-5-5; median decision time 40.3 ms for Gremlin-Judge on an L4 GPU and 1,202 ms for claude-opus-5-5 in the cloud"><br>
-  <sub>Slide 11 of the <a href="docs/pitch/html/index.html">pitch deck</a>, cropped. Errors from the 317-row unseen-task set. The 40.3 ms is on the training session's L4 GPU; in AMD Lemonade on the MacBook Air M2 the median is 85 ms ([`eval/lemonade_bench.md`](eval/lemonade_bench.md)).</sub>
+  <img src="docs/readme/bench-errors.jpg" width="900" alt="Gremlin-Judge in AMD Lemonade on a MacBook Air M2, 317 unseen tasks: false accusations 1.05% (2/190), same as claude-opus-5-5; missed slips 0.00% (0/127) vs 1.57% (2/127) for Opus; median decision 85 ms vs 1,202 ms for Opus in the cloud. Held-out 41: 97.56%."><br>
+  <sub>From our <a href="docs/pitch/inky-pitch-full.pdf">full deck</a>. Gremlin-Judge measured in AMD Lemonade on the MacBook Air M2; Opus from the training benchmark on the same 317 rows.</sub>
 </p>
 
 Keyword rules miss 8 of the 15 slips in the held-out set, because a site's name says little about what you're doing on it. Three of the 14 rows they got wrong, from [`eval/results.md`](eval/results.md):
@@ -312,7 +312,7 @@ The tests can't reach a real Lemonade: they run against stubs and the mock.
 ## What we didn't test
 
 - Claude Opus 5.5 on our 41-row held-out set (we only have its numbers from the training benchmark).
-- Memory use on the 8 GB Mac with all three models loaded. We haven't measured it.
+- Memory with all three models loaded at once. Gremlin-Judge alone peaks at 1.3 GB in Lemonade ([`eval/lemonade_bench.md`](eval/lemonade_bench.md)).
 - Windows. `scripts\setup.ps1`, `scripts\run.ps1` and `scripts\prove_offline.ps1` are from an earlier, Windows-first version. We haven't run them with the current build, and Inky.app is macOS only.
 - Ryzen AI NPUs. Pointing the model names at NPU builds should be enough, but we only ran Inky on the MacBook.
 - The 60 Swift tests were not re-run for this README; the 703 Python tests and the UI tests were.
