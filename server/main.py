@@ -11,9 +11,9 @@ import logging
 import threading
 import time
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, File, Form, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -46,11 +46,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Inky", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+# No CORS middleware on purpose: the page and the phone UI are served from this server (same origin)
+# and Inky.app is native, so none of them need it. A wildcard would let any website open in the
+# browser read /state (the window titles Inky judges) and /proof.
 
 
 class Event(BaseModel):
-    device: str = "laptop"
+    device: Literal["laptop", "phone"] = "laptop"
     app: str
     title: str = ""
     ts: str | None = None

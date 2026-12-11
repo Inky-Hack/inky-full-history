@@ -20,7 +20,7 @@ Nothing here asks you to score us any particular way: check the evidence and jud
 | The held-out set is never used for training | 41 held-out rows, 43 training seeds, 0 shared (task, app, title) | the one-liner below |
 | Model calls are counted, with speed | `GET /proof`: calls, tokens and median time per model and kind (judge, roast, speech to text, voice) | Open `http://127.0.0.1:8000/proof` during a session |
 | Nothing on the AI side is tied to one chip | Inky only speaks Lemonade's OpenAI-compatible API; model names are environment variables in [`server/config.py`](server/config.py), so a Ryzen AI laptop can point them at NPU builds (not tested by us) | `GREMLIN_ROAST_MODEL=<name from lemonade list> scripts/run.sh` |
-| Tested | 557 Python tests and the UI tests | `python -m pytest -q` and `node --test tests/*.mjs` |
+| Tested | 560 Python tests and the UI tests | `python -m pytest -q` and `node --test tests/*.mjs` |
 
 Overlap check between training seeds and the held-out set:
 

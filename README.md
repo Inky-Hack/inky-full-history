@@ -13,7 +13,7 @@ and talks you back to work out loud. Every model runs on this laptop in AMD Lemo
   <a href="#how-we-use-the-amd-stack"><img src="https://img.shields.io/badge/runs%20on-AMD%20Lemonade-0f5a3e" alt="Runs on AMD Lemonade"></a>
   <a href="#prove-its-offline"><img src="https://img.shields.io/badge/internet%20connections-0%2C%20live%20in%20the%20UI-2ea44f" alt="Internet connections: 0, shown live in the UI"></a>
   <a href="#why-it-has-to-be-local"><img src="https://img.shields.io/badge/camera%20%26%20screenshots-none-2ea44f" alt="Camera and screenshots: none"></a>
-  <a href="AGENTS.md"><img src="https://img.shields.io/badge/tests-557%20passing-2ea44f" alt="557 tests passing"></a>
+  <a href="AGENTS.md"><img src="https://img.shields.io/badge/tests-560%20passing-2ea44f" alt="560 tests passing"></a>
   <a href="#gremlin-judge-our-own-model"><img src="https://img.shields.io/badge/held--out%20eval-41%20rows%2C%200%20overlap-6f42c1" alt="Held-out eval: 41 rows, 0 overlap with training"></a>
   <img src="https://img.shields.io/badge/built%20at-Copernicus%20Berlin%20%C3%97%20AMD%20Local%20Hack-0b0b0f" alt="Built at Copernicus Berlin x AMD Local Hack">
 </p>
