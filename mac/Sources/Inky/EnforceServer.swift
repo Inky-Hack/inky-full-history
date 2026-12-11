@@ -6,7 +6,7 @@ import Network
 ///   POST /minimise {"expect_app": str|null, "expect_title": str|null} -> {"minimised": bool, "reason"?: str}
 ///   GET  /frontmost -> {"app", "title", "frame": [x, y, w, h]}   (AX coordinates, top-left origin)
 ///   GET  /ping -> {"ok": true, "app": "Inky", "trusted": bool}
-/// Bound to 127.0.0.1 only. Network.framework, no dependencies.
+/// Bound to 127.0.0.1 only; refuses requests from web pages (HTTP.refusal). Network.framework, no dependencies.
 final class EnforceServer: @unchecked Sendable {
     private let port: UInt16
     private let queue = DispatchQueue(label: "ai.formzo.inky.enforce")
@@ -59,6 +59,7 @@ final class EnforceServer: @unchecked Sendable {
             case .bad(let why):
                 self.reply(conn, 400, ["error": why])
             case .request(let req):
+                if let why = HTTP.refusal(req) { return self.reply(conn, 403, ["error": why]) }
                 self.route(req) { status, json in self.reply(conn, status, json) }
             }
         }
