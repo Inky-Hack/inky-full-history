@@ -6,3 +6,6 @@ __pycache__/
 !ui/**/*.wav
 eval/_cache/
 .DS_Store
+mac/.build/
+mac/build/
+mac/.swiftpm/
