@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inky · pitch · LOCAL HACK Copernicus Berlin × AMD</title>
+<!--
+  Inky pitch deck. Fully offline: fonts, stills and videos live in ./assets.
+  Keys: → ↓ Space PageDown = next · ← ↑ PageUp = back · Home/End · F fullscreen · S speaker notes
+  Edit the held-out score: search this file for  id="heldout-score"  and change the text.
+-->
+<style>
+/* =========================================================
+   FONTS (local woff2, copied from ui/assets/fonts)
+   ========================================================= */
+@font-face { font-family: 'Source Serif 4'; src: url('assets/fonts/source-serif-4-latin.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: block; }
+@font-face { font-family: 'Geist'; src: url('assets/fonts/geist-latin.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: 'Geist Mono'; src: url('assets/fonts/geist-mono-latin.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: block; }
+
+/* =========================================================
+   THEME (FormzoAI brand)
+   ========================================================= */
+:root {
+  --stage-bg: #0b0b0f;
+  --slide-bg: #0b0b0f;
+  --ink: #000000;
+  --paper: #fafafa;
+  --muted: #a1a1aa;
+  --dim: #8b8b95;
+  --line: #26262e;
+  --panel: #131318;
+  --accent: #7fcfa4;
+  --accent-deep: #0f5a3e;
+  --bad: #f2827b;
+  --serif: 'Source Serif 4', Georgia, serif;
+  --sans: 'Geist', 'Helvetica Neue', sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --pad: 120px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* =========================================================
+   FIXED 16:9 STAGE (viewport-base.css, in full)
+   ========================================================= */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+  html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+  .deck-viewport { position: static; overflow: visible; background: #fff; }
+  .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+  .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* =========================================================
+   BASE TYPE + SLIDE CHROME
+   ========================================================= */
+body { color: var(--paper); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+.slide { transition: opacity .5s var(--ease), visibility 0s linear .5s; }
+.slide.active { transition: opacity .5s var(--ease), visibility 0s; }
+/* soft ink vignette so the stage never feels like flat black */
+.slide::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(1200px 700px at 80% 0%, rgba(127,207,164,.06), transparent 60%),
+              radial-gradient(900px 600px at 0% 100%, rgba(255,255,255,.025), transparent 60%); }
+.chrome { position: absolute; left: var(--pad); right: var(--pad); top: 64px; display: flex; justify-content: space-between;
+  font: 500 20px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); z-index: 3; }
+.chrome b { color: var(--accent); font-weight: 500; }
+.kicker { font: 500 24px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.serif { font-family: var(--serif); }
+h1, h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.02em; }
+.h-xl { font-size: 156px; line-height: .98; }
+.h-l { font-size: 112px; line-height: 1.02; }
+.h-m { font-size: 84px; line-height: 1.06; }
+.lede { font-size: 40px; line-height: 1.32; color: #d4d4d8; font-weight: 400; }
+.src { font: 400 20px/1.4 var(--mono); color: var(--dim); letter-spacing: .02em; }
+.src b { color: var(--muted); font-weight: 500; }
+em.ac { font-style: italic; color: var(--accent); }
+.mono { font-family: var(--mono); }
+.notes { display: none; }
+
+/* =========================================================
+   REVEAL ANIMATION (staggered on .visible)
+   ========================================================= */
+.r { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.slide.visible .r { opacity: 1; transform: none; }
+.slide.visible .d1 { transition-delay: .12s } .slide.visible .d2 { transition-delay: .24s }
+.slide.visible .d3 { transition-delay: .36s } .slide.visible .d4 { transition-delay: .48s }
+.slide.visible .d5 { transition-delay: .6s }  .slide.visible .d6 { transition-delay: .72s }
+.shot .r, .shot .slide, .shot .bar i { transition: none !important; }
+
+/* =========================================================
+   MEDIA: the notch window (crop of a 2240×1080 capture)
+   ========================================================= */
+.screen { position: absolute; overflow: hidden; border-radius: 28px; background: #000;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 40px 120px rgba(0,0,0,.6); }
+.screen > video, .screen > img { position: absolute; width: 2240px; height: 1080px; max-width: none; max-height: none; }
+.screen .fade { position: absolute; inset: 0; pointer-events: none; }
+
+/* =========================================================
+   1. COVER
+   ========================================================= */
+.s-cover .screen { left: 760px; top: 150px; width: 1040px; height: 560px; }
+.s-cover .screen > video { width: 3136px; height: 1512px; left: -1048px; top: 0; }
+.s-cover .screen .fade { background: linear-gradient(90deg, rgba(11,11,15,.0) 70%, rgba(11,11,15,.0)); }
+.s-cover .title { position: absolute; left: var(--pad); top: 250px; }
+.s-cover .title h1 { font-size: 250px; line-height: 1; letter-spacing: -0.04em; }
+.s-cover .title h1 span { color: var(--accent); }
+.s-cover .tag { position: absolute; left: var(--pad); top: 790px; width: 1500px; font: 400 52px/1.2 var(--serif); color: #e4e4e7; }
+.s-cover .foot { position: absolute; left: var(--pad); right: var(--pad); bottom: 72px; display: flex; justify-content: space-between; font: 500 22px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+
+/* =========================================================
+   2. HOOK
+   ========================================================= */
+.s-hook .big { position: absolute; left: var(--pad); top: 210px; width: 1680px; }
+.s-hook .big h1 { font-size: 136px; line-height: 1.1; letter-spacing: -0.03em; }
+.s-hook .big h1 .num { color: var(--accent); }
+.s-hook .lede { position: absolute; left: var(--pad); top: 620px; width: 820px; font-size: 44px; }
+.s-hook .screen { left: 1060px; top: 600px; width: 740px; height: 340px; border-radius: 22px; }
+.s-hook .screen > img { left: -760px; top: 0; }
+.s-hook .cap { position: absolute; left: 1060px; top: 966px; font: 400 20px/1 var(--mono); color: var(--dim); letter-spacing: .04em; }
+.tick { display: inline-block; width: .55em; height: .06em; background: var(--accent); vertical-align: middle; margin: 0 .2em; animation: tick 1s steps(2) infinite; }
+@keyframes tick { 50% { opacity: 0 } }
+
+/* =========================================================
+   3. SAME PLATFORM, OPPOSITE VERDICTS
+   ========================================================= */
+.s-pair h2 { position: absolute; left: var(--pad); top: 160px; width: 1680px; font-size: 100px; line-height: 1.1; }
+.s-pair .task { position: absolute; left: var(--pad); top: 430px; font: 500 26px/1 var(--mono); color: var(--muted); letter-spacing: .04em; }
+.s-pair .task b { color: var(--paper); font-weight: 500; }
+.rows { position: absolute; left: var(--pad); right: var(--pad); top: 490px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.row { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 44px 48px 40px; }
+.row .title { font: 500 40px/1.3 var(--sans); color: var(--paper); min-height: 100px; }
+.row .app { font: 400 22px/1.3 var(--mono); color: var(--dim); margin-bottom: 18px; letter-spacing: .05em; text-transform: uppercase; }
+.verdicts { display: flex; gap: 24px; margin-top: 34px; }
+.v { flex: 1; border-radius: 16px; padding: 22px 26px; }
+.v small { display: block; font: 500 18px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 14px; }
+.v span { font: 500 38px/1 var(--mono); }
+.v.rule { background: rgba(242,130,123,.08); border: 1px solid rgba(242,130,123,.35); }
+.v.rule small { color: var(--bad); } .v.rule span { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 3px; }
+.v.right { background: rgba(127,207,164,.08); border: 1px solid rgba(127,207,164,.4); }
+.v.right small, .v.right span { color: var(--accent); }
+.s-pair .src { position: absolute; left: var(--pad); bottom: 80px; }
+
+/* =========================================================
+   4. BIG NUMBER
+   ========================================================= */
+.s-num .n { position: absolute; left: 100px; top: 120px; font: 500 520px/1 var(--serif); letter-spacing: -0.05em; color: var(--paper); }
+.s-num .n sup { font-size: 220px; vertical-align: 0; color: var(--accent); }
+.s-num .say { position: absolute; left: var(--pad); top: 690px; width: 1200px; font: 400 64px/1.15 var(--serif); }
+.s-num .facts { position: absolute; right: var(--pad); top: 700px; text-align: right; font: 500 28px/1.7 var(--mono); color: var(--muted); }
+.s-num .facts b { color: var(--paper); font-weight: 500; }
+.s-num .src { position: absolute; left: var(--pad); bottom: 70px; }
+
+/* =========================================================
+   5. MEET INKY
+   ========================================================= */
+.s-meet .screen { left: 0; top: 0; width: 1920px; height: 620px; border-radius: 0; box-shadow: none; }
+.s-meet .screen > video { width: 3584px; height: 1728px; left: -832px; top: 0; }
+.s-meet .screen .fade { background: linear-gradient(180deg, rgba(11,11,15,0) 55%, #0b0b0f 100%); }
+.s-meet h2 { position: absolute; left: var(--pad); top: 600px; font-size: 100px; line-height: 1.1; }
+.steps { position: absolute; left: var(--pad); right: var(--pad); top: 760px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
+.step { border-top: 2px solid var(--line); padding-top: 26px; }
+.step .k { font: 500 22px/1 var(--mono); color: var(--accent); letter-spacing: .14em; text-transform: uppercase; }
+.step p { margin-top: 16px; font: 400 36px/1.35 var(--sans); color: #e4e4e7; }
+
+/* =========================================================
+   6. THE ANGER RAMP
+   ========================================================= */
+.s-ramp h2 { position: absolute; left: var(--pad); top: 150px; font-size: 96px; }
+.levels { position: absolute; left: var(--pad); right: var(--pad); top: 330px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.lvl .screen { position: relative; width: 100%; height: 400px; border-radius: 22px; }
+.lvl .screen > img { width: 1344px; height: 648px; }
+.lvl .meta { margin-top: 30px; }
+.lvl .meta .k { font: 500 22px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.lvl .meta .k b { color: var(--accent); font-weight: 500; }
+.lvl .meta h3 { margin-top: 14px; font: 500 50px/1.12 var(--serif); }
+.lvl .meta p { margin-top: 14px; font: 400 28px/1.35 var(--sans); color: var(--muted); }
+.lvl:nth-child(3) .meta h3 { color: var(--bad); }
+.heat { position: absolute; left: var(--pad); right: var(--pad); top: 300px; height: 4px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent) 0%, #e8c66a 50%, var(--bad) 100%); opacity: .8; }
+
+/* =========================================================
+   7. QUITTING + REPORT
+   ========================================================= */
+.s-quit h2 { position: absolute; left: var(--pad); top: 160px; width: 820px; font-size: 100px; line-height: 1.1; }
+.s-quit .lede { position: absolute; left: var(--pad); top: 470px; width: 760px; }
+.s-quit .screen.a { left: 960px; top: 150px; width: 840px; height: 400px; }
+.s-quit .screen.a > img { width: 1792px; height: 864px; left: -560px; top: 0; }
+.s-quit .screen.b { left: 960px; top: 590px; width: 840px; height: 400px; }
+.s-quit .screen.b > img { width: 1792px; height: 864px; left: -470px; top: 0; }
+.s-quit .lab { position: absolute; font: 500 20px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--paper); background: rgba(11,11,15,.75); padding: 14px 18px; border-radius: 8px; z-index: 2; }
+
+/* =========================================================
+   8. VOICE
+   ========================================================= */
+.s-voice .n { position: absolute; left: 100px; top: 110px; font: 500 440px/1 var(--serif); letter-spacing: -0.05em; }
+.s-voice .say { position: absolute; left: var(--pad); top: 580px; width: 740px; font: 400 60px/1.12 var(--serif); }
+.s-voice .facts { position: absolute; left: var(--pad); top: 800px; width: 720px; font: 400 28px/1.45 var(--sans); color: var(--muted); }
+.s-voice .screen { left: 900px; top: 150px; width: 900px; height: 500px; }
+.s-voice .screen > video { left: -670px; top: 0; }
+.wave { position: absolute; left: 900px; top: 700px; width: 900px; height: 200px; display: flex; align-items: center; gap: 7px; }
+.wave i { flex: 1; background: var(--accent); border-radius: 4px; height: 20%; opacity: .85; animation: wv 1.4s ease-in-out infinite; }
+@keyframes wv { 0%,100% { transform: scaleY(.35) } 50% { transform: scaleY(1) } }
+.s-voice .quote { position: absolute; left: 900px; top: 930px; width: 900px; font: italic 400 30px/1.3 var(--serif); color: #e4e4e7; }
+
+/* =========================================================
+   9. THE MODEL (intro)
+   ========================================================= */
+.s-model h2 { position: absolute; left: var(--pad); top: 200px; font-size: 150px; line-height: 1.1; letter-spacing: -0.035em; }
+.s-model .lede { position: absolute; left: var(--pad); top: 450px; width: 1100px; }
+.spec { position: absolute; left: var(--pad); right: var(--pad); top: 760px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+.spec div { padding: 32px 40px 0 0; }
+.spec small { display: block; font: 500 20px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.spec b { display: block; margin-top: 16px; font: 500 56px/1 var(--serif); }
+.spec span { display: block; margin-top: 12px; font: 400 22px/1.3 var(--mono); color: var(--muted); }
+
+/* =========================================================
+   10. BAR CHART
+   ========================================================= */
+.s-chart h2 { position: absolute; left: var(--pad); top: 140px; font-size: 76px; width: 1680px; }
+.s-chart .sub { position: absolute; left: var(--pad); top: 250px; font: 400 26px/1.3 var(--mono); color: var(--muted); }
+.chart { position: absolute; left: var(--pad); right: var(--pad); top: 330px; }
+.bar { display: grid; grid-template-columns: 520px 1fr 230px; align-items: center; height: 116px; }
+.bar .who b { display: block; font: 500 34px/1.1 var(--sans); }
+.bar .who span { display: block; margin-top: 6px; font: 400 20px/1 var(--mono); color: var(--dim); }
+.bar .track { position: relative; height: 64px; border-left: 2px solid #3f3f46; }
+.bar .track::after { content: ''; position: absolute; left: 50%; top: -24px; bottom: -24px; border-left: 1px dashed #2c2c34; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #3f3f46; border-radius: 0 10px 10px 0; transition: width 1.4s var(--ease); }
+.slide.visible .bar i { width: var(--w); }
+.bar .val { text-align: right; font: 500 52px/1 var(--serif); color: var(--muted); }
+.bar .val small { display: block; margin-top: 6px; font: 400 20px/1 var(--mono); color: var(--dim); }
+.bar.cloud i { background: #6b6b76; }
+.bar.cloud .val { color: #e4e4e7; }
+.bar.us i { background: var(--accent); }
+.bar.us .who b, .bar.us .val { color: var(--accent); }
+.bar.us .who b { font-weight: 600; }
+.axis { display: grid; grid-template-columns: 520px 1fr 230px; margin-top: 8px; }
+.axis div { position: relative; height: 24px; font: 400 18px/1 var(--mono); color: var(--dim); }
+.axis div span { position: absolute; transform: translateX(-50%); }
+.s-chart .src { position: absolute; left: var(--pad); bottom: 60px; width: 1680px; }
+
+/* =========================================================
+   11. ERRORS + SPEED
+   ========================================================= */
+.s-err h2 { position: absolute; left: var(--pad); top: 150px; font-size: 96px; }
+.cmp { position: absolute; left: var(--pad); right: var(--pad); top: 340px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.cmp .c { border: 1px solid var(--line); background: var(--panel); border-radius: 24px; padding: 40px 44px; }
+.cmp .c small { font: 500 20px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.cmp .us { margin-top: 26px; font: 500 96px/1 var(--serif); color: var(--accent); }
+.cmp .us em { font: 400 22px/1 var(--mono); color: var(--accent); font-style: normal; display: block; margin-top: 12px; }
+.cmp .them { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); font: 500 40px/1 var(--serif); color: #d4d4d8; }
+.cmp .them em { font: 400 22px/1 var(--mono); color: var(--dim); font-style: normal; display: block; margin-top: 10px; }
+.held { position: absolute; left: var(--pad); top: 830px; display: flex; align-items: center; gap: 28px; }
+#heldout-score { font: 500 44px/1 var(--mono); color: var(--paper); border: 2px dashed #e8c66a; border-radius: 14px; padding: 18px 26px; }
+.held .why { font: 400 24px/1.35 var(--mono); color: var(--dim); width: 900px; }
+.s-err .src { position: absolute; left: var(--pad); bottom: 60px; width: 1680px; }
+
+/* =========================================================
+   12. PRIVATE BY DESIGN
+   ========================================================= */
+.s-priv h2 { position: absolute; left: var(--pad); top: 160px; width: 1500px; font-size: 108px; line-height: 1.1; }
+.s-priv .host { position: absolute; left: var(--pad); top: 560px; font: 500 120px/1 var(--mono); color: var(--accent); letter-spacing: -0.03em; }
+.proofs { position: absolute; left: var(--pad); right: var(--pad); top: 760px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
+.proofs div { border-top: 2px solid var(--line); padding-top: 24px; }
+.proofs code { font: 500 28px/1.2 var(--mono); color: var(--paper); }
+.proofs p { margin-top: 14px; font: 400 28px/1.35 var(--sans); color: var(--muted); }
+.term { position: absolute; left: 1000px; top: 520px; width: 800px; background: #08080b; border: 1px solid var(--line); border-radius: 18px; padding: 30px 32px; font: 400 22px/1.7 var(--mono); color: var(--muted); }
+.term .ok { color: var(--accent); }
+.term .p { color: var(--dim); }
+
+/* =========================================================
+   13. ARCHITECTURE
+   ========================================================= */
+.s-arch h2 { position: absolute; left: var(--pad); top: 140px; font-size: 84px; }
+.s-arch svg.dia { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; max-width: none; max-height: none; }
+.node rect { fill: var(--panel); stroke: #34343e; stroke-width: 2; }
+.node.lem rect { fill: rgba(15,90,62,.18); stroke: var(--accent); }
+.node text { fill: var(--paper); font-family: var(--sans); font-size: 30px; font-weight: 500; }
+.node text.s { fill: var(--muted); font-family: var(--mono); font-size: 19px; font-weight: 400; }
+.flow { stroke: #52525b; stroke-width: 2.5; fill: none; marker-end: url(#arr); }
+.flow.hot { stroke: var(--accent); stroke-dasharray: 10 10; animation: dash 1.2s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -20 } }
+.box-lbl { font: 500 20px var(--mono); letter-spacing: .14em; fill: var(--dim); }
+.box-lbl.ac { fill: var(--accent); }
+
+/* =========================================================
+   14. LIVE DEMO CUE
+   ========================================================= */
+.s-demo .screen { left: 120px; top: 100px; width: 1680px; height: 600px; }
+.s-demo .screen > video { left: 0; top: -40px; width: 1680px; height: 810px; }
+.s-demo .screen .fade { display: none; }
+.s-demo .live { position: absolute; left: var(--pad); bottom: 56px; z-index: 2; }
+.s-demo .live .kicker { display: flex; align-items: center; gap: 16px; color: var(--paper); }
+.s-demo .live .kicker i { width: 18px; height: 18px; border-radius: 50%; background: #ff4d4d; animation: tick 1.2s steps(2) infinite; }
+.s-demo .live h1 { margin-top: 18px; font-size: 150px; line-height: 1; letter-spacing: -0.04em; }
+.s-demo .live p { margin-top: 26px; font: 400 40px/1.3 var(--serif); color: #e4e4e7; }
+
+/* =========================================================
+   15. CLOSE
+   ========================================================= */
+.s-close h1 { position: absolute; left: var(--pad); top: 150px; width: 1700px; font-size: 120px; line-height: 1.1; letter-spacing: -0.03em; }
+.s-close h1 span { color: var(--accent); }
+.next { position: absolute; left: var(--pad); top: 520px; width: 1000px; }
+.next ul { list-style: none; margin-top: 26px; }
+.next li { font: 400 32px/1.3 var(--sans); color: #e4e4e7; padding: 18px 0; border-top: 1px solid var(--line); }
+.next li:last-child { border-bottom: 1px solid var(--line); }
+.team { position: absolute; left: 1300px; top: 520px; width: 500px; }
+.team .who { margin-top: 26px; }
+.team .who div { font: 500 52px/1.5 var(--serif); }
+.s-close .foot { position: absolute; left: var(--pad); right: var(--pad); bottom: 66px; display: flex; justify-content: space-between; font: 500 22px/1.3 var(--mono); color: var(--dim); letter-spacing: .02em; }
+.s-close .drop { position: absolute; left: 1610px; top: 640px; }
+
+/* =========================================================
+   PRESENTER CHROME (outside the stage)
+   ========================================================= */
+.progress { position: fixed; left: 0; top: 0; height: 2px; width: 0; background: var(--accent); z-index: 1001; transition: width .5s var(--ease); }
+.count { position: fixed; right: 18px; bottom: 14px; font: 500 12px/1 var(--mono); color: #52525b; z-index: 1001; letter-spacing: .1em; }
+.notes-overlay { position: fixed; left: 0; right: 0; bottom: 0; max-height: 40vh; overflow: auto; z-index: 1002; display: none;
+  background: rgba(11,11,15,.96); border-top: 1px solid var(--accent); padding: 20px 28px; font: 400 18px/1.5 var(--sans); color: var(--paper); }
+.notes-overlay.on { display: block; }
+.notes-overlay h4 { font: 500 12px/1 var(--mono); letter-spacing: .14em; color: var(--accent); margin-bottom: 10px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="count" id="count"></div>
+<div class="notes-overlay" id="notesOverlay"><h4 id="notesHead"></h4><div id="notesBody"></div></div>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ======================= 1. COVER ======================= -->
+<section class="slide s-cover" data-title="Cover">
+  <div class="screen r d2"><video src="assets/ink-1-wake-calm-suspicious.mp4" poster="assets/ink-calm.png" autoplay muted loop playsinline></video><div class="fade"></div></div>
+  <div class="title r"><h1>Inky<span>.</span></h1></div>
+  <p class="tag r d3">A focus coach that sees your laptop and your phone, and talks you back to work.</p>
+  <div class="foot r d4"><span>LOCAL HACK | Copernicus Berlin × AMD</span><span>11 Dec 2026 · runs in AMD Lemonade</span></div>
+  <aside class="notes">Hi, we're Inky. Let it play for a beat. That black drop in the notch is Inky. He's about to get suspicious of you.</aside>
+</section>
+
+<!-- ======================= 2. HOOK ======================= -->
+<section class="slide s-hook" data-title="Hook">
+  <div class="chrome"><span>The problem</span><span>01</span></div>
+  <div class="big r"><h1>You open the laptop to study.<br><span class="num">40 minutes</span> later: YouTube.</h1></div>
+  <p class="lede r d2">Then TikTok on the phone. The laptop saw every switch, and nothing said a word<span class="tick"></span></p>
+  <div class="screen r d3"><img src="assets/ink-rest.png" alt="An empty notch at rest"></div>
+  <div class="cap r d3">Your notch right now. It has never said a word.</div>
+  <aside class="notes">We all know this one. You sit down to study, and forty minutes later you're on YouTube, then TikTok on the phone. Your laptop knows exactly what happened. It saw every switch. And nothing said anything. Notifications get swiped away. A post on r/ADHD with nearly 2,000 upvotes asked for an app that would call them like a personal assistant would.</aside>
+</section>
+
+<!-- ======================= 3. SAME PLATFORM, OPPOSITE VERDICTS ======================= -->
+<section class="slide s-pair" data-title="Relevance beats platform">
+  <div class="chrome"><span>Why blockers fail</span><span>02</span></div>
+  <h2 class="r">YouTube can be the lecture.<br>It can also be <em class="ac">MrBeast</em>.</h2>
+  <div class="task r d1">Task: <b>Practice guitar: F barre chord</b></div>
+  <div class="rows">
+    <div class="row r d2">
+      <div class="app">Chrome · YouTube</div>
+      <div class="title">F barre chord for beginners - YouTube</div>
+      <div class="verdicts"><div class="v rule"><small>Keyword rules</small><span>off task</span></div><div class="v right"><small>Right call</small><span>on task</span></div></div>
+    </div>
+    <div class="row r d3">
+      <div class="app">Chrome · Thomann</div>
+      <div class="title">Fender Player Stratocaster - Thomann</div>
+      <div class="verdicts"><div class="v rule"><small>Keyword rules</small><span>on task</span></div><div class="v right"><small>Right call</small><span>off task</span></div></div>
+    </div>
+  </div>
+  <p class="src r d4">Two rows from our <b>41-row held-out set</b> (training/heldout_eval.jsonl) that keyword rules got wrong. Source: eval/results.md</p>
+  <aside class="notes">Blockers like Screen Time and Opal judge the app. But the app tells you nothing. Same task, practising the F barre chord. A YouTube lesson on that chord is the work, and keyword rules flag it. Shopping for a new Stratocaster is the slip, and the rules wave it through. Both rows are from our held-out set, which we never trained on. What matters is the task.</aside>
+</section>
+
+<!-- ======================= 4. BIG NUMBER ======================= -->
+<section class="slide s-num" data-title="53.3% missed">
+  <div class="chrome"><span>Why blockers fail</span><span>03</span></div>
+  <div class="n r">53.3<sup>%</sup></div>
+  <p class="say r d2">of slips get past keyword rules.</p>
+  <div class="facts r d3"><b>8 of 15</b> slips missed<br><b>65.9%</b> accuracy (27/41)<br><b>11.5%</b> false accusations (3/26)</div>
+  <p class="src r d4">Keyword rules (eval/rules.py) on our <b>41-row held-out set</b>, never used for training. Source: eval/results.md</p>
+  <aside class="notes">We measured it. On our 41-row held-out set, keyword rules get 65.9% right and let 8 of 15 slips through: 53.3%. They also accuse you wrongly 11.5% of the time, which is how people end up switching blockers off.</aside>
+</section>
+
+<!-- ======================= 5. MEET INKY ======================= -->
+<section class="slide s-meet" data-title="Meet Inky">
+  <div class="screen r"><video src="assets/ink-1-wake-calm-suspicious.mp4" poster="assets/ink-suspicious.png" autoplay muted loop playsinline></video><div class="fade"></div></div>
+  <h2 class="r d1">Meet Inky. He lives in your notch.</h2>
+  <div class="steps">
+    <div class="step r d2"><div class="k">01 · Watch</div><p>The app and window title on your laptop, and the apps you open on your phone.</p></div>
+    <div class="step r d3"><div class="k">02 · Judge</div><p>Every switch, checked against the task you said out loud.</p></div>
+    <div class="step r d4"><div class="k">03 · Talk</div><p>When you slip, he says so. Out loud, and you can argue back.</p></div>
+  </div>
+  <aside class="notes">This is Inky, a drop of ink living in the MacBook notch. You tap an NFC tag and tell him your task. He watches two things: the front app and window title on the laptop, and which apps you open on the phone. Every switch gets judged against your task. And when you slip, he talks. Out loud. Hold push-to-talk and you can argue back: "it's for the lecture" gets that video allowed.</aside>
+</section>
+
+<!-- ======================= 6. THE ANGER RAMP ======================= -->
+<section class="slide s-ramp" data-title="The anger ramp">
+  <div class="chrome"><span>How he escalates</span><span>04</span></div>
+  <h2 class="r">He gets crosser.</h2>
+  <div class="heat r d1"></div>
+  <div class="levels">
+    <div class="lvl r d2">
+      <div class="screen"><img src="assets/ink-l1-speaking.png" alt="Level 1" style="left:-440px; top:-10px"></div>
+      <div class="meta"><div class="k"><b>Level 1</b> · dry</div><h3>"MrBeast is not on the syllabus."</h3><p>The first slip after a grace period gets one raised eyebrow.</p></div>
+    </div>
+    <div class="lvl r d3">
+      <div class="screen"><img src="assets/ink-l2.png" alt="Level 2" style="left:-420px; top:-10px"></div>
+      <div class="meta"><div class="k"><b>Level 2</b> · irritated</div><h3>He minimises the window.</h3><p>Still off task after a minute, or a second slip. The phone jumps to Inky's page.</p></div>
+    </div>
+    <div class="lvl r d4">
+      <div class="screen"><img src="assets/ink-l3.png" alt="Level 3" style="left:-430px; top:-200px"></div>
+      <div class="meta"><div class="k"><b>Level 3</b> · theatrical</div><h3>"Third time. I'm closing it myself."</h3><p>The ink spills over the screen, and he minimises every new attempt himself.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Inky escalates. Level 1 is dry: one line, a raised eyebrow. Level 2 he's irritated and acts: the window gets minimised and the phone jumps to Inky's page. Level 3 is theatrical: the ink spills over the screen and he minimises every new attempt. He roasts the behaviour, never the person, and saying "I'm having a rough day" switches him to supportive.</aside>
+</section>
+
+<!-- ======================= 7. QUITTING EARLY ======================= -->
+<section class="slide s-quit" data-title="Quitting needs a reason">
+  <div class="chrome"><span>Leaving early</span><span>05</span></div>
+  <h2 class="r">Want to quit early? Give him a reason.</h2>
+  <p class="lede r d2">A good reason and you can go. Stay quiet, and he guilt-trips you back into the chair. At the end he reads your report card.</p>
+  <div class="screen a r d2"><span class="lab" style="left:22px;top:330px">Bargain</span><img src="assets/ink-bargain.png" alt="Inky asking why you are quitting"></div>
+  <div class="screen b r d3"><span class="lab" style="left:22px;top:330px">Report card</span><img src="assets/ink-report.png" alt="Inky's report card"></div>
+  <aside class="notes">Quitting early isn't free. Inky asks why. A good reason and you're out. Silence, or "I'm bored", and he guilt-trips you. When the session ends he reads the report card: focus minutes, slips, worst app, and your best excuse.</aside>
+</section>
+
+<!-- ======================= 8. VOICE ======================= -->
+<section class="slide s-voice" data-title="Voice">
+  <div class="chrome"><span>His voice</span><span>06</span></div>
+  <div class="n r">649</div>
+  <p class="say r d1">pre-recorded lines, one for every moment.</p>
+  <p class="facts r d2">One British voice, Posh Josh, made once in ElevenLabs. Each clip is picked by the moment, the anger level, the app and your task, and he avoids repeats in a session. On stage they play from disk, so nothing goes online.</p>
+  <div class="screen r d2"><video src="assets/ink-2-slip-speak-collapse.mp4" poster="assets/ink-l1-speaking.png" autoplay muted loop playsinline></video></div>
+  <div class="wave r d3" aria-hidden="true"></div>
+  <p class="quote r d4">"Look at you. Actual work. I'm proud."</p>
+  <aside class="notes">We wanted him to sound like a person, so we generated 649 lines once in ElevenLabs, in one voice, Posh Josh, covering every moment: the first nudge, the third slip, the bargain, the praise. A picker chooses by occasion, level, app category and task type, and avoids repeating itself in a session. The clips were made once, ahead of time; on stage they play from disk with no internet.</aside>
+</section>
+
+<!-- ======================= 9. THE MODEL ======================= -->
+<section class="slide s-model" data-title="Gremlin-Judge">
+  <div class="chrome"><span>Our model</span><span>07</span></div>
+  <div class="kicker r" style="position:absolute;left:120px;top:150px">We trained our own judge</div>
+  <h2 class="r d1">Gremlin-Judge</h2>
+  <p class="lede r d2">One question, answered on every switch: does this activity fit this task? It answers <span class="mono" style="color:var(--accent)">on_task</span>, <span class="mono" style="color:var(--bad)">off_task</span> or <span class="mono" style="color:var(--muted)">neutral</span>.</p>
+  <div class="spec">
+    <div class="r d3"><small>Base</small><b>Qwen3.5-0.8B</b><span>fine-tuned, LoRA</span></div>
+    <div class="r d3"><small>On disk</small><b>509.9 MB</b><span>GGUF Q4_K_M</span></div>
+    <div class="r d4"><small>Trained on</small><b>6,000</b><span>balanced training examples</span></div>
+    <div class="r d4"><small>Runs in</small><b>AMD Lemonade</b><span>on the laptop</span></div>
+  </div>
+  <aside class="notes">Keyword rules can't do this, so we trained a model. Gremlin-Judge is Qwen3.5-0.8B, fine-tuned on 6,000 balanced examples, 3,428 of them spread across 64 task domains, then quantised to a 510 megabyte file. It answers one question all day long: does this fit the task? And it runs in AMD Lemonade on this laptop.</aside>
+</section>
+
+<!-- ======================= 10. BAR CHART ======================= -->
+<section class="slide s-chart" data-title="Accuracy chart">
+  <div class="chrome"><span>Our model</span><span>08</span></div>
+  <h2 class="r">A 510 MB model, level with the frontier.</h2>
+  <p class="sub r d1">Accuracy on the 317-row unseen-task set: 14 task domains it never saw in training</p>
+  <div class="chart">
+    <div class="bar r d1"><div class="who"><b>Qwen3.5-0.8B, untrained</b><span>510 MB · offline</span></div><div class="track"><i style="--w:46.69%"></i></div><div class="val">46.69%<small>base model</small></div></div>
+    <div class="bar r d2"><div class="who"><b>Qwen3-32B, 18-shot</b><span>64 GB · H100 · cloud</span></div><div class="track"><i style="--w:93.38%"></i></div><div class="val">93.38%<small>296/317</small></div></div>
+    <div class="bar r d3"><div class="who"><b>GLM-5.3, low thinking</b><span>frontier · cloud</span></div><div class="track"><i style="--w:95.27%"></i></div><div class="val">95.27%<small>302/317</small></div></div>
+    <div class="bar cloud r d4"><div class="who"><b>claude-opus-5-5</b><span>frontier · cloud</span></div><div class="track"><i style="--w:98.74%"></i></div><div class="val">98.74%<small>313/317</small></div></div>
+    <div class="bar us r d5"><div class="who"><b>Gremlin-Judge</b><span>509.9 MB · offline</span></div><div class="track"><i style="--w:99.05%"></i></div><div class="val">99.05%<small>314/317</small></div></div>
+    <div class="axis"><div></div><div><span style="left:0">0%</span><span style="left:50%">50%</span><span style="left:100%">100%</span></div><div></div></div>
+  </div>
+  <p class="src r d6">Training session's <b>unseen-task validation set, 317 rows</b>, measured through llama-server (the engine Lemonade runs). Source: training/MODEL_CARD.md</p>
+  <aside class="notes">Here's how it scores. 317 rows from 14 task domains it never saw in training. The untrained base model gets 46.69%. Qwen3-32B, a 32-billion-parameter model with 18 examples in its prompt: 93.38%. Claude Opus 5.5 in the cloud: 98.74%. Gremlin-Judge, 510 megabytes, offline: 99.05%. That's 314 of 317 against Opus's 313. Level with the frontier, from a file small enough for a laptop.</aside>
+</section>
+
+<!-- ======================= 11. ERRORS + SPEED ======================= -->
+<section class="slide s-err" data-title="Errors and speed">
+  <div class="chrome"><span>Our model</span><span>09</span></div>
+  <h2 class="r">1 missed slip in 127. 40 ms per call.</h2>
+  <div class="cmp">
+    <div class="c r d1"><small>False accusations</small><div class="us">1.05%<em>Gremlin-Judge · 2/190</em></div><div class="them">1.05%<em>claude-opus-5-5 · 2/190</em></div></div>
+    <div class="c r d2"><small>Missed slips</small><div class="us">0.79%<em>Gremlin-Judge · 1/127</em></div><div class="them">1.57%<em>claude-opus-5-5 · 2/127</em></div></div>
+    <div class="c r d3"><small>Median decision time</small><div class="us">40.3 ms<em>Gremlin-Judge · L4 GPU</em></div><div class="them">1,202 ms<em>claude-opus-5-5 · cloud</em></div></div>
+  </div>
+  <div class="held r d4">
+    <!-- ===== EDIT HERE: our own 41-row held-out score for Gremlin-Judge (pending a re-run on the M2) ===== -->
+    <span id="heldout-score">Held-out 41: __%</span>
+    <span class="why">Gremlin-Judge on our own 41-row held-out set, measured on the demo M2. Fill in after the re-run.</span>
+  </div>
+  <p class="src r d5">Errors: training session's <b>317-row unseen-task set</b>. Latency: median per decision, KV cache warm, on a cloud L4 GPU, not yet measured on the M2. Source: training/MODEL_CARD.md</p>
+  <aside class="notes">The errors that matter. False accusations: 1.05% for both. Missed slips: Gremlin-Judge misses one in 127, Opus misses two. And it decides in about 40 milliseconds; that number is from an L4 GPU, and we're measuring the M2 now. Opus takes 1.2 seconds and a network round trip. Fill the held-out number only once the M2 re-run is done.</aside>
+</section>
+
+<!-- ======================= 12. PRIVATE ======================= -->
+<section class="slide s-priv" data-title="Private by design">
+  <div class="chrome"><span>Private by design</span><span>10</span></div>
+  <h2 class="r">Your window titles never leave this laptop.</h2>
+  <div class="host r d2">127.0.0.1</div>
+  <div class="term r d3"><span class="p">$</span> scripts/prove_offline.sh<br><span class="p"># reads open sockets with lsof</span><br><span class="ok">PASS: 0 connections to the internet</span></div>
+  <div class="proofs">
+    <div class="r d3"><code>AMD Lemonade</code><p>Every model runs here, on 127.0.0.1: the judge, the talk-back model and speech to text.</p></div>
+    <div class="r d4"><code>GET /proof</code><p>A live panel counts every model call, its tokens and its speed.</p></div>
+    <div class="r d5"><code>App names and titles</code><p>That is all Inky reads. He never uses the camera or takes screenshots.</p></div>
+  </div>
+  <aside class="notes">A focus coach sees every app you open, all day. That's a diary. So nothing leaves the laptop. Every model runs in AMD Lemonade on 127.0.0.1. The /proof panel in the UI counts every call live, and scripts/prove_offline.sh checks the open sockets with lsof and prints PASS or FAIL. No camera, no screenshots, only app names and window titles. And no token bill.</aside>
+</section>
+
+<!-- ======================= 13. ARCHITECTURE ======================= -->
+<section class="slide s-arch" data-title="How it's built">
+  <div class="chrome"><span>How it's built</span><span>11</span></div>
+  <h2 class="r">One laptop does all the thinking.</h2>
+  <svg class="dia r d2" viewBox="0 0 1920 1080" aria-label="Architecture diagram">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#71717a"/></marker></defs>
+    <!-- phone column -->
+    <text class="box-lbl" x="120" y="330">IPHONE · NO MODEL</text>
+    <g class="node"><rect x="120" y="350" width="360" height="130" rx="18"/><text x="150" y="405">NFC tag</text><text class="s" x="150" y="445">start, stop, Focus mode</text></g>
+    <g class="node"><rect x="120" y="510" width="360" height="130" rx="18"/><text x="150" y="565">iPhone Shortcuts</text><text class="s" x="150" y="605">app opened, over the LAN</text></g>
+    <!-- laptop frame -->
+    <rect x="580" y="300" width="1220" height="700" rx="30" fill="none" stroke="#26262e" stroke-width="2"/>
+    <text class="box-lbl" x="610" y="335">MACBOOK · APPLE M2 · 8 GB</text>
+    <g class="node"><rect x="620" y="360" width="340" height="130" rx="18"/><text x="650" y="415">Inky server</text><text class="s" x="650" y="455">window watcher + phone</text></g>
+    <g class="node"><rect x="620" y="660" width="340" height="130" rx="18"/><text x="650" y="715">Push-to-talk</text><text class="s" x="650" y="755">your excuse, spoken</text></g>
+    <!-- lemonade -->
+    <rect x="1040" y="350" width="360" height="460" rx="22" fill="rgba(15,90,62,.12)" stroke="#7fcfa4" stroke-width="2"/>
+    <text class="box-lbl ac" x="1066" y="385">AMD LEMONADE</text>
+    <g class="node lem"><rect x="1066" y="405" width="308" height="120" rx="16"/><text x="1092" y="455">Gremlin-Judge</text><text class="s" x="1092" y="492">on / off / neutral</text></g>
+    <g class="node lem"><rect x="1066" y="545" width="308" height="110" rx="16"/><text x="1092" y="592">Qwen3.5-4B</text><text class="s" x="1092" y="626">talk-back, quit reasons</text></g>
+    <g class="node lem"><rect x="1066" y="675" width="308" height="110" rx="16"/><text x="1092" y="722">Whisper</text><text class="s" x="1092" y="756">speech to text</text></g>
+    <text class="box-lbl ac" x="1066" y="845">127.0.0.1 ONLY</text>
+    <!-- outputs -->
+    <g class="node"><rect x="1460" y="360" width="310" height="130" rx="18"/><text x="1490" y="415">Line picker</text><text class="s" x="1490" y="455">649 Posh Josh clips</text></g>
+    <g class="node"><rect x="1460" y="530" width="310" height="130" rx="18"/><text x="1490" y="585">Notch UI</text><text class="s" x="1490" y="625">Inky's face + subtitle</text></g>
+    <g class="node"><rect x="1460" y="700" width="310" height="130" rx="18"/><text x="1490" y="755">Enforce</text><text class="s" x="1490" y="795">minimise, bounce phone</text></g>
+    <!-- flows -->
+    <path class="flow" d="M480,415 L612,420"/>
+    <path class="flow hot" d="M480,575 C545,575 550,445 612,445"/>
+    <path class="flow hot" d="M960,425 L1058,460"/>
+    <path class="flow" d="M960,725 L1058,728"/>
+    <path class="flow" d="M1220,675 L1220,663"/>
+    <path class="flow hot" d="M1374,455 L1452,425"/>
+    <path class="flow" d="M1374,475 C1420,500 1420,590 1452,595"/>
+    <path class="flow" d="M1374,495 C1430,560 1420,760 1452,765"/>
+    <path class="flow" d="M1374,590 C1415,560 1420,450 1452,445"/>
+    <text class="s" x="620" y="910" style="fill:#a1a1aa;font:400 24px var(--sans)">The phone is a remote: it reports what you open and speaks what Inky says.</text>
+    <text class="s" x="620" y="955" style="fill:#8b8b95;font:400 20px var(--mono)">Model names are env variables, so a Ryzen AI laptop can use NPU builds (untested).</text>
+  </svg>
+  <aside class="notes">How it's built. On the phone: an NFC tag starts the session, and iPhone Shortcuts tell the laptop when you open a chosen app. No model on the phone. On the laptop: the window watcher reads the front app and title. Gremlin-Judge in AMD Lemonade labels it. The line picker chooses one of 649 Posh Josh clips, the notch UI shows Inky's face, and at level 2 we minimise the window and bounce the phone. Push-to-talk goes through Whisper, and the Qwen 4B model handles talk-back and quit reasons. All on 127.0.0.1.</aside>
+</section>
+
+<!-- ======================= 14. LIVE DEMO ======================= -->
+<section class="slide s-demo" data-title="Live demo">
+  <div class="screen"><video src="assets/ink-3-level3-drop-recover.mp4" poster="assets/ink-l3.png" autoplay muted loop playsinline></video><div class="fade"></div></div>
+  <div class="live r"><div class="kicker"><i></i>Live · Wi-Fi off</div><h1>Let's slip.</h1><p>Statistics assignment, one Pomodoro. Watch the notch.</p></div>
+  <aside class="notes">DEMO, 3 minutes. Mac Wi-Fi off. 0:00 tap the NFC tag; hold Space: "Stats assignment, one Pomodoro." 0:35 open "Linear regression explained" on YouTube: chip goes green, Inky stays quiet. Open MrBeast: chip goes red, "MrBeast is not on the syllabus." 1:10 teammate opens TikTok on the phone; hold Space: "It's for research!" 1:50 invite a judge to open a distracting site; second try minimises the window. 2:20 show the /proof panel. 2:45 tap the tag: he bargains; tap again for the report card. Backup: "here's the run from 16:15" and play the video from the same beat.</aside>
+</section>
+
+<!-- ======================= 15. CLOSE ======================= -->
+<section class="slide s-close" data-title="Close">
+  <h1 class="r">Your laptop is the brain.<br>Your phone is the <span>remote</span>.</h1>
+  <div class="next r d2"><div class="kicker">Next</div>
+    <ul>
+      <li>An Android app that tracks every app without Shortcuts</li>
+      <li>A native iOS app that really locks apps with Screen Time</li>
+      <li>Ryzen AI laptops, with models on the NPU</li>
+      <li>Gremlin-Judge tuned on your own calls, on the device</li>
+    </ul>
+  </div>
+  <div class="team r d3"><div class="kicker">Team</div><div class="who"><div>Ansor Juraev</div><div>Alan</div><div>Youssef</div></div></div>
+  <div class="foot r d4"><span>All of it runs on a laptop you already own</span><span>scripts/run.sh --demo · AGENTS.md maps every claim to its evidence</span></div>
+  <aside class="notes">No camera, no cloud, no subscription. Your laptop is the brain; your phone is the remote. Next: an Android app with full tracking, a native iOS app that really locks apps, Ryzen AI laptops with models on the NPU, and Gremlin-Judge tuned on your own calls. We're Ansor, Alan and Youssef. Thank you. Questions?</aside>
+</section>
+
+</main>
+</div>
+
+<script>
+/* =========================================================
+   DECK CONTROLLER: scale, keys, clicker, progress, notes
+   ========================================================= */
+(function () {
+  const stage = document.getElementById('deckStage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const progress = document.getElementById('progress');
+  const count = document.getElementById('count');
+  const overlay = document.getElementById('notesOverlay');
+  const params = new URLSearchParams(location.search);
+  if (params.has('shot')) document.documentElement.classList.add('shot');
+  let cur = 0, notesWin = null, started = Date.now();
+
+  // waveform bars on the voice slide
+  const wave = document.querySelector('.wave');
+  if (wave) for (let i = 0; i < 46; i++) { const b = document.createElement('i'); b.style.height = (20 + Math.abs(Math.sin(i * 0.7)) * 70) + '%'; b.style.animationDelay = (-(i * 97) % 1400) + 'ms'; wave.appendChild(b); }
+
+  function scale() {
+    const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+  }
+  addEventListener('resize', scale); scale();
+
+  const noteOf = i => (slides[i] && slides[i].querySelector('.notes') || {}).textContent || '';
+
+  function go(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => {
+      const on = k === cur;
+      s.classList.toggle('active', on); s.classList.toggle('visible', on);
+      s.querySelectorAll('video').forEach(v => { if (on) { try { v.currentTime = 0; v.play().catch(() => {}); } catch (e) {} } else v.pause(); });
+    });
+    progress.style.width = (slides.length > 1 ? cur / (slides.length - 1) * 100 : 100) + '%';
+    count.textContent = (cur + 1) + ' / ' + slides.length;
+    if (history.replaceState) history.replaceState(null, '', location.pathname + location.search + '#' + (cur + 1));
+    document.getElementById('notesHead').textContent = (cur + 1) + ' · ' + (slides[cur].dataset.title || '');
+    document.getElementById('notesBody').textContent = noteOf(cur);
+    renderNotesWin();
+  }
+
+  /* ---- speaker notes window (S) ---- */
+  function renderNotesWin() {
+    if (!notesWin || notesWin.closed) return;
+    const d = notesWin.document, nx = slides[cur + 1];
+    d.getElementById('n-head').textContent = (cur + 1) + ' / ' + slides.length + ' · ' + (slides[cur].dataset.title || '');
+    d.getElementById('n-body').textContent = noteOf(cur);
+    d.getElementById('n-next').textContent = nx ? 'Next: ' + (nx.dataset.title || '') : 'Last slide';
+  }
+  function openNotes() {
+    try {
+      notesWin = window.open('', 'inky-notes', 'width=900,height=640');
+    } catch (e) { notesWin = null; }
+    if (!notesWin) { overlay.classList.toggle('on'); return; }
+    notesWin.document.open();
+    notesWin.document.write(`<!DOCTYPE html><html><head><title>Inky · speaker notes</title><style>
+      body{margin:0;padding:32px 40px;background:#0b0b0f;color:#fafafa;font:400 26px/1.5 -apple-system,Helvetica,sans-serif}
+      #n-head{font:600 16px/1 ui-monospace,monospace;letter-spacing:.12em;color:#7fcfa4;text-transform:uppercase}
+      #n-timer{float:right;font:600 28px/1 ui-monospace,monospace;color:#fafafa}
+      #n-body{margin-top:24px;white-space:pre-wrap} #n-next{margin-top:28px;color:#71717a;font:500 18px ui-monospace,monospace}
+      .k{margin-top:30px;color:#52525b;font:400 14px ui-monospace,monospace}</style></head>
+      <body><div id="n-timer">0:00</div><div id="n-head"></div><div id="n-body"></div><div id="n-next"></div>
+      <div class="k">← → / Space / PageUp PageDown navigate the deck from here · R resets the timer</div></body></html>`);
+    notesWin.document.close();
+    notesWin.addEventListener('keydown', onKey);
+    renderNotesWin();
+  }
+  setInterval(() => {
+    if (!notesWin || notesWin.closed) return;
+    const s = Math.floor((Date.now() - started) / 1000);
+    const t = notesWin.document.getElementById('n-timer'); if (t) t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }, 500);
+
+  function onKey(e) {
+    const k = e.key;
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(k)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(slides.length - 1);
+    else if (k === 'f' || k === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }
+    else if (k === 's' || k === 'S') { if (e.target && e.target.ownerDocument !== document && notesWin) return; openNotes(); }
+    else if (k === 'n' || k === 'N') overlay.classList.toggle('on');
+    else if (k === 'r' || k === 'R') started = Date.now();
+  }
+  document.addEventListener('keydown', onKey);
+
+  // click / tap: right two thirds = next, left third = back
+  document.addEventListener('click', e => { if (overlay.contains(e.target)) return; (e.clientX < innerWidth / 3) ? go(cur - 1) : go(cur + 1); });
+  let tx = null;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); tx = null; });
+
+  const start = parseInt((location.hash || '').slice(1), 10);
+  go(isNaN(start) ? 0 : start - 1);
+  window.deck = { go, get index() { return cur; } };
+})();
+</script>
+</body>
+</html>
