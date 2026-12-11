@@ -127,6 +127,19 @@ def _minimise() -> None:
 def _warmup() -> None:
     for mod in ("server.judge", "server.voice", "server.prompts"):
         _call(mod, "warmup")
+    # Fixed lines are rendered to WAV up front so they play instantly (PLAN C5).
+    try:
+        lines = getattr(importlib.import_module("server.prompts"), "FIXED_LINES", None)
+    except Exception:
+        lines = None
+    if lines:
+        _call("server.voice", "prerender", list(lines))
+
+
+def _prerender_task(task: str) -> None:
+    lines = _call("server.prompts", "session_lines", task, default=None)
+    if lines:
+        _call("server.voice", "prerender", list(lines))
 
 
 # --- task sentence parsing -------------------------------------------------------
@@ -640,6 +653,7 @@ class Session:
                     if phase != "awaiting_task":
                         post.append(lambda: self.spawn(_warmup))
                     self._start_session(task, count, now, post)
+                    post.append(lambda t=task: self.spawn(lambda: _prerender_task(t)))
                     kind, ctx = "task_ack", {"task": task, "pomodoros": count,
                                              "plural": "" if count == 1 else "s"}
             elif phase == "bargain" and (_QUIT_RE.search(said) or _KEEP_RE.search(said)):
