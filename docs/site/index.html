@@ -45,7 +45,7 @@
     <p class="lede">Watches your laptop and phone, judges every switch against your task, and talks you back to work. Every model runs on the laptop.</p>
     <div class="hero-facts">
       <span><b>509.9 MB</b> trained judge</span>
-      <span><b>99.05%</b> on 317 unseen-task rows</span>
+      <span><b>99.4%</b> on 317 unseen tasks, in AMD Lemonade</span>
       <span><b>649</b> recorded lines</span>
       <span><b>127.0.0.1</b> only</span>
     </div>
@@ -231,12 +231,17 @@
     <p class="body">Keyword rules can't read intent, so we trained a judge. Gremlin-Judge is Qwen3.5-0.8B, fine-tuned with LoRA on 6,000 balanced examples and quantised to a GGUF (Q4_K_M). It answers one word: <code>on_task</code>, <code>off_task</code> or <code>neutral</code>.</p>
 
     <div class="chart" role="figure" aria-labelledby="chart-cap">
-      <p class="chart-title" id="chart-cap">Accuracy on the <b>unseen-task set, 317 rows</b> (14 task domains never seen in training)</p>
+      <p class="chart-title" id="chart-cap">Accuracy on the <b>unseen-task set, 317 rows</b> (14 task domains never seen in training). Gremlin-Judge <b>measured in AMD Lemonade on a MacBook Air M2</b>.</p>
       <div class="bars">
         <div class="bar-row">
           <div class="b-name">Qwen3.5-0.8B, untrained<small>510 MB · offline · base model</small></div>
           <div class="b-track"><div class="b-fill" style="--v:46.69"></div></div>
           <div class="b-val">46.69%</div>
+        </div>
+        <div class="bar-row">
+          <div class="b-name">Keyword rules<small>eval/rules.py · same 317 rows</small></div>
+          <div class="b-track"><div class="b-fill" style="--v:61.83"></div></div>
+          <div class="b-val">61.83%<small>196/317</small></div>
         </div>
         <div class="bar-row">
           <div class="b-name">Qwen3-32B, 18-shot<small>64 GB · H100 · cloud</small></div>
@@ -254,60 +259,74 @@
           <div class="b-val">98.74%<small>313/317</small></div>
         </div>
         <div class="bar-row ours">
-          <div class="b-name">Gremlin-Judge<small>509.9 MB · offline GGUF</small></div>
-          <div class="b-track"><div class="b-fill" style="--v:99.05"></div></div>
-          <div class="b-val">99.05%<small>314/317</small></div>
+          <div class="b-name">Gremlin-Judge<small>in AMD Lemonade · MacBook Air M2</small></div>
+          <div class="b-track"><div class="b-fill" style="--v:99.37"></div></div>
+          <div class="b-val">99.37%<small>315/317</small></div>
         </div>
       </div>
       <div class="axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
-      <p class="source">Training session's unseen-task validation set, measured through <code>llama-server</code> (the engine Lemonade runs). Source: <code>training/MODEL_CARD.md</code>. We haven't re-run this set on the Mac.</p>
+      <p class="source">Gremlin-Judge and keyword rules: measured in AMD Lemonade 2026.50.10 (llamacpp backend, GPU) on our demo MacBook Air M2, 8 GB, with Inky's own judge code. Source: <a href="https://github.com/Inky-Hack/inky/blob/main/eval/lemonade_bench.md"><code>eval/lemonade_bench.md</code></a>. Cloud models and the untrained base: the training run's comparison on the same 317 rows, <code>training/MODEL_CARD.md</code> (there, Gremlin-Judge scored 99.05% on an NVIDIA L4 via <code>llama-server</code>). That puts it level with Opus (315 vs 313 of 317), within noise.</p>
     </div>
 
     <div class="stats">
       <article class="stat">
         <p class="s-label">Missed slips</p>
-        <p class="s-num">0.79%</p>
-        <p class="s-cmp">Gremlin-Judge · 1/127<br>claude-opus-5-5: 1.57% · 2/127</p>
-        <p class="s-set">unseen-task set, 317 rows</p>
+        <p class="s-num">0/127</p>
+        <p class="s-cmp">Gremlin-Judge · 0.00%<br>claude-opus-5-5: 1.57% · 2/127</p>
+        <p class="s-set">unseen-task set, 317 rows · AMD Lemonade, M2</p>
       </article>
       <article class="stat">
         <p class="s-label">False accusations</p>
         <p class="s-num">1.05%</p>
         <p class="s-cmp">Gremlin-Judge · 2/190<br>claude-opus-5-5: 1.05% · 2/190 (equal)</p>
-        <p class="s-set">unseen-task set, 317 rows</p>
+        <p class="s-set">unseen-task set, 317 rows · AMD Lemonade, M2</p>
       </article>
       <article class="stat">
         <p class="s-label">Adversarial traps</p>
         <p class="s-num">99/100</p>
-        <p class="s-cmp">Gremlin-Judge · 99.00%<br>claude-opus-5-5: 99/100</p>
-        <p class="s-set">adversarial stress test, 100 rows</p>
+        <p class="s-cmp">Gremlin-Judge · 99.00%, 0/47 slips missed<br>claude-opus-5-5: 99/100</p>
+        <p class="s-set">adversarial stress test, 100 rows · AMD Lemonade, M2</p>
       </article>
       <article class="stat">
-        <p class="s-label">On disk</p>
-        <p class="s-num">509.9 MB</p>
-        <p class="s-cmp">GGUF, Q4_K_M<br>runs offline in Lemonade</p>
-        <p class="s-set">model file size</p>
+        <p class="s-label">Peak memory</p>
+        <p class="s-num">1.3 GB</p>
+        <p class="s-cmp">1,284 MB for Lemonade's model server<br>509.9 MB GGUF (Q4_K_M) on disk</p>
+        <p class="s-set">measured on the MacBook Air M2, 8 GB</p>
       </article>
       <article class="stat">
         <p class="s-label">Median decision time</p>
-        <p class="s-num">40.3 ms</p>
-        <p class="s-cmp">Gremlin-Judge on an NVIDIA L4 GPU<br>claude-opus-5-5: 1,202 ms, over the network</p>
-        <p class="s-set">model card comparison (317 unseen-task + 100 adversarial rows) · not yet measured on the M2</p>
+        <p class="s-num">85 ms</p>
+        <p class="s-cmp">Gremlin-Judge in AMD Lemonade on a MacBook Air M2<br>claude-opus-5-5: 1,202 ms, over the network</p>
+        <p class="s-set">unseen-task set, 317 rows · Opus from the model card</p>
       </article>
       <article class="stat">
         <p class="s-label">Valid output</p>
         <p class="s-num">100%</p>
         <p class="s-cmp">valid labels, every call<br>100% minute invariance (same answer at 4 different minutes)</p>
-        <p class="s-set">unseen-task set, 317 rows</p>
+        <p class="s-set">all four sets, 501 rows · AMD Lemonade, M2</p>
       </article>
     </div>
 
     <div class="heldout">
       <div>
         <p class="s-label">Gremlin-Judge on our own 41-row held-out set</p>
-        <p class="heldout-num"><span id="heldout-score" class="pending" data-status="pending">pending</span></p>
+        <p class="heldout-num"><span id="heldout-score" class="measured" data-status="measured">97.56%</span><small>40/41 · in AMD Lemonade on M2</small></p>
       </div>
-      <p class="source">Not measured yet. It runs with <code>python eval/run_eval.py</code> on the demo M2 with Lemonade up, and lands in <code>eval/results.md</code>. Until then this stays empty on purpose. Keyword rules on the same set: 65.9%.</p>
+      <p class="source">Never used in training (0 shared task, app and title with the training seeds). One false accusation in 26 on-task rows, 0 of 15 slips missed, 82 ms median. Keyword rules on the same set: 65.85%. Source: <a href="https://github.com/Inky-Hack/inky/blob/main/eval/lemonade_bench.md"><code>eval/lemonade_bench.md</code></a>.</p>
+    </div>
+
+    <div class="sets" role="region" aria-label="All four sets in AMD Lemonade" tabindex="0">
+      <table>
+        <caption>All four sets, measured in AMD Lemonade on a MacBook Air M2</caption>
+        <thead><tr><th scope="col">Set</th><th scope="col">Rows</th><th scope="col">Accuracy</th><th scope="col">False accusations</th><th scope="col">Missed slips</th><th scope="col">Median</th><th scope="col">Keyword rules</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Unseen tasks</th><td>317</td><td class="hi">99.37%</td><td>2/190</td><td class="hi">0/127</td><td>85 ms</td><td>61.83%</td></tr>
+          <tr><th scope="row">Adversarial</th><td>100</td><td class="hi">99.00%</td><td>1/53</td><td class="hi">0/47</td><td>93 ms</td><td>55.00%</td></tr>
+          <tr><th scope="row">Held-out <small>never trained on</small></th><td>41</td><td class="hi">97.56%</td><td>1/26</td><td class="hi">0/15</td><td>82 ms</td><td>65.85%</td></tr>
+          <tr><th scope="row">Gold seeds <small>used in training: a policy check</small></th><td>43</td><td>100%</td><td>0/25</td><td>0/18</td><td>90 ms</td><td>67.44%</td></tr>
+        </tbody>
+      </table>
+      <p class="source">Lemonade 2026.50.10, llamacpp on the GPU, Apple M2 with 8 GB. Valid output and minute invariance were 100% on every set. Per-row answers in <code>eval/lemonade_runs/</code>. Full table: <a href="https://github.com/Inky-Hack/inky/blob/main/eval/lemonade_bench.md"><code>eval/lemonade_bench.md</code></a>.</p>
     </div>
   </div>
 </section>

@@ -9,7 +9,7 @@
   Fully offline: fonts and stills live in ./assets. Stills come from the Mac app's notch renderer
   (mac: Inky --render-notch <dir> ink --stills), a scripted scene.
   On screen: slides are stacked; scroll, or use ←/→ to jump. Print / PDF: one slide per 1920×1080 page.
-  Edit the held-out score: search this file for  id="heldout-score"  and change the text.
+  Held-out score: search this file for  id="heldout-score". Gremlin-Judge numbers come from eval/lemonade_bench.md.
 -->
 <style>
 @font-face { font-family: 'Source Serif 4'; src: url('assets/fonts/source-serif-4-latin.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: block; }
@@ -163,7 +163,7 @@ em.ac { font-style: normal; color: var(--accent); }
 /* ---------- 9. chart ---------- */
 .s-chart .sub { position: absolute; left: var(--pad); top: 250px; font: 400 26px/1.3 var(--mono); color: var(--muted); }
 .chart { position: absolute; left: var(--pad); right: var(--pad); top: 320px; }
-.bar { display: grid; grid-template-columns: 500px 1fr 250px; align-items: center; height: 104px; }
+.bar { display: grid; grid-template-columns: 500px 1fr 250px; align-items: center; height: 90px; }
 .bar .who b { display: block; font: 500 32px/1.1 var(--sans); }
 .bar .who span { display: block; margin-top: 6px; font: 400 20px/1 var(--mono); color: var(--dim); }
 .bar .track { position: relative; height: 56px; border-left: 2px solid #3f3f46; }
@@ -185,9 +185,9 @@ em.ac { font-style: normal; color: var(--accent); }
 .cmp .them { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); font: 500 40px/1 var(--serif); color: #d4d4d8; }
 .cmp .them em { color: var(--dim); }
 .held { position: absolute; left: var(--pad); right: var(--pad); top: 720px; display: flex; align-items: center; gap: 32px; }
-#heldout-score { flex: none; font: 500 36px/1 var(--mono); color: var(--paper); border: 2px dashed #e8c66a; border-radius: 14px; padding: 18px 24px; }
+#heldout-score { flex: none; font: 500 36px/1 var(--mono); color: var(--accent); border: 2px solid var(--accent); border-radius: 14px; padding: 18px 24px; }
 .held .why { font: 400 24px/1.4 var(--sans); color: var(--muted); }
-.held .why b { color: #e8c66a; font-weight: 500; }
+.held .why b { color: var(--paper); font-weight: 500; }
 
 /* ---------- 11. private ---------- */
 .s-priv .host { position: absolute; left: var(--pad); top: 330px; font: 500 120px/1 var(--mono); color: var(--accent); letter-spacing: -0.03em; }
@@ -243,11 +243,11 @@ em.ac { font-style: normal; color: var(--accent); }
   <div class="sum">
     <div><small>Problem</small><h3>Blockers judge the app, not the task.</h3><p>Keyword rules miss <b>53.3%</b> of slips on our <span style="white-space:nowrap">41-row</span> held-out set.</p></div>
     <div><small>Inky</small><h3>A coach in the notch.</h3><p>He judges every switch on laptop and phone against your task, speaks up, and escalates.</p></div>
-    <div><small>Proof</small><h3>A 509.9 MB judge we trained.</h3><p>Gremlin-Judge: <b>99.05%</b> on 317 unseen-task rows; claude-opus-5-5 scores 98.74%.</p></div>
+    <div><small>Proof</small><h3>A 509.9 MB judge we trained.</h3><p>Gremlin-Judge: <b>99.37%</b> on 317 unseen tasks in AMD Lemonade on a MacBook Air M2; claude-opus-5-5 scores 98.74%.</p></div>
     <div><small>Private</small><h3>Nothing leaves the laptop.</h3><p>Every model runs in AMD Lemonade on <b>127.0.0.1</b>. Inky reads app names and window titles only.</p></div>
     <div><small>Built in a day</small><h3>Working end to end.</h3><p>Server, Mac notch app, iPhone Shortcuts, a <span style="white-space:nowrap">fine-tuned</span> model, <b>649</b> voice lines, <b>703</b> Python tests.</p></div>
   </div>
-  <p class="src">Sources: <b>eval/results.md</b> (held-out set) · <b>training/MODEL_CARD.md</b> (unseen-task set) · <b>tools/voice_library/lines.json</b> · AGENTS.md maps every claim to its evidence.</p>
+  <p class="src">Sources: <b>eval/results.md</b> (keyword rules, held-out set) · <b>eval/lemonade_bench.md</b> (Gremlin-Judge in AMD Lemonade, M2) · <b>training/MODEL_CARD.md</b> (cloud models) · <b>tools/voice_library/lines.json</b> · AGENTS.md maps every claim to its evidence.</p>
 </section>
 
 <!-- 3. PROBLEM -->
@@ -370,30 +370,31 @@ em.ac { font-style: normal; color: var(--accent); }
   <p class="sub">Accuracy on the 317-row unseen-task set: 14 task domains it never saw in training</p>
   <div class="chart">
     <div class="bar"><div class="who"><b>Qwen3.5-0.8B, untrained</b><span>510 MB · offline</span></div><div class="track"><i style="--w:46.69%"></i></div><div class="val">46.69%<small>base model</small></div></div>
+    <div class="bar"><div class="who"><b>Keyword rules</b><span>eval/rules.py · offline</span></div><div class="track"><i style="--w:61.83%"></i></div><div class="val">61.83%<small>196/317</small></div></div>
     <div class="bar"><div class="who"><b>Qwen3-32B, 18-shot</b><span>64 GB · H100 · cloud</span></div><div class="track"><i style="--w:93.38%"></i></div><div class="val">93.38%<small>296/317</small></div></div>
     <div class="bar"><div class="who"><b>GLM-5.3, low thinking</b><span>frontier · cloud</span></div><div class="track"><i style="--w:95.27%"></i></div><div class="val">95.27%<small>302/317</small></div></div>
     <div class="bar cloud"><div class="who"><b>claude-opus-5-5</b><span>frontier · cloud</span></div><div class="track"><i style="--w:98.74%"></i></div><div class="val">98.74%<small>313/317</small></div></div>
-    <div class="bar us"><div class="who"><b>Gremlin-Judge</b><span>509.9 MB · offline</span></div><div class="track"><i style="--w:99.05%"></i></div><div class="val">99.05%<small>314/317</small></div></div>
+    <div class="bar us"><div class="who"><b>Gremlin-Judge</b><span>in AMD Lemonade · MacBook Air M2</span></div><div class="track"><i style="--w:99.37%"></i></div><div class="val">99.37%<small>315/317</small></div></div>
     <div class="axis"><div></div><div><span style="left:0">0%</span><span style="left:50%">50%</span><span style="left:100%">100%</span></div><div></div></div>
   </div>
-  <p class="src">Training session’s <b>unseen-task validation set, 317 rows</b>, measured through llama-server (the engine Lemonade runs). Source: training/MODEL_CARD.md</p>
+  <p class="src"><b>Unseen-task set, 317 rows.</b> Gremlin-Judge and keyword rules: measured in <b>AMD Lemonade</b> 2026.50.10 on a MacBook Air M2, 8 GB (eval/lemonade_bench.md). Cloud models and base: training run, same rows (training/MODEL_CARD.md; Gremlin-Judge scored 99.05% there, on an L4 via llama-server).</p>
 </section>
 
 <!-- 10. ERRORS + SPEED -->
 <section class="slide s-err" data-title="Errors and speed">
   <div class="chrome"><span>Our model</span><span>10 / 13</span></div>
-  <h2 class="h">1 missed slip in 127. 40 ms on an L4 GPU.</h2>
+  <h2 class="h">0 of 127 slips missed. 85 ms on a MacBook Air M2.</h2>
   <div class="cmp">
     <div class="c"><small>False accusations</small><div class="us">1.05%<em>Gremlin-Judge · 2/190</em></div><div class="them">1.05%<em>claude-opus-5-5 · 2/190</em></div></div>
-    <div class="c"><small>Missed slips</small><div class="us">0.79%<em>Gremlin-Judge · 1/127</em></div><div class="them">1.57%<em>claude-opus-5-5 · 2/127</em></div></div>
-    <div class="c"><small>Median decision time</small><div class="us">40.3 ms<em>Gremlin-Judge · L4 GPU</em></div><div class="them">1,202 ms<em>claude-opus-5-5 · cloud API</em></div></div>
+    <div class="c"><small>Missed slips</small><div class="us">0.00%<em>Gremlin-Judge · 0/127</em></div><div class="them">1.57%<em>claude-opus-5-5 · 2/127</em></div></div>
+    <div class="c"><small>Median decision time</small><div class="us">85 ms<em>Gremlin-Judge · Lemonade on M2</em></div><div class="them">1,202 ms<em>claude-opus-5-5 · cloud API</em></div></div>
   </div>
   <div class="held">
-    <!-- ===== EDIT HERE: our own 41-row held-out score for Gremlin-Judge (pending a re-run on the M2) ===== -->
-    <span id="heldout-score">Held-out 41: pending</span>
-    <span class="why">Gremlin-Judge on our own <b>41-row held-out set</b>, measured on the demo MacBook M2: <b>pending</b>, not yet run. We report it only once measured.</span>
+    <!-- Held-out score, measured in AMD Lemonade on the demo M2 (eval/lemonade_bench.md) -->
+    <span id="heldout-score">Held-out 41: 97.56%</span>
+    <span class="why">Gremlin-Judge on our own <b>41-row held-out set</b>, never used in training: <b>40/41</b>, 0 of 15 slips missed. Keyword rules on the same rows: 65.85%. Peak memory of Lemonade’s model server: <b>1.3 GB</b>.</span>
   </div>
-  <p class="src">Errors: training session’s <b>317-row unseen-task set</b>. Latency: median per decision, KV cache warm, via llama-server on a cloud <b>L4 GPU</b>; not yet measured on the M2. Source: training/MODEL_CARD.md</p>
+  <p class="src">Gremlin-Judge: <b>317-row unseen-task set</b> and held-out set, median per decision, measured in <b>AMD Lemonade</b> 2026.50.10 (llamacpp, GPU) on a MacBook Air M2, 8 GB: eval/lemonade_bench.md. claude-opus-5-5: same 317 rows, training/MODEL_CARD.md.</p>
 </section>
 
 <!-- 11. PRIVATE -->
