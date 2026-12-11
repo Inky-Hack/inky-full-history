@@ -1,7 +1,7 @@
 """Foreground-window watcher (A1). Posts one Activity event per real window change.
 
-    python watcher/laptop.py                          # posts to http://localhost:8000/event
-    python watcher/laptop.py --server http://localhost:8105 --dry-run
+    python watcher/laptop.py                          # posts to http://127.0.0.1:8000/event
+    python watcher/laptop.py --server http://127.0.0.1:8105 --dry-run
 
 Polls the front window every 500 ms. An event is posted when the app OR the title
 changes and the new (app, title) has been stable for two polls, so tab-switch flicker
@@ -11,6 +11,12 @@ Debouncer) carry no OS imports and are unit-tested in tests/test_watcher.py.
 
 Event contract (docs/PLAN.md "Activity event"):
     {"device": "laptop", "app": "Chrome", "title": "Page - Site", "ts": "2026-12-11T14:12:03"}
+When Inky's own page (or another window titled Inky/Gremlin) holds the front for two polls,
+one "away" event is posted for that stretch; the server treats it as neutral:
+    {"device": "laptop", "app": "Inky", "title": "", "away": true, "ts": "..."}
+
+127.0.0.1, not localhost: on Windows "localhost" tries ::1 first, uvicorn on 0.0.0.0 is
+IPv4-only, and every new connection pays 1-2 s of refused-then-retry before IPv4 answers.
 """
 from __future__ import annotations
 
@@ -23,7 +29,7 @@ import threading
 import time
 from dataclasses import dataclass
 
-DEFAULT_SERVER = os.environ.get("GREMLIN_SERVER", "http://localhost:8000")
+DEFAULT_SERVER = os.environ.get("GREMLIN_SERVER", "http://127.0.0.1:8000")
 POLL_S = 0.5
 STABLE_POLLS = 2            # ~1 s: seen on two consecutive polls
 TRANSIENT_POLLS = 4         # "Loading..." and friends must hold ~2 s before they count
@@ -204,6 +210,25 @@ def is_ignored(title: str, exe: str = "", cls: str = "") -> bool:
     return (cls or "") in IGNORE_CLASSES
 
 
+def is_self(raw: tuple[str, str, str] | None) -> bool:
+    """Inky's own page (or its terminals) in front: the user is looking at Inky, not working.
+
+    Shell hosts (taskbar, Alt-Tab, desktop) are never "self", even if their title names Inky
+    because the Alt-Tab switcher is hovering over Inky's window.
+    """
+    if raw is None:
+        return False
+    exe, title, cls = raw
+    if (exe or "").strip().lower() in IGNORE_EXES or (cls or "") in IGNORE_CLASSES:
+        return False
+    return bool(SELF_RE.search(title or ""))
+
+
+def fast_local(url: str) -> str:
+    """http://localhost:8000 -> http://127.0.0.1:8000 (see the module docstring)."""
+    return re.sub(r"^(https?://)localhost(?=[:/]|$)", r"\g<1>127.0.0.1", (url or "").strip(), flags=re.I)
+
+
 def is_transient(title: str) -> bool:
     """Titles a page shows for a moment while loading."""
     t = (title or "").strip().casefold().rstrip(".…")
@@ -215,30 +240,43 @@ def is_transient(title: str) -> bool:
 # Debouncer: pure state machine, one call per poll
 # --------------------------------------------------------------------------------------
 
+AWAY = ("Inky", "")         # Debouncer.feed returns this when Inky's own page has held the front
+
+
 @dataclass
 class Debouncer:
     """Emit an (app, title) key once it has been seen on `stable` consecutive polls.
 
-    feed(None) is an ignored window (taskbar, Alt-Tab): it resets the candidate but not
-    what was last sent, so YouTube -> Alt-Tab -> YouTube posts nothing.
+    feed(None) is an ignored window (taskbar, Alt-Tab, desktop, Inky's own page). It resets
+    the candidate AND what was last sent, so coming back to the same window posts it again:
+    the server may have relabelled it meanwhile (a minimised window turns neutral), and a
+    duplicate post is harmless. feed(None, away=True) is Inky's own page: after `stable`
+    such polls in a row it returns AWAY, once per away stretch (until a real window posts).
     """
     stable: int = STABLE_POLLS
     transient: int = TRANSIENT_POLLS
     pending: tuple | None = None
     count: int = 0
     sent: tuple | None = None
+    away_count: int = 0
+    away_sent: bool = False
 
-    def feed(self, key: tuple | None) -> tuple | None:
+    def feed(self, key: tuple | None, away: bool = False) -> tuple | None:
         if key is None:
-            self.pending, self.count = None, 0
+            self.pending, self.count, self.sent = None, 0, None
+            self.away_count = self.away_count + 1 if away else 0
+            if away and self.away_count >= self.stable and not self.away_sent:
+                self.away_sent = True
+                return AWAY
             return None
+        self.away_count = 0
         if key == self.pending:
             self.count += 1
         else:
             self.pending, self.count = key, 1
         need = self.transient if is_transient(key[-1]) else self.stable
         if self.count >= need and key != self.sent:
-            self.sent = key
+            self.sent, self.away_sent = key, False
             return key
         return None
 
@@ -295,8 +333,12 @@ class WindowsBackend:
 
     def read(self) -> tuple[str, str, str] | None:
         import win32gui
+        return self.read_hwnd(win32gui.GetForegroundWindow())
+
+    def read_hwnd(self, hwnd: int) -> tuple[str, str, str] | None:
+        """(exe, raw title, window class) of one window; the enforcer reads the same way."""
+        import win32gui
         import win32process
-        hwnd = win32gui.GetForegroundWindow()
         if not hwnd:
             return None
         title = win32gui.GetWindowText(hwnd) or ""
@@ -368,7 +410,7 @@ def make_backend():
 
 class Poster:
     def __init__(self, server: str, dry_run: bool = False) -> None:
-        self.url = server.rstrip("/") + "/event"
+        self.url = fast_local(server).rstrip("/") + "/event"
         self.dry_run = dry_run
         self._latest: dict | None = None
         self._cv = threading.Condition()
@@ -376,8 +418,10 @@ class Poster:
         if not dry_run:
             threading.Thread(target=self._run, name="poster", daemon=True).start()
 
-    def submit(self, app: str, title: str) -> None:
+    def submit(self, app: str, title: str, away: bool = False) -> None:
         ev = {"device": "laptop", "app": app, "title": title}
+        if away:
+            ev["away"] = True
         if self.dry_run:
             ev["ts"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             _line(ev, "dry-run")
@@ -388,7 +432,9 @@ class Poster:
 
     def _run(self) -> None:
         import httpx
-        client = httpx.Client(timeout=httpx.Timeout(15.0, connect=2.0))
+        # One client for the whole run: keep-alive, so each post reuses the open connection.
+        client = httpx.Client(timeout=httpx.Timeout(15.0, connect=2.0),
+                              limits=httpx.Limits(max_keepalive_connections=1, keepalive_expiry=60.0))
         while True:
             with self._cv:
                 while self._latest is None:
@@ -418,12 +464,14 @@ class Poster:
 
     def _done(self, ev: dict) -> None:
         with self._cv:
-            if self._latest is not None and self._latest["app"] == ev["app"] and self._latest["title"] == ev["title"]:
+            if self._latest is not None and all(self._latest.get(k) == ev.get(k) for k in ("app", "title", "away")):
                 self._latest = None
 
 
 def _line(ev: dict, label: str) -> None:
     title = ev["title"] if len(ev["title"]) <= 90 else ev["title"][:89] + "…"
+    if ev.get("away"):
+        title = "(Inky's page in front: away)"
     try:
         print(f"{ev['ts'][11:]}  {ev['app']:<14} | {title}  -> {label}", flush=True)
     except Exception:
@@ -465,8 +513,11 @@ def run(server: str, dry_run: bool = False, interval: float = POLL_S, stable: in
     while end is None or time.monotonic() < end:
         t0 = time.monotonic()
         try:
-            key = deb.feed(observe(backend.read()))
-            if key:
+            raw = backend.read()
+            key = deb.feed(observe(raw), away=is_self(raw))
+            if key is AWAY:
+                poster.submit(*AWAY, away=True)
+            elif key:
                 poster.submit(*key)
             last_err = ""
         except Exception as e:                           # never let one bad poll kill the loop

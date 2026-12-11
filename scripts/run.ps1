@@ -3,8 +3,11 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\run.ps1          # normal timings
 #   powershell -ExecutionPolicy Bypass -File scripts\run.ps1 -Demo    # demo timings (3-min Pomodoro)
 #
-# The two windows are titled "Inky server" and "Inky watcher", so the watcher ignores them.
+# The two windows are titled "Inky server" and "Inky watcher", so the watcher ignores them
+# (two polls on any Inky window posts one "away" event, which the server counts as neutral).
 # Close a window (or Ctrl+C in it) to stop that part.
+# Local URLs use 127.0.0.1, not localhost: Windows tries ::1 first for "localhost", and the
+# IPv4-only server makes every new connection wait 1-2 s.
 param(
     [int]$Port = 8000,
     [switch]$Demo,
@@ -29,24 +32,24 @@ if ($busy) {
 # Wait for /ping (up to 30 s).
 $up = $false
 for ($i = 0; $i -lt 60; $i++) {
-    try { Invoke-RestMethod "http://localhost:$Port/ping" -TimeoutSec 1 | Out-Null; $up = $true; break }
+    try { Invoke-RestMethod "http://127.0.0.1:$Port/ping" -TimeoutSec 1 | Out-Null; $up = $true; break }
     catch { Start-Sleep -Milliseconds 500 }
 }
 if (-not $up) { Write-Host "Server did not answer /ping in 30 s. Check the 'Inky server' window." -ForegroundColor Red; exit 1 }
 Write-Host "Server up on port $Port." -ForegroundColor Green
 
 if ($Demo) {
-    Invoke-RestMethod -Method Post "http://localhost:$Port/demo?on=1" | Out-Null
+    Invoke-RestMethod -Method Post "http://127.0.0.1:$Port/demo?on=1" | Out-Null
     Write-Host "Demo timings on."
 }
 
 if (-not $NoWatcher) {
-    $cmd = "`$Host.UI.RawUI.WindowTitle='Inky watcher'; Set-Location '$Root'; & '$Py' watcher\laptop.py --server http://localhost:$Port"
+    $cmd = "`$Host.UI.RawUI.WindowTitle='Inky watcher'; Set-Location '$Root'; & '$Py' watcher\laptop.py --server http://127.0.0.1:$Port"
     Start-Process powershell -ArgumentList "-NoExit", "-NoProfile", "-Command", $cmd | Out-Null
     Write-Host "Watcher started."
 }
 
-if (-not $NoBrowser) { Start-Process "http://localhost:$Port/" }
+if (-not $NoBrowser) { Start-Process "http://127.0.0.1:$Port/" }
 
 # Addresses the phone can use.
 $ips = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
@@ -62,4 +65,4 @@ foreach ($ip in $ips) {
 if (-not (Get-NetFirewallRule -DisplayName "Inky", "Gremlin" -ErrorAction SilentlyContinue)) {
     Write-Host "`nNo 'Inky' firewall rule: the phone will not get through. Run scripts\setup.ps1 as admin." -ForegroundColor Yellow
 }
-Write-Host "`nRehearse without a phone:  .venv\Scripts\python watcher\replay.py phone TikTok --server http://localhost:$Port"
+Write-Host "`nRehearse without a phone:  .venv\Scripts\python watcher\replay.py phone TikTok --server http://127.0.0.1:$Port"

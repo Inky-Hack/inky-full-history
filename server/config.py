@@ -10,7 +10,9 @@ import os
 from dataclasses import dataclass
 
 # --- Lemonade -----------------------------------------------------------------
-LEMONADE_URL = os.environ.get("GREMLIN_LEMONADE_URL", "http://localhost:13305/api/v1")
+# 127.0.0.1, not localhost: on Windows "localhost" tries ::1 first and an IPv4-only listener costs
+# 1-2 s per new connection. lemonade.py falls back to localhost once if 127.0.0.1 refuses.
+LEMONADE_URL = os.environ.get("GREMLIN_LEMONADE_URL", "http://127.0.0.1:13305/api/v1")
 LEMONADE_TIMEOUT = 30.0
 
 ROAST_MODEL = "Qwen3.5-4B-GGUF"          # roast writer + talk-back + prompted judge

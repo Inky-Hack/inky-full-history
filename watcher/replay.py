@@ -5,9 +5,10 @@
     python watcher/replay.py phone TikTok        # exactly what the iPhone "Is Opened" Shortcut does
     python watcher/replay.py phone TikTok --close-early     # closed inside the grace: expect silence
     python watcher/replay.py event Chrome "Moneyball (2011) - Netflix"
+    python watcher/replay.py away                # what the watcher posts when Inky's own page is in front
     python watcher/replay.py state
 
-Options: --server URL (env GREMLIN_SERVER, default http://localhost:8000), --no-demo (keep normal
+Options: --server URL (env GREMLIN_SERVER, default http://127.0.0.1:8000), --no-demo (keep normal
 timings; m1 and demo switch demo mode on by default). Stdlib + httpx only.
 
 Heads-up on the demo laptop: at level 2 the server minimises the REAL front window,
@@ -22,7 +23,13 @@ import time
 
 import httpx
 
-DEFAULT_SERVER = os.environ.get("GREMLIN_SERVER", "http://localhost:8000")
+try:
+    from watcher.laptop import fast_local
+except ImportError:  # run from inside watcher/
+    from laptop import fast_local  # type: ignore
+
+# 127.0.0.1, not localhost: on Windows localhost tries ::1 first and pays 1-2 s per new connection.
+DEFAULT_SERVER = os.environ.get("GREMLIN_SERVER", "http://127.0.0.1:8000")
 LECTURE = "Linear regression explained in 10 minutes - YouTube"
 MRBEAST = "MrBeast: I Survived 7 Days In An Abandoned City - YouTube"
 REDDIT = "What's a smell you'll never forget? : r/AskReddit"
@@ -35,7 +42,7 @@ class Gremlin:
     """Thin client for the server's HTTP contract (docs/PLAN.md, Shared contracts)."""
 
     def __init__(self, server: str) -> None:
-        self.base = server.rstrip("/")
+        self.base = fast_local(server).rstrip("/")
         self.c = httpx.Client(base_url=self.base, timeout=httpx.Timeout(30.0, connect=3.0))
         self.checks: list[tuple[str, bool]] = []
 
@@ -63,10 +70,12 @@ class Gremlin:
         say(f'POST /talk "{text}"', r)
         return r
 
-    def event(self, app: str, title: str) -> str:
+    def event(self, app: str, title: str, away: bool = False) -> str:
         ev = {"device": "laptop", "app": app, "title": title, "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        if away:
+            ev["away"] = True
         label = self.post("/event", json=ev).get("label", "?")
-        say(f"POST /event {app} | {title}", f"-> {label}")
+        say(f"POST /event {app} | {title}" + (" (away)" if away else ""), f"-> {label}")
         return label
 
     def phone(self, app: str, close_early: bool = False, hold: float = 0.0) -> dict:
@@ -241,7 +250,7 @@ def run_demo(g: Gremlin, demo: bool) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Replay Inky scenarios against the server.")
-    ap.add_argument("script", choices=["m1", "demo", "phone", "event", "state"])
+    ap.add_argument("script", choices=["m1", "demo", "phone", "event", "away", "state"])
     ap.add_argument("args", nargs="*", help="phone: APP | event: APP TITLE")
     ap.add_argument("--server", default=DEFAULT_SERVER)
     ap.add_argument("--no-demo", action="store_true", help="keep normal timings (m1/demo turn demo mode on)")
@@ -272,6 +281,10 @@ def main(argv: list[str] | None = None) -> int:
             if len(a.args) < 1:
                 ap.error("event needs APP [TITLE]")
             g.event(a.args[0], " ".join(a.args[1:]))
+            show(g.state())
+            return 0
+        if a.script == "away":
+            g.event("Inky", "", away=True)
             show(g.state())
             return 0
         show(g.state())

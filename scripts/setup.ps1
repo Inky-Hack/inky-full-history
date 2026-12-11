@@ -55,8 +55,20 @@ if (-not $SkipModels) {
     $body = '{"model":"Qwen3.5-4B-GGUF","messages":[{"role":"user","content":"Say hi in five words"}],"enable_thinking":false,"max_tokens":20}'
     $tmp = Join-Path $env:TEMP "inky-smoke.json"
     Set-Content -Path $tmp -Value $body -Encoding ascii
-    curl.exe -s -m 60 http://localhost:13305/api/v1/chat/completions -H "Content-Type: application/json" --data-binary "@$tmp"
-    if ($LASTEXITCODE -ne 0) { Warn "Lemonade did not answer on :13305 (is it running?)" } else { Write-Host "" ; Ok "chat answered" }
+    # 127.0.0.1 first (what the server uses); localhost only as a fallback, see server/config.py.
+    curl.exe -s -m 60 http://127.0.0.1:13305/api/v1/chat/completions -H "Content-Type: application/json" --data-binary "@$tmp"
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "" ; Ok "chat answered on 127.0.0.1"
+    } else {
+        curl.exe -s -m 60 http://localhost:13305/api/v1/chat/completions -H "Content-Type: application/json" --data-binary "@$tmp"
+        if ($LASTEXITCODE -ne 0) {
+            Warn "Lemonade did not answer on :13305 (is it running?)"
+        } else {
+            Write-Host ""
+            Ok "chat answered on localhost only (Lemonade is on IPv6 ::1). The server switches to it on the first call;"
+            Write-Host "   to skip that first refused try:  `$env:GREMLIN_LEMONADE_URL='http://localhost:13305/api/v1'"
+        }
+    }
 }
 
 # --- 3. Firewall rule so the phone can reach the server --------------------------------

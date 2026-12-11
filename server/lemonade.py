@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import re
+import threading
 
 import httpx
 
@@ -18,6 +19,42 @@ from server import config
 SEND_TEMPLATE_KWARGS = os.environ.get("GREMLIN_TEMPLATE_KWARGS", "1") != "0"
 
 _client = httpx.Client(base_url=config.LEMONADE_URL, timeout=config.LEMONADE_TIMEOUT)
+_swap_lock = threading.Lock()
+
+
+def _swap_host(url: str) -> str | None:
+    """127.0.0.1 <-> localhost, or None for any other host (a LAN address or a name we leave alone)."""
+    if "://127.0.0.1" in url:
+        return url.replace("://127.0.0.1", "://localhost", 1)
+    if "://localhost" in url:
+        return url.replace("://localhost", "://127.0.0.1", 1)
+    return None
+
+
+def _post(path: str, **kw) -> httpx.Response:
+    """POST on the shared keep-alive client. If the connection is refused, try the other loopback
+    name once (a Lemonade told to listen on "localhost" may bind ::1 only); when that one answers,
+    it becomes the client for every later call. Thread-safe: callers run on worker threads."""
+    global _client
+    client = _client
+    try:
+        return client.post(path, **kw)
+    except httpx.ConnectError:
+        with _swap_lock:
+            if _client is not client:              # another thread already switched: use its client
+                return _client.post(path, **kw)
+            alt = _swap_host(str(client.base_url))
+            if not alt:
+                raise
+            other = httpx.Client(base_url=alt, timeout=config.LEMONADE_TIMEOUT)
+            try:
+                r = other.post(path, **kw)
+            except httpx.ConnectError:
+                other.close()
+                raise
+            _client = other                        # the old client is left to the GC: a request may still use it
+            return r
+
 
 _THINK = re.compile(r"<think>.*?(</think>|$)", re.S | re.I)
 
@@ -32,7 +69,7 @@ def chat(model: str, messages: list[dict], **kw) -> str:
     body = {"model": model, "messages": messages, **kw, "enable_thinking": False}
     if SEND_TEMPLATE_KWARGS:
         body.setdefault("chat_template_kwargs", {"enable_thinking": False})
-    r = _client.post("/chat/completions", json=body,
+    r = _post("/chat/completions", json=body,
                      timeout=timeout if timeout is not None else config.LEMONADE_TIMEOUT)
     r.raise_for_status()
     text = r.json()["choices"][0]["message"].get("content") or ""
@@ -41,7 +78,7 @@ def chat(model: str, messages: list[dict], **kw) -> str:
 
 def transcribe(wav: bytes, timeout: float | None = None) -> str:
     """Speech to text. Lemonade's Whisper accepts WAV only."""
-    r = _client.post(
+    r = _post(
         "/audio/transcriptions",
         files={"file": ("audio.wav", wav, "audio/wav")},
         data={"model": config.STT_MODEL, "response_format": "text"},
@@ -56,7 +93,7 @@ def transcribe(wav: bytes, timeout: float | None = None) -> str:
 
 def speech(text: str, timeout: float | None = None) -> bytes:
     """Text to speech -> WAV bytes."""
-    r = _client.post("/audio/speech", json={
+    r = _post("/audio/speech", json={
         "model": config.TTS_MODEL, "input": text, "voice": config.VOICE,
         "speed": config.VOICE_SPEED, "response_format": "wav",
     }, timeout=timeout if timeout is not None else config.LEMONADE_TIMEOUT)

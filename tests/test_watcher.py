@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from watcher.laptop import Debouncer, clean_title, friendly_app, is_ignored, observe
+from watcher.laptop import AWAY, Debouncer, clean_title, fast_local, friendly_app, is_ignored, is_self, observe
 
 ZW = "​"
 
@@ -178,12 +178,111 @@ def test_debounce_title_change_same_app_posts():
     assert feed_all(d, [YT, YT, MB, MB]) == [None, YT, None, MB]
 
 
-def test_debounce_ignored_window_in_between():
+def test_debounce_ignored_window_in_between_reposts():
+    """YouTube -> desktop/Alt-Tab/Inky page -> YouTube posts YouTube again: meanwhile the server
+    may have relabelled it (a minimised window turns neutral), so it must hear it's back."""
     d = Debouncer()
-    out = feed_all(d, [YT, YT, None, None, YT, YT])             # YouTube -> Alt-Tab -> YouTube
-    assert out == [None, YT, None, None, None, None]
+    out = feed_all(d, [YT, YT, None, None, YT, YT])
+    assert out == [None, YT, None, None, None, YT]
     out = feed_all(d, [None, WORD, WORD])
     assert out == [None, None, WORD]
+
+
+def test_debounce_minimised_then_restored_reposts():
+    d = Debouncer()
+    assert feed_all(d, [MB, MB]) == [None, MB]
+    assert d.feed(None) is None                                  # minimised: desktop in front
+    assert feed_all(d, [MB, MB]) == [None, MB]                   # restored from the taskbar
+
+
+def test_debounce_away_once_per_stretch():
+    d = Debouncer()
+    assert feed_all(d, [YT, YT]) == [None, YT]
+    out = [d.feed(None, away=True) for _ in range(5)]            # Inky's page in front for 2.5 s
+    assert out == [None, AWAY, None, None, None]
+    assert d.feed(None) is None and d.feed(None, away=True) is None   # Alt-Tab over it: same stretch
+    assert d.feed(None, away=True) is None
+    assert feed_all(d, [YT, YT]) == [None, YT]                   # back to work: posted again
+    assert [d.feed(None, away=True) for _ in range(3)] == [None, AWAY, None]   # a new stretch
+
+
+def test_debounce_away_needs_two_polls():
+    d = Debouncer()
+    assert feed_all(d, [YT, YT]) == [None, YT]
+    assert d.feed(None, away=True) is None                       # one poll: a glance
+    assert feed_all(d, [YT, YT]) == [None, YT]
+    assert d.feed(None, away=True) is None and d.feed(None) is None and d.feed(None, away=True) is None
+
+
+def test_is_self():
+    assert is_self(("chrome.exe", "Inky - Google Chrome", "Chrome_WidgetWin_1"))
+    assert is_self(("msedge.exe", "Inky - Personal - Microsoft" + ZW + " Edge", ""))
+    assert is_self(("WindowsTerminal.exe", "Inky watcher", "CASCADIA_HOSTING_WINDOW_CLASS"))
+    assert is_self(("Google Chrome", "Inky", ""))                                       # macOS
+    assert not is_self(("explorer.exe", "Inky - Google Chrome", "XamlExplorerHostIslandWindow"))  # Alt-Tab
+    assert not is_self(("explorer.exe", "", "Shell_TrayWnd"))
+    assert not is_self(("explorer.exe", "Program Manager", "Progman"))
+    assert not is_self(("chrome.exe", "Pinky and the Brain - YouTube - Google Chrome", ""))
+    assert not is_self(None)
+
+
+def test_fast_local():
+    assert fast_local("http://localhost:8000") == "http://127.0.0.1:8000"
+    assert fast_local("http://localhost:8000/") == "http://127.0.0.1:8000/"
+    assert fast_local("http://192.168.137.1:8000") == "http://192.168.137.1:8000"
+    assert fast_local("http://localhost.lan:8000") == "http://localhost.lan:8000"
+
+
+def test_default_server_is_ipv4_loopback():
+    import os
+    import watcher.laptop as laptop
+    import watcher.replay as replay
+    if "GREMLIN_SERVER" not in os.environ:
+        assert laptop.DEFAULT_SERVER == replay.DEFAULT_SERVER == "http://127.0.0.1:8000"
+    assert replay.Gremlin("http://localhost:8000").base == "http://127.0.0.1:8000"
+    from watcher.laptop import Poster
+    assert Poster("http://localhost:8000", dry_run=True).url == "http://127.0.0.1:8000/event"
+
+
+def test_poster_away_event(capsys):
+    from watcher.laptop import Poster
+    p = Poster("http://127.0.0.1:1", dry_run=True)
+    p.submit(*AWAY, away=True)
+    assert "away" in capsys.readouterr().out
+    p._latest = {"device": "laptop", "app": "Inky", "title": "", "away": True}
+    p._done({"device": "laptop", "app": "Inky", "title": "", "away": True, "ts": "x"})
+    assert p._latest is None
+
+
+def test_run_loop_posts_away_once(monkeypatch):
+    """The loop feeds is_self() into the debouncer and posts one away event."""
+    import watcher.laptop as laptop
+    frames = iter([("chrome.exe", "Notes - Google Chrome", "")] * 2 + [("chrome.exe", "Inky - Google Chrome", "")] * 4)
+    posted = []
+
+    class Done(BaseException):
+        pass
+
+    class FakeBackend:
+        def read(self):
+            try:
+                return next(frames)
+            except StopIteration:
+                raise Done from None
+
+    class FakePoster:
+        def __init__(self, server, dry_run=False):
+            self.url = server
+
+        def submit(self, app, title, away=False):
+            posted.append((app, title, away))
+
+    monkeypatch.setattr(laptop, "make_backend", FakeBackend)
+    monkeypatch.setattr(laptop, "Poster", FakePoster)
+    monkeypatch.setattr(laptop.time, "sleep", lambda s: None)
+    with pytest.raises(Done):
+        laptop.run("http://x", interval=0.0)
+    assert posted == [("Chrome", "Notes", False), ("Inky", "", True)]
 
 
 def test_debounce_back_to_previous_window_posts_again():
@@ -208,6 +307,112 @@ def test_enforce_imports_and_never_raises(capsys, monkeypatch):
     if not enforce._WIN:
         assert enforce.minimise_foreground() is False
         assert "minimise" in capsys.readouterr().out
+        assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False
+
+
+class FakeWin:
+    """Stand-in for win32gui + win32con: one foreground window that may refuse to minimise."""
+    SW_MINIMIZE, WM_SYSCOMMAND, SC_MINIMIZE = 6, 0x112, 0xF020
+
+    def __init__(self, obeys=True):
+        self.obeys, self.iconic, self.calls = obeys, False, []
+
+    def ShowWindow(self, hwnd, cmd):
+        self.calls.append(("show", hwnd))
+        self.iconic = self.obeys
+
+    def IsIconic(self, hwnd):
+        return self.iconic
+
+    def PostMessage(self, *a):
+        self.calls.append(("post",) + a)
+
+
+@pytest.fixture
+def win(monkeypatch):
+    """Drive the Windows path of minimise_foreground on any OS."""
+    enforce = importlib.import_module("watcher.enforce")
+    fake = FakeWin()
+    state = {"raw": ("chrome.exe", "Moneyball (2011) - Netflix - Google Chrome", "Chrome_WidgetWin_1")}
+    monkeypatch.setattr(enforce, "_WIN", True)
+    monkeypatch.setattr(enforce, "win32gui", fake, raising=False)
+    monkeypatch.setattr(enforce, "win32con", fake, raising=False)
+    monkeypatch.setattr(enforce, "_read_foreground_windows", lambda: (4242, state["raw"]))
+    monkeypatch.setattr(enforce.time, "sleep", lambda s: None)
+    return enforce, fake, state
+
+
+def test_enforce_minimises_matching_window(win):
+    enforce, fake, _ = win
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is True
+    assert ("show", 4242) in fake.calls
+
+
+def test_enforce_no_args_still_minimises(win):
+    enforce, fake, _ = win
+    assert enforce.minimise_foreground() is True and fake.calls
+
+
+def test_enforce_leaves_a_different_window_alone(win):
+    enforce, fake, state = win
+    state["raw"] = ("Code.exe", "regression_hw.R - Visual Studio Code", "Chrome_WidgetWin_1")
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False
+    state["raw"] = ("chrome.exe", "Linear regression explained in 10 minutes - YouTube - Google Chrome", "")
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False   # same app, other tab
+    state["raw"] = ("msedge.exe", "Moneyball (2011) - Netflix - Microsoft Edge", "")
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False   # other app
+    assert fake.calls == []
+
+
+def test_enforce_refuses_inky_desktop_taskbar(win):
+    enforce, fake, state = win
+    for raw in [("chrome.exe", "Inky - Google Chrome", ""), ("explorer.exe", "Program Manager", "Progman"),
+                ("explorer.exe", "", "Shell_TrayWnd"), ("explorer.exe", "x", "XamlExplorerHostIslandWindow")]:
+        state["raw"] = raw
+        assert enforce.minimise_foreground() is False
+        assert enforce.minimise_foreground("Chrome", "Inky") is False
+    assert fake.calls == []
+
+
+def test_enforce_title_compare_is_tolerant(win):
+    enforce, _, state = win
+    long_title = "MrBeast: I Survived 7 Days In An Abandoned City - YouTube"
+    state["raw"] = ("chrome.exe", "(3) " + long_title + " - Google Chrome", "")
+    assert enforce.minimise_foreground("chrome.exe", long_title) is True                  # count + exe name
+    assert enforce.minimise_foreground("Chrome", long_title[:30] + "…") is True          # truncated by the server
+    assert enforce.minimise_foreground("Chrome", long_title.upper() + " - Google Chrome") is True
+    assert enforce.minimise_foreground("Chrome", "MrBeast") is False                      # too short to trust
+
+
+def test_enforce_false_when_window_refuses(win):
+    enforce, fake, _ = win
+    fake.obeys = False
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False
+    assert any(c[0] == "post" for c in fake.calls)
+
+
+def test_enforce_never_raises(win, monkeypatch):
+    enforce, _, _ = win
+
+    def boom():
+        raise OSError("access denied")
+    monkeypatch.setattr(enforce, "_read_foreground_windows", boom)
+    assert enforce.minimise_foreground("Chrome", "x") is False
+
+
+def test_enforce_mac_path(monkeypatch):
+    enforce = importlib.import_module("watcher.enforce")
+    monkeypatch.setattr(enforce, "_WIN", False)
+    monkeypatch.setattr(enforce.sys, "platform", "darwin")
+    hidden = []
+    monkeypatch.setattr(enforce, "_read_foreground_mac", lambda: ("Google Chrome", "Moneyball (2011) - Netflix", ""))
+    monkeypatch.setattr(enforce, "_hide_app_mac", lambda app: hidden.append(app) or True)
+    monkeypatch.delenv("GREMLIN_ENFORCE_MAC", raising=False)
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is False and hidden == []
+    monkeypatch.setenv("GREMLIN_ENFORCE_MAC", "1")
+    assert enforce.minimise_foreground("Chrome", "Something else entirely") is False and hidden == []
+    assert enforce.minimise_foreground("Chrome", "Moneyball (2011) - Netflix") is True
+    assert hidden == ["Google Chrome"]
 
 
 def test_server_imports_enforce():

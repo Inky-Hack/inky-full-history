@@ -130,6 +130,8 @@ Do Not Disturb doesn't mute Speak Text, but turn the phone's **media volume** up
 
 These make exactly the same calls as the phone, in the same order, so you can tell a phone problem from a server problem:
 
+On the laptop itself the tools default to `http://127.0.0.1:8000`, not `localhost`: Windows tries IPv6 `::1` first for `localhost`, the server only listens on IPv4, and every new connection loses 1-2 s. The phone always uses the LAN address.
+
 ```powershell
 .venv\Scripts\python watcher\replay.py phone TikTok                  # open > wait > verdict > speak/bounce > close
 .venv\Scripts\python watcher\replay.py phone TikTok --close-early    # closed inside the grace: expect say "" and action none
@@ -145,6 +147,7 @@ If the laptop test works and the phone doesn't, the problem is the network or th
 | Symptom | Fix |
 |---|---|
 | *Could not connect to the server* / times out | Server not on `--host 0.0.0.0`; firewall rule missing (part 0); wrong IP. Open `http://<ip>:8000/ping` in Safari to check. |
+| Laptop-side calls take 1-2 s each (replay, watcher, browser) | Something is using `http://localhost:8000`. Use `http://127.0.0.1:8000` (the default everywhere now). |
 | Works on hotspot, not on venue Wi-Fi | Venue Wi-Fi blocks device-to-device traffic (client isolation). Use the laptop's Mobile hotspot or the iPhone's Personal Hotspot. Don't fight it. |
 | iPhone Personal Hotspot | The laptop gets a `172.20.10.x` address. Run `ipconfig` and use the Wi-Fi IPv4 address. |
 | Mobile hotspot won't turn on with the internet off | Windows wants a connection to share. Turn it on before you go offline, or follow the offline note in the demo script. |

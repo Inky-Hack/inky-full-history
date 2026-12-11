@@ -445,6 +445,19 @@ def _int(v):
         return None
 
 
+def _minute(ctx: dict) -> int | None:
+    """The session minute worth saying out loud: None before minute 1 ("minute 0" sounds broken)."""
+    m = ctx.get("minute")
+    if isinstance(m, bool):
+        return None
+    m = _int(m)
+    return m if m is not None and m >= 1 else None
+
+
+# "minute 0", "minute zero", "minute nought": never spoken, whatever the model writes.
+_MINUTE_ZERO = re.compile(r"\bminute\s+(?:0+|zero|nought|nil)\b", re.I)
+
+
 def roast_brief(ctx: dict) -> str:
     """Plain-English brief for the roast model (raw JSON keys leak into small models' lines)."""
     device = ctx.get("device") or "laptop"
@@ -460,9 +473,11 @@ def roast_brief(ctx: dict) -> str:
     else:
         where = app
     lines = [f"Task: {ctx.get('task') or 'their work'}", f"On screen: {where}"]
-    minute, left = _int(ctx.get("minute")), _int(ctx.get("minutes_left"))
-    if minute is not None:
-        lines.append(f"Minute {minute} of the session." + (f" {left} minutes left in this Pomodoro." if left else ""))
+    minute, left = _minute(ctx), _int(ctx.get("minutes_left"))
+    clock = ([f"Minute {minute} of the session."] if minute else []) + \
+        ([f"{left} minutes left in this Pomodoro."] if left and left > 0 else [])
+    if clock:
+        lines.append(" ".join(clock))
     if ctx.get("supportive"):
         lines.append("Supportive mode: on. Be gentle.")
     else:
@@ -484,20 +499,23 @@ _WORDNUM.update({"thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "
 def _numbers_ok(low: str, ctx: dict) -> bool:
     """Every number in the line must come from the brief (small models invent 'an hour and twelve left')."""
     allowed = {1}
-    for k in ("minute", "minutes_left", "same_app_slips", "slips_today", "level"):
+    minute = _minute(ctx)
+    if minute is not None:
+        allowed.add(minute)
+    for k in ("minutes_left", "same_app_slips", "slips_today", "level"):
         n = _int(ctx.get(k))
-        if n is not None:
+        if n is not None and n > 0:
             allowed.add(n)
     for k in ("task", "title"):
         allowed.update(int(d) for d in re.findall(r"\d+", str(ctx.get(k) or "")))
     found = [int(d) for d in re.findall(r"\d+", low)]
     found += [_WORDNUM[w] for w in re.findall(r"[a-z]+", low) if w in _WORDNUM and w not in ("one", "zero")]
-    return all(n in allowed or n == 0 for n in found)
+    return all(n in allowed for n in found)
 
 
 def roast_ok(line: str, ctx: dict) -> bool:
     """Reject empty, unsafe, meta ("the watching field..."), copied-example, or off-target lines."""
-    if len(line.split()) < 2 or not is_safe(line) or _META.search(line):
+    if len(line.split()) < 2 or not is_safe(line) or _META.search(line) or _MINUTE_ZERO.search(line):
         return False
     low = line.lower()
     source = " ".join(str(ctx.get(k) or "") for k in ("task", "app", "title", "last_excuse")).lower()
@@ -554,16 +572,17 @@ Return ONLY a JSON object: {"reply": "...", "intent": "...", "deal_minutes": nul
 intent, exactly one of:
 - "allow": they give a believable reason the CURRENT activity is needed for the task, AND the activity's title really fits that reason (a lecture video for a stats task, documentation for coding). Grant it in the reply, dryly, with one condition. If the title doesn't match the reason, or the activity is a social or entertainment app, it is NOT allow.
 - "deal": they ask for more time ("two more minutes", "let me finish this video"). deal_minutes = the minutes they asked for, at most 5 (2 if unclear). If last_deal is given, start the reply with "You said that at <its clock>." Then state the deal.
-- "excuse": they defend the distraction but it doesn't hold up. Repeat their excuse back with deadpan disbelief, naming the app and the minute.
+- "excuse": they defend the distraction but it doesn't hold up. Repeat their excuse back with deadpan disbelief, naming the app, and the minute only if "minute" is given.
 - "rough_day": they say they're struggling, stressed, sad, or having a bad day. Reply kindly and calmly, no teasing.
 - "chat": anything else. A short dry answer that steers back to the task.
 
 reply: at most 20 words, spoken English, no emoji, no exclamation marks, no swearing. Mock the excuse, never the person. If supportive is true, be gentle whatever the intent.
 deal_minutes: a number only when intent is "deal", otherwise null.
-Never make up facts you weren't given, such as the time or a deadline.
+Never make up facts you weren't given, such as the time, the minute or a deadline.
 
 Examples:
-activity TikTok on the phone, minute 3, said "It's for research." -> {"reply": "Research. On TikTok. At minute 3. Sure.", "intent": "excuse", "deal_minutes": null}
+activity TikTok on the phone, minute 4, said "It's for research." -> {"reply": "Research. On TikTok. At minute 4. Sure.", "intent": "excuse", "deal_minutes": null}
+activity Instagram on the phone, no minute given, said "It's for research." -> {"reply": "Research. On Instagram. Sure.", "intent": "excuse", "deal_minutes": null}
 activity YouTube "Linear regression explained in 10 minutes", task statistics, said "I need YouTube for the lecture." -> {"reply": "Fine, that video's allowed. If I catch Shorts, we're done.", "intent": "allow", "deal_minutes": null}
 activity YouTube "MrBeast: I Survived 7 Days...", task statistics, said "It's for the lecture." -> {"reply": "A lecture. By MrBeast. Interesting syllabus.", "intent": "excuse", "deal_minutes": null}
 last_deal at 14:02, said "Two more minutes." -> {"reply": "You said that at 14:02. Deal: two minutes, then back.", "intent": "deal", "deal_minutes": 2}"""
@@ -636,16 +655,19 @@ def talk_back(ctx: dict, said: str) -> dict:
         payload = {
             "task": ctx.get("task"),
             "activity": ({k: activity.get(k) for k in ("device", "app", "title")} if activity else None),
-            "minute": ctx.get("minute"),
+            "minute": _minute(ctx),
             "minutes_left": ctx.get("minutes_left"),
             "level": ctx.get("level"),
-            "excuses_so_far": [{k: e.get(k) for k in ("minute", "clock", "app", "excuse")}
+            "excuses_so_far": [{k: e.get(k) for k in ("minute", "clock", "app", "excuse")
+                                if k != "minute" or _minute(e) is not None}
                                for e in (ctx.get("excuses") or [])[-3:] if isinstance(e, dict)],
             "last_deal": ctx.get("last_deal"),
             "supportive": bool(ctx.get("supportive")),
             "now": time.strftime("%H:%M"),
             "said": said,
         }
+        if payload["minute"] is None:
+            del payload["minute"]             # before minute 1: no minute at all, so none gets spoken
         raw = lemonade.chat(
             config.ROAST_MODEL,
             [{"role": "system", "content": TALK_SYSTEM},
@@ -689,10 +711,28 @@ def _excuse_reply(said: str, thing: str, minute) -> str:
     parts = [_cap(said.rstrip(".!? ")) + "."]
     if thing:
         parts.append(f"On {thing}.")
-    if isinstance(minute, int):
+    if isinstance(minute, int) and not isinstance(minute, bool) and minute >= 1:
         parts.append(f"At minute {minute}.")
     parts.append("Sure.")
     return " ".join(parts)
+
+
+def _minute_free_reply(intent: str, said: str, ctx: dict, minutes) -> str:
+    """Deterministic reply for an intent, used when the model's own reply can't be spoken."""
+    activity = ctx.get("activity") or None
+    if intent == "excuse":
+        if ctx.get("supportive"):
+            return SUPPORTIVE_NO
+        thing = on_screen((activity or {}).get("app"), (activity or {}).get("title"),
+                          (activity or {}).get("device") or "laptop") if activity else ""
+        return _excuse_reply(said, thing if thing != "that" else "", None)
+    if intent == "allow":
+        return _pick("allow", ALLOW_REPLIES, {})
+    if intent == "deal" and minutes:
+        return f"Deal. {_cap(_spoken_minutes(minutes))}, then back to it."
+    if intent == "rough_day":
+        return ROUGH_DAY_REPLIES[0]
+    return NICE_TRY["reply"]
 
 
 def validate_talk(data, ctx: dict, said: str) -> dict:
@@ -742,6 +782,8 @@ def validate_talk(data, ctx: dict, said: str) -> dict:
             intent = "allow"
             reply = _pick("allow", ALLOW_REPLIES, {})
 
+    if _MINUTE_ZERO.search(reply):            # the model invented "minute 0": say it without the clock
+        reply = _minute_free_reply(intent, said, ctx, minutes)
     if not is_safe(reply):
         reply = "Nice try." if intent != "rough_day" else ROUGH_DAY_REPLIES[0]
     words = reply.split()

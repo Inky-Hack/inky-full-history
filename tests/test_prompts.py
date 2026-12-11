@@ -480,4 +480,133 @@ def test_minute_zero_never_spoken():
         ctx = {"task": "stats", "device": "phone", "app": "TikTok", "title": "", "minute": 0, "minutes_left": 3,
                "level": level, "slips_today": 2, "same_app_slips": 1, "last_excuse": None, "supportive": False}
         for _ in range(8):
-            assert "inute 0" not in p.fallback_roast(ctx) if hasattr(p, "fallback_roast") else True
+            assert "inute 0" not in p._roast_fallback(ctx)
+
+
+MINUTE0_PHONE = {"task": TASK, "device": "phone", "app": "TikTok", "title": "", "minute": 0, "minutes_left": 3,
+                 "level": 1, "slips_today": 1, "same_app_slips": 0, "last_excuse": None, "supportive": False}
+
+
+def test_roast_brief_omits_minute_before_minute_one():
+    brief = P.roast_brief(MINUTE0_PHONE)
+    assert "Minute" not in brief and "minute 0" not in brief.lower()
+    assert "3 minutes left in this Pomodoro." in brief                     # the timer is still there
+    assert "Minute" not in P.roast_brief({**MINUTE0_PHONE, "minute": None})
+    assert "Minute 12 of the session. 13 minutes left in this Pomodoro." in P.roast_brief(ROAST_CTX)
+
+
+@pytest.mark.parametrize("bad", ["TikTok at minute 0. Bold choice for stats.",
+                                 "TikTok, minute zero. Impressive, even for you.",
+                                 "TikTok. 0 minutes in and already gone."])
+def test_roast_minute_zero_from_model_falls_back(monkeypatch, bad):
+    monkeypatch.setattr(lemonade, "chat", fake_chat(bad))
+    out = P.write_roast(MINUTE0_PHONE)
+    assert out != bad and "minute 0" not in out.lower() and "zero" not in out.lower()
+    assert not P.roast_ok(bad, MINUTE0_PHONE)
+
+
+def test_roast_number_filter_no_free_zero():
+    assert not P.roast_ok("MrBeast. 0 progress on the assignment.", ROAST_CTX)
+
+
+def test_talk_payload_omits_minute_zero(monkeypatch):
+    calls = []
+    monkeypatch.setattr(lemonade, "chat", fake_chat(json.dumps({"reply": "Hm.", "intent": "chat"}), calls=calls))
+    ctx = {**TALK_CTX, "minute": 0, "excuses": [{"minute": 0, "clock": "14:00", "app": "TikTok", "excuse": "e"}]}
+    P.talk_back(ctx, "hello")
+    user = json.loads(calls[0]["messages"][1]["content"])
+    assert "minute" not in user
+    assert "minute" not in user["excuses_so_far"][0] and user["excuses_so_far"][0]["clock"] == "14:00"
+    calls.clear()
+    P.talk_back({**TALK_CTX, "minute": 4}, "hello")
+    assert json.loads(calls[0]["messages"][1]["content"])["minute"] == 4
+
+
+def test_excuse_reply_never_says_minute_zero(monkeypatch):
+    # The model wants to allow TikTok: downgraded to the deterministic excuse line.
+    monkeypatch.setattr(lemonade, "chat", fake_chat(json.dumps({"reply": "Fine.", "intent": "allow"})))
+    out = P.talk_back({**TALK_CTX, "minute": 0}, "It's for research.")
+    assert out == {"reply": "It's for research. On TikTok. Sure.", "intent": "excuse", "deal_minutes": None}
+    assert P._excuse_reply("research", "TikTok", 0) == "Research. On TikTok. Sure."
+    assert P._excuse_reply("research", "TikTok", True) == "Research. On TikTok. Sure."
+
+
+@pytest.mark.parametrize("intent,reply", [
+    ("excuse", "Research. On TikTok. At minute 0. Sure."),
+    ("excuse", "Research at minute zero. Sure."),
+    ("chat", "Minute 0 and already chatting."),
+])
+def test_talk_back_model_minute_zero_is_replaced(monkeypatch, intent, reply):
+    monkeypatch.setattr(lemonade, "chat", fake_chat(json.dumps({"reply": reply, "intent": intent})))
+    out = P.talk_back({**TALK_CTX, "minute": 0}, "It's for research.")
+    assert "minute 0" not in out["reply"].lower() and "minute zero" not in out["reply"].lower()
+    assert out["reply"] and out["intent"] == intent
+    if intent == "excuse":
+        assert out["reply"] == "It's for research. On TikTok. Sure."
+
+
+def test_demo_beat_research_on_tiktok_at_minute_four(monkeypatch):
+    """The 1:10 demo beat, model path and deterministic path."""
+    beat = "Research. On TikTok. At minute 4. Sure."
+    monkeypatch.setattr(lemonade, "chat", fake_chat(json.dumps({"reply": beat, "intent": "excuse"})))
+    assert P.talk_back({**TALK_CTX, "minute": 4}, "It's for research!")["reply"] == beat
+    monkeypatch.setattr(lemonade, "chat", fake_chat(json.dumps({"reply": "Fine.", "intent": "allow"})))
+    assert P.talk_back({**TALK_CTX, "minute": 4}, "Research")["reply"] == beat
+    assert "At minute N" not in P.TALK_SYSTEM and "minute 0" not in P.TALK_SYSTEM.lower()
+
+
+# --- Lemonade URL: IPv4 loopback by default, localhost fallback if 127.0.0.1 refuses ---------
+def test_lemonade_default_url_is_ipv4():
+    import os
+    import subprocess
+    from server import config
+    if "GREMLIN_LEMONADE_URL" not in os.environ:
+        assert config.LEMONADE_URL == "http://127.0.0.1:13305/api/v1"
+    env = {**os.environ, "GREMLIN_LEMONADE_URL": "http://10.0.0.5:9999/api/v1"}           # override kept
+    out = subprocess.run([sys.executable, "-c", "from server import config; print(config.LEMONADE_URL)"],
+                         cwd=ROOT, env=env, capture_output=True, text=True, timeout=30)
+    assert out.stdout.strip() == "http://10.0.0.5:9999/api/v1", out.stderr
+
+
+def test_lemonade_falls_back_to_localhost_once(monkeypatch):
+    import httpx
+    seen = []
+
+    def refused(request):
+        seen.append(str(request.url))
+        raise httpx.ConnectError("refused", request=request)
+
+    def ok(request):
+        seen.append(str(request.url))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "hi"}}]})
+
+    real_client = httpx.Client
+    monkeypatch.setattr(lemonade, "_client",
+                        real_client(base_url="http://127.0.0.1:13305/api/v1", transport=httpx.MockTransport(refused)))
+    monkeypatch.setattr(lemonade.httpx, "Client",
+                        lambda base_url, timeout: real_client(base_url=base_url, transport=httpx.MockTransport(ok)))
+    assert lemonade.chat("m", [{"role": "user", "content": "x"}]) == "hi"
+    assert seen == ["http://127.0.0.1:13305/api/v1/chat/completions", "http://localhost:13305/api/v1/chat/completions"]
+    assert str(lemonade._client.base_url).startswith("http://localhost:13305")
+    seen.clear()
+    assert lemonade.chat("m", [{"role": "user", "content": "x"}]) == "hi"     # switched for good: one request
+    assert seen == ["http://localhost:13305/api/v1/chat/completions"]
+
+
+def test_lemonade_both_refused_raises(monkeypatch):
+    import httpx
+
+    def refused(request):
+        raise httpx.ConnectError("refused", request=request)
+
+    real_client = httpx.Client
+    monkeypatch.setattr(lemonade, "_client",
+                        real_client(base_url="http://127.0.0.1:13305/api/v1", transport=httpx.MockTransport(refused)))
+    monkeypatch.setattr(lemonade.httpx, "Client",
+                        lambda base_url, timeout: real_client(base_url=base_url, transport=httpx.MockTransport(refused)))
+    before = lemonade._client
+    with pytest.raises(httpx.ConnectError):
+        lemonade.chat("m", [])
+    assert lemonade._client is before
+    # And prompts still never raise: the roast falls back to a canned line.
+    assert P.write_roast(ROAST_CTX)
