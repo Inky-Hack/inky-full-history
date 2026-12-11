@@ -2,7 +2,7 @@
  "voice": "Posh Josh",
  "voice_id": "NXaTw4ifg0LAguvKuIwZ",
  "model": "eleven_v4",
- "built": "2026-12-11T15:44:54",
+ "built": "2026-12-11T15:55:38",
  "total_lines": 649,
  "clips": 649,
  "missing": 0,
@@ -69,7 +69,7 @@
    "text": "What are we working on?",
    "prompt": "[warmly] What are we working on?",
    "file": "greeting_01.mp3",
-   "bytes": 45172,
+   "bytes": 28047,
    "duration": 1.724
   },
   {
@@ -78,7 +78,7 @@
    "text": "Right. What are we working on today?",
    "prompt": "[dryly] Right. What are we working on today?",
    "file": "greeting_02.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926
   },
   {
@@ -87,7 +87,7 @@
    "text": "Ready when you are. What's the task?",
    "prompt": "[warmly] Ready when you are. What's the task?",
    "file": "greeting_03.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586
   },
   {
@@ -96,7 +96,7 @@
    "text": "Hello again. What are we finishing today?",
    "prompt": "[dryly] Hello again. What are we finishing today?",
    "file": "greeting_04.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926
   },
   {
@@ -105,7 +105,7 @@
    "text": "Here we are. What's the plan?",
    "prompt": "[warmly] Here we are. What's the plan?",
    "file": "greeting_05.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194
   },
   {
@@ -114,7 +114,7 @@
    "text": "I didn't catch the task. What are we working on?",
    "prompt": "[warmly] I didn't catch the task. What are we working on?",
    "file": "ask_task_01.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239
   },
   {
@@ -123,7 +123,7 @@
    "text": "Sorry, missed that. What's the task?",
    "prompt": "[softly] Sorry, missed that. What's the task?",
    "file": "ask_task_02.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239
   },
   {
@@ -132,7 +132,7 @@
    "text": "Once more, a bit closer. What are we working on?",
    "prompt": "[dryly] Once more, a bit closer. What are we working on?",
    "file": "ask_task_03.mp3",
-   "bytes": 82370,
+   "bytes": 65245,
    "duration": 4.049
   },
   {
@@ -141,7 +141,7 @@
    "text": "Fine. Another time.",
    "prompt": "[dryly] Fine. Another time.",
    "file": "cancelled_01.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273
   },
   {
@@ -150,7 +150,7 @@
    "text": "Right. I'll be here.",
    "prompt": "[warmly] Right. I'll be here.",
    "file": "cancelled_02.mp3",
-   "bytes": 48933,
+   "bytes": 31808,
    "duration": 1.959
   },
   {
@@ -159,7 +159,7 @@
    "text": "No task? Fair enough. Another time.",
    "prompt": "[dryly] No task? Fair enough. Another time.",
    "file": "cancelled_03.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396
   },
   {
@@ -168,7 +168,7 @@
    "text": "One Pomodoro.",
    "prompt": "One Pomodoro.",
    "file": "count_n1_01.mp3",
-   "bytes": 38484,
+   "bytes": 21359,
    "duration": 1.306,
    "n": 1
   },
@@ -178,7 +178,7 @@
    "text": "Two Pomodoros.",
    "prompt": "Two Pomodoros.",
    "file": "count_n2_01.mp3",
-   "bytes": 41410,
+   "bytes": 24285,
    "duration": 1.489,
    "n": 2
   },
@@ -188,7 +188,7 @@
    "text": "Three Pomodoros.",
    "prompt": "Three Pomodoros.",
    "file": "count_n3_01.mp3",
-   "bytes": 42664,
+   "bytes": 25539,
    "duration": 1.567,
    "n": 3
   },
@@ -198,7 +198,7 @@
    "text": "Four Pomodoros.",
    "prompt": "Four Pomodoros.",
    "file": "count_n4_01.mp3",
-   "bytes": 43918,
+   "bytes": 26793,
    "duration": 1.646,
    "n": 4
   },
@@ -208,7 +208,7 @@
    "text": "Five Pomodoros.",
    "prompt": "Five Pomodoros.",
    "file": "count_n5_01.mp3",
-   "bytes": 43918,
+   "bytes": 26793,
    "duration": 1.646,
    "n": 5
   },
@@ -218,7 +218,7 @@
    "text": "Six Pomodoros.",
    "prompt": "Six Pomodoros.",
    "file": "count_n6_01.mp3",
-   "bytes": 43918,
+   "bytes": 26793,
    "duration": 1.646,
    "n": 6
   },
@@ -228,7 +228,7 @@
    "text": "Seven Pomodoros.",
    "prompt": "Seven Pomodoros.",
    "file": "count_n7_01.mp3",
-   "bytes": 45172,
+   "bytes": 28047,
    "duration": 1.724,
    "n": 7
   },
@@ -238,7 +238,7 @@
    "text": "Eight Pomodoros.",
    "prompt": "Eight Pomodoros.",
    "file": "count_n8_01.mp3",
-   "bytes": 41410,
+   "bytes": 24285,
    "duration": 1.489,
    "n": 8
   },
@@ -248,7 +248,7 @@
    "text": "Right. I'll be watching, quietly.",
    "prompt": "[dryly] Right. I'll be watching, quietly.",
    "file": "task_ack_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709
   },
   {
@@ -257,7 +257,7 @@
    "text": "Lovely. Off you go.",
    "prompt": "[warmly] Lovely. Off you go.",
    "file": "task_ack_02.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273
   },
   {
@@ -266,7 +266,7 @@
    "text": "Noted, in ink. Off you go.",
    "prompt": "[dryly] Noted, in ink. Off you go.",
    "file": "task_ack_03.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239
   },
   {
@@ -275,7 +275,7 @@
    "text": "Phone face down, if you don't mind.",
    "prompt": "[dryly] Phone face down, if you don't mind.",
    "file": "task_ack_04.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586
   },
   {
@@ -284,7 +284,7 @@
    "text": "Got it. I'll keep the distractions honest.",
    "prompt": "[dryly] Got it. I'll keep the distractions honest.",
    "file": "task_ack_05.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396
   },
   {
@@ -293,7 +293,7 @@
    "text": "Good. Start with the easiest bit.",
    "prompt": "[warmly] Good. Start with the easiest bit.",
    "file": "task_ack_06.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082
   },
   {
@@ -302,7 +302,7 @@
    "text": "Off you go. I'll be over here, judging.",
    "prompt": "[dryly] Off you go. I'll be over here, judging.",
    "file": "task_ack_07.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396
   },
   {
@@ -311,7 +311,7 @@
    "text": "Right. Clock's running. Off you go.",
    "prompt": "[warmly] Right. Clock's running. Off you go.",
    "file": "task_ack_08.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926
   },
   {
@@ -320,7 +320,7 @@
    "text": "Statistics. Lovely. I'll be watching, quietly.",
    "prompt": "[dryly] Statistics. Lovely. I'll be watching, quietly.",
    "file": "task_ack_stats_01.mp3",
-   "bytes": 93655,
+   "bytes": 76530,
    "duration": 4.754,
    "task": "stats"
   },
@@ -330,7 +330,7 @@
    "text": "Stats it is. The numbers won't crunch themselves.",
    "prompt": "[dryly] Stats it is. The numbers won't crunch themselves.",
    "file": "task_ack_stats_02.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "task": "stats"
   },
@@ -340,7 +340,7 @@
    "text": "Statistics. Brave. Off you go.",
    "prompt": "[deadpan] Statistics. Brave. Off you go.",
    "file": "task_ack_stats_03.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396,
    "task": "stats"
   },
@@ -350,7 +350,7 @@
    "text": "Revision. Good. Phone face down, please.",
    "prompt": "[warmly] Revision. Good. Phone face down, please.",
    "file": "task_ack_study_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "task": "study"
   },
@@ -360,7 +360,7 @@
    "text": "Studying. Good. I'll keep watch.",
    "prompt": "[warmly] Studying. Good. I'll keep watch.",
    "file": "task_ack_study_02.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "task": "study"
   },
@@ -370,7 +370,7 @@
    "text": "Right, the books. I'll be watching, quietly.",
    "prompt": "[dryly] Right, the books. I'll be watching, quietly.",
    "file": "task_ack_study_03.mp3",
-   "bytes": 92401,
+   "bytes": 75276,
    "duration": 4.676,
    "task": "study"
   },
@@ -380,7 +380,7 @@
    "text": "Code it is. Stack Overflow counts. Reddit doesn't.",
    "prompt": "[dryly] Code it is. Stack Overflow counts. Reddit doesn't.",
    "file": "task_ack_coding_01.mp3",
-   "bytes": 91147,
+   "bytes": 74022,
    "duration": 4.598,
    "task": "coding"
   },
@@ -390,7 +390,7 @@
    "text": "Right, the code. May your bugs be shallow.",
    "prompt": "[warmly] Right, the code. May your bugs be shallow.",
    "file": "task_ack_coding_02.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "task": "coding"
   },
@@ -400,7 +400,7 @@
    "text": "Coding. Right. I'll watch for rabbit holes.",
    "prompt": "[dryly] Coding. Right. I'll watch for rabbit holes.",
    "file": "task_ack_coding_03.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "task": "coding"
   },
@@ -410,7 +410,7 @@
    "text": "Writing. One sentence, then another.",
    "prompt": "[warmly] Writing. One sentence, then another.",
    "file": "task_ack_writing_01.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "task": "writing"
   },
@@ -420,7 +420,7 @@
    "text": "The blank page awaits. Off you go.",
    "prompt": "[dryly] The blank page awaits. Off you go.",
    "file": "task_ack_writing_02.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082,
    "task": "writing"
   },
@@ -430,7 +430,7 @@
    "text": "Words on the page. I'll be watching.",
    "prompt": "[dryly] Words on the page. I'll be watching.",
    "file": "task_ack_writing_03.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "task": "writing"
   },
@@ -440,7 +440,7 @@
    "text": "Still with me? Good.",
    "prompt": "[softly] Still with me? Good.",
    "file": "checkin_01.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194
   },
   {
@@ -449,7 +449,7 @@
    "text": "Nice and steady. Carry on.",
    "prompt": "[warmly] Nice and steady. Carry on.",
    "file": "checkin_02.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586
   },
   {
@@ -458,7 +458,7 @@
    "text": "Just checking in. You're doing fine.",
    "prompt": "[warmly] Just checking in. You're doing fine.",
    "file": "checkin_03.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847
   },
   {
@@ -467,7 +467,7 @@
    "text": "All quiet. I like it.",
    "prompt": "[dryly] All quiet. I like it.",
    "file": "checkin_04.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351
   },
   {
@@ -476,7 +476,7 @@
    "text": "Look at that. Actual work. I'm almost moved.",
    "prompt": "[warmly] Look at that. Actual work. [laughs softly] I'm almost moved.",
    "file": "praise_01.mp3",
-   "bytes": 102850,
+   "bytes": 85725,
    "duration": 5.329
   },
   {
@@ -485,7 +485,7 @@
    "text": "And we're back.",
    "prompt": "[warmly] And we're back.",
    "file": "praise_02.mp3",
-   "bytes": 42664,
+   "bytes": 25539,
    "duration": 1.567
   },
   {
@@ -494,7 +494,7 @@
    "text": "There it is. Quietly impressive.",
    "prompt": "[warmly] There it is. Quietly impressive.",
    "file": "praise_03.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082
   },
   {
@@ -503,7 +503,7 @@
    "text": "I knew you'd come round.",
    "prompt": "[dryly] I knew you'd come round.",
    "file": "praise_04.mp3",
-   "bytes": 51441,
+   "bytes": 34316,
    "duration": 2.116
   },
   {
@@ -512,7 +512,7 @@
    "text": "Back at it. I'll pretend I wasn't worried.",
    "prompt": "[dryly] Back at it. I'll pretend I wasn't worried.",
    "file": "praise_05.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553
   },
   {
@@ -521,7 +521,7 @@
    "text": "Good. That's the version of you I like working with.",
    "prompt": "[warmly] Good. That's the version of you I like working with.",
    "file": "praise_06.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709
   },
   {
@@ -530,7 +530,7 @@
    "text": "Welcome back. It didn't deserve you anyway.",
    "prompt": "[dryly] Welcome back. It didn't deserve you anyway.",
    "file": "praise_07.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318
   },
   {
@@ -539,7 +539,7 @@
    "text": "Lovely. Carry on, I'll be quiet.",
    "prompt": "[warmly] Lovely. Carry on, I'll be quiet.",
    "file": "praise_08.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082
   },
   {
@@ -548,7 +548,7 @@
    "text": "Look at that. Actual statistics. I'm almost moved.",
    "prompt": "[warmly] Look at that. Actual statistics. [laughs softly] I'm almost moved.",
    "file": "praise_stats_01.mp3",
-   "bytes": 107866,
+   "bytes": 90741,
    "duration": 5.642,
    "task": "stats"
   },
@@ -558,7 +558,7 @@
    "text": "Back to the numbers. They missed you.",
    "prompt": "[dryly] Back to the numbers. They missed you.",
    "file": "praise_stats_02.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "task": "stats"
   },
@@ -568,7 +568,7 @@
    "text": "Back to the books. Good.",
    "prompt": "[warmly] Back to the books. Good.",
    "file": "praise_study_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "task": "study"
   },
@@ -578,7 +578,7 @@
    "text": "The notes are open again. Marvellous.",
    "prompt": "[dryly] The notes are open again. Marvellous.",
    "file": "praise_study_02.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082,
    "task": "study"
   },
@@ -588,7 +588,7 @@
    "text": "Back in the editor. That's more like it.",
    "prompt": "[warmly] Back in the editor. That's more like it.",
    "file": "praise_coding_01.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "task": "coding"
   },
@@ -598,7 +598,7 @@
    "text": "The code's open again. The bug is nervous.",
    "prompt": "[dryly] The code's open again. The bug is nervous.",
    "file": "praise_coding_02.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "task": "coding"
   },
@@ -608,7 +608,7 @@
    "text": "Words on the page again. Good.",
    "prompt": "[warmly] Words on the page again. Good.",
    "file": "praise_writing_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "task": "writing"
   },
@@ -618,7 +618,7 @@
    "text": "Back to the document. The cursor missed you.",
    "prompt": "[dryly] Back to the document. The cursor missed you.",
    "file": "praise_writing_02.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "task": "writing"
   },
@@ -628,7 +628,7 @@
    "text": "That's it. Nice and steady.",
    "prompt": "[softly] That's it. Nice and steady.",
    "file": "praise_supportive_01.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273
   },
   {
@@ -637,7 +637,7 @@
    "text": "You came back. That counts for a lot.",
    "prompt": "[warmly] You came back. That counts for a lot.",
    "file": "praise_supportive_02.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239
   },
   {
@@ -646,7 +646,7 @@
    "text": "Good. One small bit at a time is still progress.",
    "prompt": "[softly] Good. One small bit at a time is still progress.",
    "file": "praise_supportive_03.mp3",
-   "bytes": 88640,
+   "bytes": 71515,
    "duration": 4.441
   },
   {
@@ -655,7 +655,7 @@
    "text": "There you are. No rush. You're doing fine.",
    "prompt": "[warmly] There you are. No rush. You're doing fine.",
    "file": "praise_supportive_04.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709
   },
   {
@@ -664,7 +664,7 @@
    "text": "Pomodoro done. Well earned.",
    "prompt": "[warmly] Pomodoro done. Well earned.",
    "file": "pomodoro_done_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769
   },
   {
@@ -673,7 +673,7 @@
    "text": "That's one in the bag.",
    "prompt": "[warmly] That's one in the bag.",
    "file": "pomodoro_done_02.mp3",
-   "bytes": 50187,
+   "bytes": 33062,
    "duration": 2.038
   },
   {
@@ -682,7 +682,7 @@
    "text": "Pomodoro done. Not a bad bit of work, that.",
    "prompt": "[dryly] Pomodoro done. Not a bad bit of work, that.",
    "file": "pomodoro_done_03.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709
   },
   {
@@ -691,7 +691,7 @@
    "text": "Pomodoro done. Take a break. Stand up, drink some water.",
    "prompt": "[warmly] Pomodoro done. Take a break. Stand up, drink some water.",
    "file": "break_start_01.mp3",
-   "bytes": 86132,
+   "bytes": 69007,
    "duration": 4.284
   },
   {
@@ -700,7 +700,7 @@
    "text": "Break time. Go and look at something that isn't a screen.",
    "prompt": "[warmly] Break time. Go and look at something that isn't a screen.",
    "file": "break_start_02.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971
   },
   {
@@ -709,7 +709,7 @@
    "text": "Break. Rest your eyes. I'll keep the seat warm.",
    "prompt": "[warmly] Break. Rest your eyes. I'll keep the seat warm.",
    "file": "break_start_03.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788
   },
   {
@@ -718,7 +718,7 @@
    "text": "Nicely done. Break. The phone isn't a break, for the record.",
    "prompt": "[dryly] Nicely done. Break. The phone isn't a break, for the record.",
    "file": "break_start_04.mp3",
-   "bytes": 104104,
+   "bytes": 86979,
    "duration": 5.407
   },
   {
@@ -727,7 +727,7 @@
    "text": "Break. Stretch. Kettle, perhaps.",
    "prompt": "[warmly] Break. Stretch. Kettle, perhaps.",
    "file": "break_start_05.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709
   },
   {
@@ -736,7 +736,7 @@
    "text": "Not a single slip. I'm proud of you. Go and have a break.",
    "prompt": "[warmly] Not a single slip. I'm proud of you. Go and have a break.",
    "file": "break_start_clean_01.mp3",
-   "bytes": 93655,
+   "bytes": 76530,
    "duration": 4.754,
    "sub": "clean"
   },
@@ -746,7 +746,7 @@
    "text": "A clean Pomodoro. Who are you? Break time.",
    "prompt": "[dryly] A clean Pomodoro. Who are you? Break time.",
    "file": "break_start_clean_02.mp3",
-   "bytes": 87386,
+   "bytes": 70261,
    "duration": 4.362,
    "sub": "clean"
   },
@@ -756,7 +756,7 @@
    "text": "Spotless. Have a proper break. You've earned it.",
    "prompt": "[warmly] Spotless. Have a proper break. You've earned it.",
    "file": "break_start_clean_03.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "sub": "clean"
   },
@@ -766,7 +766,7 @@
    "text": "One minute left on the break. Finish the biscuit.",
    "prompt": "[dryly] One minute left on the break. Finish the biscuit.",
    "file": "break_nearly_over_01.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318
   },
   {
@@ -775,7 +775,7 @@
    "text": "Break's nearly over. Start wandering back.",
    "prompt": "[warmly] Break's nearly over. Start wandering back.",
    "file": "break_nearly_over_02.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769
   },
   {
@@ -784,7 +784,7 @@
    "text": "Almost time. Kettle, then desk.",
    "prompt": "[dryly] Almost time. Kettle, then desk.",
    "file": "break_nearly_over_03.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631
   },
   {
@@ -793,7 +793,7 @@
    "text": "Break's over. Whenever you're ready. Which is now.",
    "prompt": "[firmly] Break's over. Whenever you're ready. Which is now.",
    "file": "break_over_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631
   },
   {
@@ -802,7 +802,7 @@
    "text": "Right, that's the break. Back to it.",
    "prompt": "[warmly] Right, that's the break. Back to it.",
    "file": "break_over_02.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847
   },
   {
@@ -811,7 +811,7 @@
    "text": "Time's up. The work has been very patient.",
    "prompt": "[dryly] Time's up. The work has been very patient.",
    "file": "break_over_03.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709
   },
   {
@@ -820,7 +820,7 @@
    "text": "Break over. Kettle off, back to the desk.",
    "prompt": "[warmly] Break over. Kettle off, back to the desk.",
    "file": "break_over_04.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396
   },
   {
@@ -829,7 +829,7 @@
    "text": "And we're back. Places, please.",
    "prompt": "[dryly] And we're back. Places, please.",
    "file": "break_over_05.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769
   },
   {
@@ -838,7 +838,7 @@
    "text": "Your break ended a while ago. The work is starting to wonder.",
    "prompt": "[dryly] Your break ended a while ago. The work is starting to wonder.",
    "file": "break_overrun_01.mp3",
-   "bytes": 86132,
+   "bytes": 69007,
    "duration": 4.284
   },
   {
@@ -847,7 +847,7 @@
    "text": "At this point it's less a break, more a career change.",
    "prompt": "[deadpan] At this point it's less a break, more a career change.",
    "file": "break_overrun_02.mp3",
-   "bytes": 82370,
+   "bytes": 65245,
    "duration": 4.049
   },
   {
@@ -856,7 +856,7 @@
    "text": "I'm not saying anything. I'm just counting.",
    "prompt": "[dryly] I'm not saying anything. [short pause] I'm just counting.",
    "file": "break_overrun_03.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396
   },
   {
@@ -865,7 +865,7 @@
    "text": "The break's over. Has been for a while. Back to the desk, please.",
    "prompt": "[irritated] The break's over. Has been for a while. Back to the desk, please.",
    "file": "break_overrun_04.mp3",
-   "bytes": 91147,
+   "bytes": 74022,
    "duration": 4.598
   },
   {
@@ -874,7 +874,7 @@
    "text": "Deal. One minute, then back to it.",
    "prompt": "[dryly] Deal. One minute, then back to it.",
    "file": "deal_n1_01.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "n": 1
   },
@@ -884,7 +884,7 @@
    "text": "Deal. Two minutes, then back to it.",
    "prompt": "[dryly] Deal. Two minutes, then back to it.",
    "file": "deal_n2_01.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "n": 2
   },
@@ -894,7 +894,7 @@
    "text": "Deal. Three minutes, then back to it.",
    "prompt": "[dryly] Deal. Three minutes, then back to it.",
    "file": "deal_n3_01.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "n": 3
   },
@@ -904,7 +904,7 @@
    "text": "Deal. Four minutes, then back to it.",
    "prompt": "[dryly] Deal. Four minutes, then back to it.",
    "file": "deal_n4_01.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "n": 4
   },
@@ -914,7 +914,7 @@
    "text": "Deal. Five minutes, then back to it.",
    "prompt": "[dryly] Deal. Five minutes, then back to it.",
    "file": "deal_n5_01.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "n": 5
   },
@@ -924,7 +924,7 @@
    "text": "Five minutes. Not more. Clock's running.",
    "prompt": "[firmly] Five minutes. Not more. Clock's running.",
    "file": "deal_capped_01.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318
   },
   {
@@ -933,7 +933,7 @@
    "text": "You said that last time.",
    "prompt": "[dryly] You said that last time.",
    "file": "deal_again_01.mp3",
-   "bytes": 51441,
+   "bytes": 34316,
    "duration": 2.116
   },
   {
@@ -942,7 +942,7 @@
    "text": "You've had your deal. Not twice.",
    "prompt": "[dryly] You've had your deal. Not twice.",
    "file": "deal_refused_01.mp3",
-   "bytes": 65652,
+   "bytes": 48527,
    "duration": 3.004
   },
   {
@@ -951,7 +951,7 @@
    "text": "One deal per Pomodoro. You've had yours.",
    "prompt": "[firmly] One deal per Pomodoro. You've had yours.",
    "file": "deal_refused_02.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318
   },
   {
@@ -960,7 +960,7 @@
    "text": "Nice try. You already used your deal.",
    "prompt": "[deadpan] Nice try. You already used your deal.",
    "file": "deal_refused_03.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926
   },
   {
@@ -969,7 +969,7 @@
    "text": "Time's up. A deal's a deal.",
    "prompt": "[firmly] Time's up. A deal's a deal.",
    "file": "deal_over_01.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351
   },
   {
@@ -978,7 +978,7 @@
    "text": "Those were your minutes. I kept my side. Your turn.",
    "prompt": "[dryly] Those were your minutes. I kept my side. Your turn.",
    "file": "deal_over_02.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127
   },
   {
@@ -987,7 +987,7 @@
    "text": "Time. I trust you to close it yourself. Don't make me check.",
    "prompt": "[dryly] Time. I trust you to close it yourself. Don't make me check.",
    "file": "deal_over_03.mp3",
-   "bytes": 93655,
+   "bytes": 76530,
    "duration": 4.754
   },
   {
@@ -996,7 +996,7 @@
    "text": "Deal's done. Back to the work.",
    "prompt": "[warmly] Deal's done. Back to the work.",
    "file": "deal_over_04.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273
   },
   {
@@ -1005,7 +1005,7 @@
    "text": "Quitting already? Give me one good reason.",
    "prompt": "[dryly] Quitting already? Give me one good reason.",
    "file": "bargain_ask_01.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161
   },
   {
@@ -1014,7 +1014,7 @@
    "text": "Leaving? Go on, then. What's the reason?",
    "prompt": "[dryly] Leaving? Go on, then. What's the reason?",
    "file": "bargain_ask_02.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318
   },
   {
@@ -1023,7 +1023,7 @@
    "text": "And you're off? I'll need a reason. A good one.",
    "prompt": "[dryly] And you're off? I'll need a reason. A good one.",
    "file": "bargain_ask_03.mp3",
-   "bytes": 82370,
+   "bytes": 65245,
    "duration": 4.049
   },
   {
@@ -1032,7 +1032,7 @@
    "text": "Stopping already? Convince me.",
    "prompt": "[deadpan] Stopping already? Convince me.",
    "file": "bargain_ask_04.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691
   },
   {
@@ -1041,7 +1041,7 @@
    "text": "Leaving already? One good reason, and I'll let you go.",
    "prompt": "[dryly] Leaving already? One good reason, and I'll let you go.",
    "file": "bargain_ask_05.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971
   },
   {
@@ -1050,7 +1050,7 @@
    "text": "Really? Fine. Make your case.",
    "prompt": "[sighs] Really? Fine. Make your case.",
    "file": "bargain_ask_06.mp3",
-   "bytes": 82370,
+   "bytes": 65245,
    "duration": 4.049
   },
   {
@@ -1059,7 +1059,7 @@
    "text": "Need to stop? That's alright. Tell me what's up.",
    "prompt": "[softly] Need to stop? That's alright. Tell me what's up.",
    "file": "bargain_ask_supportive_01.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318
   },
   {
@@ -1068,7 +1068,7 @@
    "text": "Okay. Want to tell me why? No wrong answers today.",
    "prompt": "[softly] Okay. Want to tell me why? No wrong answers today.",
    "file": "bargain_ask_supportive_02.mp3",
-   "bytes": 86132,
+   "bytes": 69007,
    "duration": 4.284
   },
   {
@@ -1077,7 +1077,7 @@
    "text": "That's okay. What's going on?",
    "prompt": "[softly] That's okay. What's going on?",
    "file": "bargain_ask_supportive_03.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429
   },
   {
@@ -1086,7 +1086,7 @@
    "text": "Good call. I'll pretend that never happened.",
    "prompt": "[warmly] Good call. I'll pretend that never happened.",
    "file": "bargain_kept_01.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396
   },
   {
@@ -1095,7 +1095,7 @@
    "text": "Right. Back to it. Nobody saw anything.",
    "prompt": "[dryly] Right. Back to it. Nobody saw anything.",
    "file": "bargain_kept_02.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971
   },
   {
@@ -1104,7 +1104,7 @@
    "text": "Wise. Future you just sent a thank-you note.",
    "prompt": "[dryly] Wise. Future you just sent a thank-you note.",
    "file": "bargain_kept_03.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709
   },
   {
@@ -1113,7 +1113,7 @@
    "text": "Lovely. Where were we?",
    "prompt": "[dryly] Lovely. Where were we?",
    "file": "bargain_kept_04.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429
   },
   {
@@ -1122,7 +1122,7 @@
    "text": "Fair enough. Go. I'll keep your seat warm.",
    "prompt": "[warmly] Fair enough. Go. I'll keep your seat warm.",
    "file": "quit_fair_01.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239
   },
   {
@@ -1131,7 +1131,7 @@
    "text": "Fair. Off you go. I'll hold your place.",
    "prompt": "[warmly] Fair. Off you go. I'll hold your place.",
    "file": "quit_fair_02.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082
   },
   {
@@ -1140,7 +1140,7 @@
    "text": "Right, that counts. Go. We'll pick this up later.",
    "prompt": "[warmly] Right, that counts. Go. We'll pick this up later.",
    "file": "quit_fair_03.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709
   },
   {
@@ -1149,7 +1149,7 @@
    "text": "That's a proper reason. Go on.",
    "prompt": "[warmly] That's a proper reason. Go on.",
    "file": "quit_fair_04.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769
   },
   {
@@ -1158,7 +1158,7 @@
    "text": "Go. Don't give the work a second thought.",
    "prompt": "[warmly] Go. Don't give the work a second thought.",
    "file": "quit_fair_people_01.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082,
    "sub": "people"
   },
@@ -1168,7 +1168,7 @@
    "text": "Of course. Go. The work will keep.",
    "prompt": "[warmly] Of course. Go. The work will keep.",
    "file": "quit_fair_people_02.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "sub": "people"
   },
@@ -1178,7 +1178,7 @@
    "text": "People first. Go on.",
    "prompt": "[warmly] People first. Go on.",
    "file": "quit_fair_people_03.mp3",
-   "bytes": 51441,
+   "bytes": 34316,
    "duration": 2.116,
    "sub": "people"
   },
@@ -1188,7 +1188,7 @@
    "text": "Go and rest. The work isn't going anywhere.",
    "prompt": "[softly] Go and rest. The work isn't going anywhere.",
    "file": "quit_fair_ill_01.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "sub": "ill"
   },
@@ -1198,7 +1198,7 @@
    "text": "Of course. Water, rest, no screens.",
    "prompt": "[softly] Of course. Water, rest, no screens.",
    "file": "quit_fair_ill_02.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "sub": "ill"
   },
@@ -1208,7 +1208,7 @@
    "text": "Go and look after yourself. That's the actual priority.",
    "prompt": "[softly] Go and look after yourself. That's the actual priority.",
    "file": "quit_fair_ill_03.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "sub": "ill"
   },
@@ -1218,7 +1218,7 @@
    "text": "Finished? Then you've earned it. Go and enjoy it.",
    "prompt": "[warmly] Finished? Then you've earned it. Go and enjoy it.",
    "file": "quit_fair_done_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "sub": "done"
   },
@@ -1228,7 +1228,7 @@
    "text": "Done is done. Lovely work. Off you go.",
    "prompt": "[warmly] Done is done. Lovely work. Off you go.",
    "file": "quit_fair_done_02.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "sub": "done"
   },
@@ -1238,7 +1238,7 @@
    "text": "Finished. I'm genuinely proud. Go.",
    "prompt": "[warmly] Finished. I'm genuinely proud. Go.",
    "file": "quit_fair_done_03.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971,
    "sub": "done"
   },
@@ -1248,7 +1248,7 @@
    "text": "Off you go, then. Don't be late.",
    "prompt": "[warmly] Off you go, then. Don't be late.",
    "file": "quit_fair_commitment_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "sub": "commitment"
   },
@@ -1258,7 +1258,7 @@
    "text": "Fair. Go. Good luck. We'll pick this up later.",
    "prompt": "[warmly] Fair. Go. Good luck. We'll pick this up later.",
    "file": "quit_fair_commitment_02.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "sub": "commitment"
   },
@@ -1268,7 +1268,7 @@
    "text": "That's a real reason. Go on, don't be late.",
    "prompt": "[warmly] That's a real reason. Go on, don't be late.",
    "file": "quit_fair_commitment_03.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "sub": "commitment"
   },
@@ -1278,7 +1278,7 @@
    "text": "Food is a fair reason. Go. Eat something with a vegetable in it.",
    "prompt": "[warmly] Food is a fair reason. Go. Eat something with a vegetable in it.",
    "file": "quit_fair_food_01.mp3",
-   "bytes": 89893,
+   "bytes": 72768,
    "duration": 4.519,
    "sub": "food"
   },
@@ -1288,7 +1288,7 @@
    "text": "Fair. Nobody revises well hungry. Go and eat.",
    "prompt": "[dryly] Fair. Nobody revises well hungry. Go and eat.",
    "file": "quit_fair_food_02.mp3",
-   "bytes": 87386,
+   "bytes": 70261,
    "duration": 4.362,
    "sub": "food"
   },
@@ -1298,7 +1298,7 @@
    "text": "Dinner wins. Go on.",
    "prompt": "[warmly] Dinner wins. Go on.",
    "file": "quit_fair_food_03.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "sub": "food"
   },
@@ -1308,7 +1308,7 @@
    "text": "Of course. You did what you could today. Go gently.",
    "prompt": "[softly] Of course. You did what you could today. Go gently.",
    "file": "quit_fair_rough_01.mp3",
-   "bytes": 84878,
+   "bytes": 67753,
    "duration": 4.206,
    "sub": "rough"
   },
@@ -1318,7 +1318,7 @@
    "text": "That's a good enough reason. Be kind to yourself tonight.",
    "prompt": "[softly] That's a good enough reason. Be kind to yourself tonight.",
    "file": "quit_fair_rough_02.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "sub": "rough"
   },
@@ -1328,7 +1328,7 @@
    "text": "Okay. Rest. We'll try again when you're ready.",
    "prompt": "[softly] Okay. Rest. We'll try again when you're ready.",
    "file": "quit_fair_rough_03.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "sub": "rough"
   },
@@ -1338,7 +1338,7 @@
    "text": "That's not a reason, that's a mood. Moods pass.",
    "prompt": "[unimpressed] That's not a reason, that's a mood. Moods pass.",
    "file": "quit_guilt_01.mp3",
-   "bytes": 84878,
+   "bytes": 67753,
    "duration": 4.206
   },
   {
@@ -1347,7 +1347,7 @@
    "text": "Fascinating. Shall I write that on the report card?",
    "prompt": "[dryly] Fascinating. Shall I write that on the report card?",
    "file": "quit_guilt_02.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631
   },
   {
@@ -1356,7 +1356,7 @@
    "text": "I've heard better from people skipping leg day.",
    "prompt": "[deadpan] I've heard better from people skipping leg day.",
    "file": "quit_guilt_03.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691
   },
   {
@@ -1365,7 +1365,7 @@
    "text": "Hm. You promised the work a whole Pomodoro.",
    "prompt": "[disappointed] Hm. You promised the work a whole Pomodoro.",
    "file": "quit_guilt_04.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866
   },
   {
@@ -1374,7 +1374,7 @@
    "text": "Hm. Try again. With feeling.",
    "prompt": "[sighs] Hm. Try again. With feeling.",
    "file": "quit_guilt_05.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127
   },
   {
@@ -1383,7 +1383,7 @@
    "text": "Bored. That's what work feels like at this bit.",
    "prompt": "[unimpressed] Bored. That's what work feels like at this bit.",
    "file": "quit_guilt_bored_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "sub": "bored"
   },
@@ -1393,7 +1393,7 @@
    "text": "Bored. Right. Boredom passes. Usually in about five minutes.",
    "prompt": "[dryly] Bored. Right. Boredom passes. Usually in about five minutes.",
    "file": "quit_guilt_bored_02.mp3",
-   "bytes": 109120,
+   "bytes": 91995,
    "duration": 5.721,
    "sub": "bored"
   },
@@ -1403,7 +1403,7 @@
    "text": "It'll still be there later. That's how streaming works.",
    "prompt": "[dryly] It'll still be there later. That's how streaming works.",
    "file": "quit_guilt_watch_01.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "sub": "watch"
   },
@@ -1413,7 +1413,7 @@
    "text": "The show will survive without you. Briefly.",
    "prompt": "[deadpan] The show will survive without you. Briefly.",
    "file": "quit_guilt_watch_02.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "sub": "watch"
   },
@@ -1423,7 +1423,7 @@
    "text": "The game will wait. Games are very patient.",
    "prompt": "[deadpan] The game will wait. Games are very patient.",
    "file": "quit_guilt_game_01.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "sub": "game"
   },
@@ -1433,7 +1433,7 @@
    "text": "Your teammates will cope. Probably.",
    "prompt": "[dryly] Your teammates will cope. Probably.",
    "file": "quit_guilt_game_02.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926,
    "sub": "game"
   },
@@ -1443,7 +1443,7 @@
    "text": "Sick of it. That usually means you're nearly through it.",
    "prompt": "[dryly] Sick of it. That usually means you're nearly through it.",
    "file": "quit_guilt_fed_up_01.mp3",
-   "bytes": 82370,
+   "bytes": 65245,
    "duration": 4.049,
    "sub": "fed_up"
   },
@@ -1453,7 +1453,7 @@
    "text": "Fed up. Noted. Still a weak reason.",
    "prompt": "[dryly] Fed up. Noted. Still a weak reason.",
    "file": "quit_guilt_fed_up_02.mp3",
-   "bytes": 82370,
+   "bytes": 65245,
    "duration": 4.049,
    "sub": "fed_up"
   },
@@ -1463,7 +1463,7 @@
    "text": "Your friends will still be out in five minutes. They always are.",
    "prompt": "[dryly] Your friends will still be out in five minutes. They always are.",
    "file": "quit_guilt_social_01.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971,
    "sub": "social"
   },
@@ -1473,7 +1473,7 @@
    "text": "Nobody arrives at a party on time. Five more minutes.",
    "prompt": "[deadpan] Nobody arrives at a party on time. Five more minutes.",
    "file": "quit_guilt_social_02.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971,
    "sub": "social"
   },
@@ -1483,7 +1483,7 @@
    "text": "The feed doesn't end. That's rather the problem.",
    "prompt": "[deadpan] The feed doesn't end. That's rather the problem.",
    "file": "quit_guilt_scroll_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "sub": "scroll"
   },
@@ -1493,7 +1493,7 @@
    "text": "TikTok will survive another five minutes. So will you.",
    "prompt": "[dryly] TikTok will survive another five minutes. So will you.",
    "file": "quit_guilt_scroll_02.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "sub": "scroll"
   },
@@ -1503,7 +1503,7 @@
    "text": "Five more minutes and I'll stop asking.",
    "prompt": "[dryly] Five more minutes and I'll stop asking.",
    "file": "quit_offer_01.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847
   },
   {
@@ -1512,7 +1512,7 @@
    "text": "Give me five more minutes. Then I'll stop asking.",
    "prompt": "[dryly] Give me five more minutes. Then I'll stop asking.",
    "file": "quit_offer_02.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474
   },
   {
@@ -1521,7 +1521,7 @@
    "text": "Five more minutes and I'll stop asking. Or tap again, and own it.",
    "prompt": "[dryly] Five more minutes and I'll stop asking. Or tap again, and own it.",
    "file": "quit_offer_03.mp3",
-   "bytes": 106612,
+   "bytes": 89487,
    "duration": 5.564
   },
   {
@@ -1530,7 +1530,7 @@
    "text": "I asked for a reason, not a shrug.",
    "prompt": "[dryly] I asked for a reason, not a shrug.",
    "file": "quit_shrug_01.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847
   },
   {
@@ -1539,7 +1539,7 @@
    "text": "That's not a reason. That's a noise.",
    "prompt": "[deadpan] That's not a reason. That's a noise.",
    "file": "quit_shrug_02.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926
   },
   {
@@ -1548,7 +1548,7 @@
    "text": "Not quite a reason, is it.",
    "prompt": "[dryly] Not quite a reason, is it.",
    "file": "quit_shrug_03.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429
   },
   {
@@ -1557,7 +1557,7 @@
    "text": "Hm. I'm not convinced.",
    "prompt": "[dryly] Hm. I'm not convinced.",
    "file": "quit_unsure_01.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351
   },
   {
@@ -1566,7 +1566,7 @@
    "text": "That's a bit thin, isn't it.",
    "prompt": "[dryly] That's a bit thin, isn't it.",
    "file": "quit_unsure_02.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351
   },
   {
@@ -1575,7 +1575,7 @@
    "text": "I'm not sure that counts.",
    "prompt": "[dryly] I'm not sure that counts.",
    "file": "quit_unsure_03.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273
   },
   {
@@ -1584,7 +1584,7 @@
    "text": "Noted. I'll remember this.",
    "prompt": "[dryly] Noted. I'll remember this.",
    "file": "quit_final_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508
   },
   {
@@ -1593,7 +1593,7 @@
    "text": "Fine. That's going on the report card.",
    "prompt": "[dryly] Fine. That's going on the report card.",
    "file": "quit_final_02.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239
   },
   {
@@ -1602,7 +1602,7 @@
    "text": "Your call. It goes in the report, in ink.",
    "prompt": "[dryly] Your call. It goes in the report, in ink.",
    "file": "quit_final_03.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866
   },
   {
@@ -1611,7 +1611,7 @@
    "text": "Right. History will judge. I'll take notes.",
    "prompt": "[deadpan] Right. History will judge. I'll take notes.",
    "file": "quit_final_04.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788
   },
   {
@@ -1620,7 +1620,7 @@
    "text": "Very well. Off you go.",
    "prompt": "[sighs] Very well. Off you go.",
    "file": "quit_final_05.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161
   },
   {
@@ -1629,7 +1629,7 @@
    "text": "No reason? Bold. Fine.",
    "prompt": "[deadpan] No reason? Bold. Fine.",
    "file": "quit_no_reason_01.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161
   },
   {
@@ -1638,7 +1638,7 @@
    "text": "Not even an excuse. I'm almost impressed. Fine.",
    "prompt": "[dryly] Not even an excuse. I'm almost impressed. Fine.",
    "file": "quit_no_reason_02.mp3",
-   "bytes": 88640,
+   "bytes": 71515,
    "duration": 4.441
   },
   {
@@ -1647,7 +1647,7 @@
    "text": "No reason at all. Very mysterious. Fine.",
    "prompt": "[dryly] No reason at all. Very mysterious. Fine.",
    "file": "quit_no_reason_03.mp3",
-   "bytes": 91147,
+   "bytes": 74022,
    "duration": 4.598
   },
   {
@@ -1656,7 +1656,7 @@
    "text": "Just walking out, then. Bold. Fine.",
    "prompt": "[deadpan] Just walking out, then. Bold. Fine.",
    "file": "quit_no_reason_04.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788
   },
   {
@@ -1665,7 +1665,7 @@
    "text": "That's okay. You don't owe me a reason. Go gently.",
    "prompt": "[softly] That's okay. You don't owe me a reason. Go gently.",
    "file": "quit_no_reason_supportive_01.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971
   },
   {
@@ -1674,7 +1674,7 @@
    "text": "Alright. Rest. We'll try again another day.",
    "prompt": "[softly] Alright. Rest. We'll try again another day.",
    "file": "quit_no_reason_supportive_02.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709
   },
   {
@@ -1683,7 +1683,7 @@
    "text": "Silence. I'll take that as 'keep going'.",
    "prompt": "[dryly] Silence. I'll take that as 'keep going'.",
    "file": "bargain_silence_01.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788
   },
   {
@@ -1692,7 +1692,7 @@
    "text": "Nothing? Lovely. Back to it, then.",
    "prompt": "[dryly] Nothing? Lovely. Back to it, then.",
    "file": "bargain_silence_02.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474
   },
   {
@@ -1701,7 +1701,7 @@
    "text": "No answer. I'll assume you've come to your senses.",
    "prompt": "[dryly] No answer. I'll assume you've come to your senses.",
    "file": "bargain_silence_03.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631
   },
   {
@@ -1710,7 +1710,7 @@
    "text": "No rush. We'll keep going, gently.",
    "prompt": "[softly] No rush. We'll keep going, gently.",
    "file": "bargain_silence_supportive_01.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161
   },
   {
@@ -1719,7 +1719,7 @@
    "text": "That's fine. Let's carry on, one small bit at a time.",
    "prompt": "[softly] That's fine. Let's carry on, one small bit at a time.",
    "file": "bargain_silence_supportive_02.mp3",
-   "bytes": 86132,
+   "bytes": 69007,
    "duration": 4.284
   },
   {
@@ -1728,7 +1728,7 @@
    "text": "Deal. One minute, then I'll stop asking.",
    "prompt": "[dryly] Deal. One minute, then I'll stop asking.",
    "file": "quit_deal_n1_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "n": 1
   },
@@ -1738,7 +1738,7 @@
    "text": "Deal. Two minutes, then I'll stop asking.",
    "prompt": "[dryly] Deal. Two minutes, then I'll stop asking.",
    "file": "quit_deal_n2_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "n": 2
   },
@@ -1748,7 +1748,7 @@
    "text": "Deal. Three minutes, then I'll stop asking.",
    "prompt": "[dryly] Deal. Three minutes, then I'll stop asking.",
    "file": "quit_deal_n3_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "n": 3
   },
@@ -1758,7 +1758,7 @@
    "text": "Deal. Four minutes, then I'll stop asking.",
    "prompt": "[dryly] Deal. Four minutes, then I'll stop asking.",
    "file": "quit_deal_n4_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "n": 4
   },
@@ -1768,7 +1768,7 @@
    "text": "Deal. Five minutes, then I'll stop asking.",
    "prompt": "[dryly] Deal. Five minutes, then I'll stop asking.",
    "file": "quit_deal_n5_01.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "n": 5
   },
@@ -1778,7 +1778,7 @@
    "text": "That's your extra time. Deal kept. Tap if you still want out. I won't ask.",
    "prompt": "[warmly] That's your extra time. Deal kept. Tap if you still want out. I won't ask.",
    "file": "quit_deal_done_01.mp3",
-   "bytes": 105358,
+   "bytes": 88233,
    "duration": 5.486
   },
   {
@@ -1787,7 +1787,7 @@
    "text": "Extra time's up. Deal kept. Tap if you still want out.",
    "prompt": "[dryly] Extra time's up. Deal kept. Tap if you still want out.",
    "file": "quit_deal_done_02.mp3",
-   "bytes": 84878,
+   "bytes": 67753,
    "duration": 4.206
   },
   {
@@ -1796,7 +1796,7 @@
    "text": "You did it. Tap if you still want out. I won't ask.",
    "prompt": "[warmly] You did it. Tap if you still want out. I won't ask.",
    "file": "quit_deal_done_03.mp3",
-   "bytes": 84878,
+   "bytes": 67753,
    "duration": 4.206
   },
   {
@@ -1805,7 +1805,7 @@
    "text": "We had a deal. Tap again if you're breaking it.",
    "prompt": "[disappointed] We had a deal. Tap again if you're breaking it.",
    "file": "quit_deal_broken_01.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788
   },
   {
@@ -1814,7 +1814,7 @@
    "text": "We shook on it. Tap again if you're breaking the deal.",
    "prompt": "[dryly] We shook on it. Tap again if you're breaking the deal.",
    "file": "quit_deal_broken_02.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553
   },
   {
@@ -1823,7 +1823,7 @@
    "text": "Mid-deal? Tap again and I'll pretend I'm not hurt.",
    "prompt": "[deadpan] Mid-deal? Tap again and I'll pretend I'm not hurt.",
    "file": "quit_deal_broken_03.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788
   },
   {
@@ -1832,7 +1832,7 @@
    "text": "You kept your end. Go on, then.",
    "prompt": "[warmly] You kept your end. Go on, then.",
    "file": "quit_free_01.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691
   },
   {
@@ -1841,7 +1841,7 @@
    "text": "A deal's a deal. Off you go.",
    "prompt": "[warmly] A deal's a deal. Off you go.",
    "file": "quit_free_02.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351
   },
   {
@@ -1850,7 +1850,7 @@
    "text": "Extra time done. You're free. Well played.",
    "prompt": "[warmly] Extra time done. You're free. Well played.",
    "file": "quit_free_03.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971
   },
   {
@@ -1859,7 +1859,7 @@
    "text": "Interesting tab. Not the one we agreed on, though.",
    "prompt": "[dryly] Interesting tab. Not the one we agreed on, though.",
    "file": "roast_l1_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     1
@@ -1871,7 +1871,7 @@
    "text": "Hm. That doesn't look like work.",
    "prompt": "[dryly] Hm. That doesn't look like work.",
    "file": "roast_l1_02.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "level": [
     1
@@ -1883,7 +1883,7 @@
    "text": "Fascinating. The work is just over here, when you're ready.",
    "prompt": "[deadpan] Fascinating. The work is just over here, when you're ready.",
    "file": "roast_l1_03.mp3",
-   "bytes": 86132,
+   "bytes": 69007,
    "duration": 4.284,
    "level": [
     1
@@ -1895,7 +1895,7 @@
    "text": "I don't remember that being part of the plan.",
    "prompt": "[dryly] I don't remember that being part of the plan.",
    "file": "roast_l1_04.mp3",
-   "bytes": 65652,
+   "bytes": 48527,
    "duration": 3.004,
    "level": [
     1
@@ -1907,7 +1907,7 @@
    "text": "Is that for the task? It isn't, is it.",
    "prompt": "[dryly] Is that for the task? [short pause] It isn't, is it.",
    "file": "roast_l1_05.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "level": [
     1
@@ -1919,7 +1919,7 @@
    "text": "Ah. A detour. How lovely.",
    "prompt": "[dryly] Ah. A detour. How lovely.",
    "file": "roast_l1_06.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "level": [
     1
@@ -1931,7 +1931,7 @@
    "text": "Again. Really. The work is still waiting, and so am I.",
    "prompt": "[irritated] Again. Really. The work is still waiting, and so am I.",
    "file": "roast_l2_01.mp3",
-   "bytes": 99924,
+   "bytes": 82799,
    "duration": 5.146,
    "level": [
     2
@@ -1943,7 +1943,7 @@
    "text": "Twice now. I'm starting to take this personally.",
    "prompt": "[irritated] Twice now. I'm starting to take this personally.",
    "file": "roast_l2_02.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "level": [
     2
@@ -1955,7 +1955,7 @@
    "text": "We were doing so well. Back. Now.",
    "prompt": "[sighs] We were doing so well. Back. Now.",
    "file": "roast_l2_03.mp3",
-   "bytes": 104104,
+   "bytes": 86979,
    "duration": 5.407,
    "level": [
     2
@@ -1967,7 +1967,7 @@
    "text": "I can see you, you know. Back to it.",
    "prompt": "[irritated] I can see you, you know. Back to it.",
    "file": "roast_l2_04.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847,
    "level": [
     2
@@ -1979,7 +1979,7 @@
    "text": "Every time I look away. Close it.",
    "prompt": "[frustrated sigh] Every time I look away. Close it.",
    "file": "roast_l2_05.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971,
    "level": [
     2
@@ -1991,7 +1991,7 @@
    "text": "And yet, here we are. Again.",
    "prompt": "[irritated] And yet, here we are. Again.",
    "file": "roast_l2_06.mp3",
-   "bytes": 65652,
+   "bytes": 48527,
    "duration": 3.004,
    "level": [
     2
@@ -2003,7 +2003,7 @@
    "text": "Right. That's it. Back to work. Now.",
    "prompt": "[frustrated sigh] Right. That's it. Back to work. Now.",
    "file": "roast_l3_01.mp3",
-   "bytes": 93655,
+   "bytes": 76530,
    "duration": 4.754,
    "level": [
     3
@@ -2015,7 +2015,7 @@
    "text": "No. Absolutely not. Close it, this minute.",
    "prompt": "[dramatically] No. Absolutely not. Close it, this minute.",
    "file": "roast_l3_02.mp3",
-   "bytes": 86132,
+   "bytes": 69007,
    "duration": 4.284,
    "level": [
     3
@@ -2027,7 +2027,7 @@
    "text": "I can't watch this. Back to work. Now.",
    "prompt": "[dramatically] I can't watch this. [firmly] Back to work. Now.",
    "file": "roast_l3_03.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "level": [
     3
@@ -2039,7 +2039,7 @@
    "text": "That's three. I'm done negotiating. Now.",
    "prompt": "[dramatically] That's three. I'm done negotiating. [firmly] Now.",
    "file": "roast_l3_04.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "level": [
     3
@@ -2051,7 +2051,7 @@
    "text": "Unbelievable. Work. Now.",
    "prompt": "[dramatically] Unbelievable. [firmly] Work. Now.",
    "file": "roast_l3_05.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     3
@@ -2063,7 +2063,7 @@
    "text": "Right. Enough. I'm closing it myself.",
    "prompt": "[dramatically] Right. Enough. I'm closing it myself.",
    "file": "roast_laptop_l3_01.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396,
    "level": [
     3
@@ -2076,7 +2076,7 @@
    "text": "The phone. Of course.",
    "prompt": "[dryly] The phone. Of course.",
    "file": "roast_phone_l1_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "level": [
     1
@@ -2089,7 +2089,7 @@
    "text": "Put the phone down. Gently.",
    "prompt": "[deadpan] Put the phone down. Gently.",
    "file": "roast_phone_l1_02.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691,
    "level": [
     1
@@ -2102,7 +2102,7 @@
    "text": "Phone face down, please. It's not going anywhere.",
    "prompt": "[dryly] Phone face down, please. It's not going anywhere.",
    "file": "roast_phone_l1_03.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     1
@@ -2115,7 +2115,7 @@
    "text": "I can hear you scrolling.",
    "prompt": "[deadpan] I can hear you scrolling.",
    "file": "roast_phone_l1_04.mp3",
-   "bytes": 50187,
+   "bytes": 33062,
    "duration": 2.038,
    "level": [
     1
@@ -2128,7 +2128,7 @@
    "text": "Phone down. I mean it.",
    "prompt": "[irritated] Phone down. I mean it.",
    "file": "roast_phone_l2_01.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194,
    "level": [
     2
@@ -2141,7 +2141,7 @@
    "text": "The phone again? It hasn't changed since last time.",
    "prompt": "[irritated] The phone again? It hasn't changed since last time.",
    "file": "roast_phone_l2_02.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     2
@@ -2154,7 +2154,7 @@
    "text": "Put it down. Nothing in there needs you.",
    "prompt": "[sighs] Put it down. Nothing in there needs you.",
    "file": "roast_phone_l2_03.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971,
    "level": [
     2
@@ -2167,7 +2167,7 @@
    "text": "Phone. Down. Now, please.",
    "prompt": "[irritated] Phone. Down. Now, please.",
    "file": "roast_phone_l2_04.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082,
    "level": [
     2
@@ -2180,7 +2180,7 @@
    "text": "Put. The phone. Down.",
    "prompt": "[dramatically] Put. The phone. Down.",
    "file": "roast_phone_l3_01.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082,
    "level": [
     3
@@ -2193,7 +2193,7 @@
    "text": "Right. Phone in a drawer. Now.",
    "prompt": "[frustrated sigh] Right. Phone in a drawer. Now.",
    "file": "roast_phone_l3_02.mp3",
-   "bytes": 87386,
+   "bytes": 70261,
    "duration": 4.362,
    "level": [
     3
@@ -2206,7 +2206,7 @@
    "text": "I'm sending you back. Goodbye, phone.",
    "prompt": "[dramatically] I'm sending you back. Goodbye, phone.",
    "file": "roast_phone_l3_03.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "level": [
     3
@@ -2219,7 +2219,7 @@
    "text": "Enough. Phone down. Work. Now.",
    "prompt": "[firmly] Enough. Phone down. Work. Now.",
    "file": "roast_phone_l3_04.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     3
@@ -2232,7 +2232,7 @@
    "text": "YouTube. Bold choice.",
    "prompt": "[deadpan] YouTube. Bold choice.",
    "file": "roast_youtube_l1_01.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691,
    "level": [
     1
@@ -2245,7 +2245,7 @@
    "text": "Ah, YouTube. Is that a lecture? It isn't, is it.",
    "prompt": "[dryly] Ah, YouTube. Is that a lecture? [short pause] It isn't, is it.",
    "file": "roast_youtube_l1_02.mp3",
-   "bytes": 110373,
+   "bytes": 93248,
    "duration": 5.799,
    "level": [
     1
@@ -2258,7 +2258,7 @@
    "text": "YouTube. I don't recall that on the reading list.",
    "prompt": "[deadpan] YouTube. I don't recall that on the reading list.",
    "file": "roast_youtube_l1_03.mp3",
-   "bytes": 82370,
+   "bytes": 65245,
    "duration": 4.049,
    "level": [
     1
@@ -2271,7 +2271,7 @@
    "text": "YouTube again. The algorithm is winning.",
    "prompt": "[irritated] YouTube again. The algorithm is winning.",
    "file": "roast_youtube_l2_01.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "level": [
     2
@@ -2284,7 +2284,7 @@
    "text": "Another video? That's not how this works.",
    "prompt": "[irritated] Another video? That's not how this works.",
    "file": "roast_youtube_l2_02.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "level": [
     2
@@ -2297,7 +2297,7 @@
    "text": "YouTube. Again. Autoplay is not a study plan.",
    "prompt": "[sighs] YouTube. Again. Autoplay is not a study plan.",
    "file": "roast_youtube_l2_03.mp3",
-   "bytes": 117897,
+   "bytes": 100772,
    "duration": 6.269,
    "level": [
     2
@@ -2310,7 +2310,7 @@
    "text": "Right. YouTube is closed. Work. Now.",
    "prompt": "[frustrated sigh] Right. YouTube is closed. [firmly] Work. Now.",
    "file": "roast_youtube_l3_01.mp3",
-   "bytes": 99924,
+   "bytes": 82799,
    "duration": 5.146,
    "level": [
     3
@@ -2323,7 +2323,7 @@
    "text": "No more videos. Not one. Back to work.",
    "prompt": "[dramatically] No more videos. Not one. [firmly] Back to work.",
    "file": "roast_youtube_l3_02.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "level": [
     3
@@ -2336,7 +2336,7 @@
    "text": "I've seen enough YouTube for both of us. Close it.",
    "prompt": "[dramatically] I've seen enough YouTube for both of us. Close it.",
    "file": "roast_youtube_l3_03.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     3
@@ -2349,7 +2349,7 @@
    "text": "TikTok. Bold choice.",
    "prompt": "[deadpan] TikTok. Bold choice.",
    "file": "roast_tiktok_l1_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "level": [
     1
@@ -2362,7 +2362,7 @@
    "text": "TikTok. Just a quick one, of course.",
    "prompt": "[dryly] TikTok. Just a quick one, of course.",
    "file": "roast_tiktok_l1_02.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "level": [
     1
@@ -2375,7 +2375,7 @@
    "text": "Ah, TikTok. The famous study aid.",
    "prompt": "[deadpan] Ah, TikTok. The famous study aid.",
    "file": "roast_tiktok_l1_03.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "level": [
     1
@@ -2388,7 +2388,7 @@
    "text": "TikTok again. I'd hoped we'd moved on.",
    "prompt": "[irritated] TikTok again. I'd hoped we'd moved on.",
    "file": "roast_tiktok_l2_01.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396,
    "level": [
     2
@@ -2401,7 +2401,7 @@
    "text": "TikTok. Again. I'm starting to take this personally.",
    "prompt": "[irritated] TikTok. Again. I'm starting to take this personally.",
    "file": "roast_tiktok_l2_02.mp3",
-   "bytes": 87386,
+   "bytes": 70261,
    "duration": 4.362,
    "level": [
     2
@@ -2414,7 +2414,7 @@
    "text": "Another TikTok. Nobody has ever watched just one.",
    "prompt": "[sighs] Another TikTok. Nobody has ever watched just one.",
    "file": "roast_tiktok_l2_03.mp3",
-   "bytes": 102850,
+   "bytes": 85725,
    "duration": 5.329,
    "level": [
     2
@@ -2427,7 +2427,7 @@
    "text": "Right. That's it. TikTok is closed. Back to work. Now.",
    "prompt": "[frustrated sigh] Right. That's it. TikTok is closed. [firmly] Back to work. Now.",
    "file": "roast_tiktok_l3_01.mp3",
-   "bytes": 115389,
+   "bytes": 98264,
    "duration": 6.113,
    "level": [
     3
@@ -2440,7 +2440,7 @@
    "text": "No. TikTok goes. Work. Now.",
    "prompt": "[dramatically] No. TikTok goes. [firmly] Work. Now.",
    "file": "roast_tiktok_l3_02.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "level": [
     3
@@ -2453,7 +2453,7 @@
    "text": "Enough TikTok for one lifetime. Put it down.",
    "prompt": "[dramatically] Enough TikTok for one lifetime. Put it down.",
    "file": "roast_tiktok_l3_03.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "level": [
     3
@@ -2466,7 +2466,7 @@
    "text": "Instagram. Everyone's brunch looks fine. Back to work.",
    "prompt": "[deadpan] Instagram. Everyone's brunch looks fine. Back to work.",
    "file": "roast_instagram_l1_01.mp3",
-   "bytes": 84878,
+   "bytes": 67753,
    "duration": 4.206,
    "level": [
     1
@@ -2479,7 +2479,7 @@
    "text": "Ah, Instagram. Just checking the stories, are we?",
    "prompt": "[dryly] Ah, Instagram. Just checking the stories, are we?",
    "file": "roast_instagram_l1_02.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "level": [
     1
@@ -2492,7 +2492,7 @@
    "text": "Instagram. Other people's holidays won't do your work.",
    "prompt": "[dryly] Instagram. Other people's holidays won't do your work.",
    "file": "roast_instagram_l1_03.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "level": [
     1
@@ -2505,7 +2505,7 @@
    "text": "Instagram again. The stories will still be there later.",
    "prompt": "[irritated] Instagram again. The stories will still be there later.",
    "file": "roast_instagram_l2_01.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "level": [
     2
@@ -2518,7 +2518,7 @@
    "text": "More Reels? Really?",
    "prompt": "[irritated] More Reels? Really?",
    "file": "roast_instagram_l2_02.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194,
    "level": [
     2
@@ -2531,7 +2531,7 @@
    "text": "Nobody posts anything that urgent on Instagram.",
    "prompt": "[sighs] Nobody posts anything that urgent on Instagram.",
    "file": "roast_instagram_l2_03.mp3",
-   "bytes": 86132,
+   "bytes": 69007,
    "duration": 4.284,
    "level": [
     2
@@ -2544,7 +2544,7 @@
    "text": "Right. I've had it with Instagram. Work. Now.",
    "prompt": "[frustrated sigh] Right. I've had it with Instagram. [firmly] Work. Now.",
    "file": "roast_instagram_l3_01.mp3",
-   "bytes": 98671,
+   "bytes": 81546,
    "duration": 5.068,
    "level": [
     3
@@ -2557,7 +2557,7 @@
    "text": "No more Reels. Not one. Back to it.",
    "prompt": "[dramatically] No more Reels. Not one. [firmly] Back to it.",
    "file": "roast_instagram_l3_02.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     3
@@ -2570,7 +2570,7 @@
    "text": "Instagram. Again. I give up. No, I don't. Close it.",
    "prompt": "[dramatically] Instagram. Again. I give up. [short pause] [firmly] No, I don't. Close it.",
    "file": "roast_instagram_l3_03.mp3",
-   "bytes": 110373,
+   "bytes": 93248,
    "duration": 5.799,
    "level": [
     3
@@ -2583,7 +2583,7 @@
    "text": "Reddit. Where hours go to hide.",
    "prompt": "[deadpan] Reddit. Where hours go to hide.",
    "file": "roast_reddit_l1_01.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "level": [
     1
@@ -2596,7 +2596,7 @@
    "text": "Reddit. For research, I suppose.",
    "prompt": "[dryly] Reddit. For research, I suppose.",
    "file": "roast_reddit_l1_02.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "level": [
     1
@@ -2609,7 +2609,7 @@
    "text": "Reddit. A small detour into strangers' opinions.",
    "prompt": "[deadpan] Reddit. A small detour into strangers' opinions.",
    "file": "roast_reddit_l1_03.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "level": [
     1
@@ -2622,7 +2622,7 @@
    "text": "Reddit again. The thread doesn't need you.",
    "prompt": "[irritated] Reddit again. The thread doesn't need you.",
    "file": "roast_reddit_l2_01.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     2
@@ -2635,7 +2635,7 @@
    "text": "Another thread? You won't win that argument.",
    "prompt": "[irritated] Another thread? You won't win that argument.",
    "file": "roast_reddit_l2_02.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "level": [
     2
@@ -2648,7 +2648,7 @@
    "text": "Reddit. Again. Someone on the internet is wrong. Let them be.",
    "prompt": "[sighs] Reddit. Again. Someone on the internet is wrong. Let them be.",
    "file": "roast_reddit_l2_03.mp3",
-   "bytes": 130853,
+   "bytes": 113728,
    "duration": 7.079,
    "level": [
     2
@@ -2661,7 +2661,7 @@
    "text": "Reddit. Again. Close it. Work. Now.",
    "prompt": "[frustrated sigh] Reddit. Again. [firmly] Close it. Work. Now.",
    "file": "roast_reddit_l3_01.mp3",
-   "bytes": 106612,
+   "bytes": 89487,
    "duration": 5.564,
    "level": [
     3
@@ -2674,7 +2674,7 @@
    "text": "No more threads. Not one. Back to it.",
    "prompt": "[dramatically] No more threads. Not one. [firmly] Back to it.",
    "file": "roast_reddit_l3_02.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     3
@@ -2687,7 +2687,7 @@
    "text": "Enough Reddit. Close it before you find another subreddit.",
    "prompt": "[dramatically] Enough Reddit. Close it before you find another subreddit.",
    "file": "roast_reddit_l3_03.mp3",
-   "bytes": 82370,
+   "bytes": 65245,
    "duration": 4.049,
    "level": [
     3
@@ -2700,7 +2700,7 @@
    "text": "Twitter. Sorry, X. Either way, no.",
    "prompt": "[deadpan] Twitter. Sorry, X. Either way, no.",
    "file": "roast_x_l1_01.mp3",
-   "bytes": 88640,
+   "bytes": 71515,
    "duration": 4.441,
    "level": [
     1
@@ -2713,7 +2713,7 @@
    "text": "X. Keeping up with current events, are we?",
    "prompt": "[dryly] X. Keeping up with current events, are we?",
    "file": "roast_x_l1_02.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     1
@@ -2726,7 +2726,7 @@
    "text": "X. I've seen the timeline. You're not missing anything.",
    "prompt": "[deadpan] X. I've seen the timeline. You're not missing anything.",
    "file": "roast_x_l1_03.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971,
    "level": [
     1
@@ -2739,7 +2739,7 @@
    "text": "X again. Nothing on there is worth this.",
    "prompt": "[irritated] X again. Nothing on there is worth this.",
    "file": "roast_x_l2_01.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "level": [
     2
@@ -2752,7 +2752,7 @@
    "text": "Another doomscroll? Really?",
    "prompt": "[irritated] Another doomscroll? Really?",
    "file": "roast_x_l2_02.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "level": [
     2
@@ -2765,7 +2765,7 @@
    "text": "X. Again. The timeline will still be awful later.",
    "prompt": "[sighs] X. Again. The timeline will still be awful later.",
    "file": "roast_x_l2_03.mp3",
-   "bytes": 116643,
+   "bytes": 99518,
    "duration": 6.191,
    "level": [
     2
@@ -2778,7 +2778,7 @@
    "text": "Right. X goes. Work comes back. Now.",
    "prompt": "[frustrated sigh] Right. X goes. [firmly] Work comes back. Now.",
    "file": "roast_x_l3_01.mp3",
-   "bytes": 105358,
+   "bytes": 88233,
    "duration": 5.486,
    "level": [
     3
@@ -2791,7 +2791,7 @@
    "text": "No more timeline. Not one more post. Close it.",
    "prompt": "[dramatically] No more timeline. Not one more post. Close it.",
    "file": "roast_x_l3_02.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "level": [
     3
@@ -2804,7 +2804,7 @@
    "text": "Enough. Log off. Back to work.",
    "prompt": "[dramatically] Enough. Log off. [firmly] Back to work.",
    "file": "roast_x_l3_03.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082,
    "level": [
     3
@@ -2817,7 +2817,7 @@
    "text": "Netflix. During a Pomodoro. Daring.",
    "prompt": "[deadpan] Netflix. During a Pomodoro. Daring.",
    "file": "roast_netflix_l1_01.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "level": [
     1
@@ -2830,7 +2830,7 @@
    "text": "Netflix. Just the one episode, I'm sure.",
    "prompt": "[dryly] Netflix. Just the one episode, I'm sure.",
    "file": "roast_netflix_l1_02.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "level": [
     1
@@ -2843,7 +2843,7 @@
    "text": "Netflix. That's not a lecture, however good the acting is.",
    "prompt": "[deadpan] Netflix. That's not a lecture, however good the acting is.",
    "file": "roast_netflix_l1_03.mp3",
-   "bytes": 91147,
+   "bytes": 74022,
    "duration": 4.598,
    "level": [
     1
@@ -2856,7 +2856,7 @@
    "text": "Netflix again. Are you still watching? Yes. Sadly.",
    "prompt": "[irritated] Netflix again. Are you still watching? Yes. Sadly.",
    "file": "roast_netflix_l2_01.mp3",
-   "bytes": 104104,
+   "bytes": 86979,
    "duration": 5.407,
    "level": [
     2
@@ -2869,7 +2869,7 @@
    "text": "Another episode? The work hasn't moved.",
    "prompt": "[irritated] Another episode? The work hasn't moved.",
    "file": "roast_netflix_l2_02.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "level": [
     2
@@ -2882,7 +2882,7 @@
    "text": "The cliffhanger can wait. That's its whole job.",
    "prompt": "[sighs] The cliffhanger can wait. That's its whole job.",
    "file": "roast_netflix_l2_03.mp3",
-   "bytes": 87386,
+   "bytes": 70261,
    "duration": 4.362,
    "level": [
     2
@@ -2895,7 +2895,7 @@
    "text": "Right. Pause it. Close it. Work. Now.",
    "prompt": "[frustrated sigh] Right. Pause it. Close it. [firmly] Work. Now.",
    "file": "roast_netflix_l3_01.mp3",
-   "bytes": 101596,
+   "bytes": 84471,
    "duration": 5.251,
    "level": [
     3
@@ -2908,7 +2908,7 @@
    "text": "No more episodes. Not one. Back to it.",
    "prompt": "[dramatically] No more episodes. Not one. [firmly] Back to it.",
    "file": "roast_netflix_l3_02.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971,
    "level": [
     3
@@ -2921,7 +2921,7 @@
    "text": "Enough Netflix. Roll the credits. Now.",
    "prompt": "[dramatically] Enough Netflix. Roll the credits. [firmly] Now.",
    "file": "roast_netflix_l3_03.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     3
@@ -2934,7 +2934,7 @@
    "text": "Twitch. Watching a stranger play games. Riveting.",
    "prompt": "[deadpan] Twitch. Watching a stranger play games. Riveting.",
    "file": "roast_twitch_l1_01.mp3",
-   "bytes": 91147,
+   "bytes": 74022,
    "duration": 4.598,
    "level": [
     1
@@ -2947,7 +2947,7 @@
    "text": "Twitch. Someone else is working. Sort of.",
    "prompt": "[dryly] Twitch. Someone else is working. Sort of.",
    "file": "roast_twitch_l1_02.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971,
    "level": [
     1
@@ -2960,7 +2960,7 @@
    "text": "Twitch. I don't recall that on the reading list.",
    "prompt": "[deadpan] Twitch. I don't recall that on the reading list.",
    "file": "roast_twitch_l1_03.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     1
@@ -2973,7 +2973,7 @@
    "text": "Twitch again. The stream has enough viewers.",
    "prompt": "[irritated] Twitch again. The stream has enough viewers.",
    "file": "roast_twitch_l2_01.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "level": [
     2
@@ -2986,7 +2986,7 @@
    "text": "Another stream? Really?",
    "prompt": "[irritated] Another stream? Really?",
    "file": "roast_twitch_l2_02.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273,
    "level": [
     2
@@ -2999,7 +2999,7 @@
    "text": "Twitch chat can manage without you.",
    "prompt": "[sighs] Twitch chat can manage without you.",
    "file": "roast_twitch_l2_03.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "level": [
     2
@@ -3012,7 +3012,7 @@
    "text": "Right. The stream goes. Now.",
    "prompt": "[frustrated sigh] Right. The stream goes. [firmly] Now.",
    "file": "roast_twitch_l3_01.mp3",
-   "bytes": 86132,
+   "bytes": 69007,
    "duration": 4.284,
    "level": [
     3
@@ -3025,7 +3025,7 @@
    "text": "No more streams. Back to it.",
    "prompt": "[dramatically] No more streams. [firmly] Back to it.",
    "file": "roast_twitch_l3_02.mp3",
-   "bytes": 65652,
+   "bytes": 48527,
    "duration": 3.004,
    "level": [
     3
@@ -3038,7 +3038,7 @@
    "text": "Enough Twitch. Log off. Now.",
    "prompt": "[dramatically] Enough Twitch. Log off. [firmly] Now.",
    "file": "roast_twitch_l3_03.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "level": [
     3
@@ -3051,7 +3051,7 @@
    "text": "Discord. Someone's posted a meme. It'll keep.",
    "prompt": "[deadpan] Discord. Someone's posted a meme. It'll keep.",
    "file": "roast_discord_l1_01.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "level": [
     1
@@ -3064,7 +3064,7 @@
    "text": "Discord. Is anyone in there talking about the work? No.",
    "prompt": "[dryly] Discord. Is anyone in there talking about the work? No.",
    "file": "roast_discord_l1_02.mp3",
-   "bytes": 94909,
+   "bytes": 77784,
    "duration": 4.833,
    "level": [
     1
@@ -3077,7 +3077,7 @@
    "text": "Discord. The server will cope without you.",
    "prompt": "[deadpan] Discord. The server will cope without you.",
    "file": "roast_discord_l1_03.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "level": [
     1
@@ -3090,7 +3090,7 @@
    "text": "Discord again. Mute it.",
    "prompt": "[irritated] Discord again. Mute it.",
    "file": "roast_discord_l2_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "level": [
     2
@@ -3103,7 +3103,7 @@
    "text": "More Discord? The memes can wait.",
    "prompt": "[irritated] More Discord? The memes can wait.",
    "file": "roast_discord_l2_02.mp3",
-   "bytes": 65652,
+   "bytes": 48527,
    "duration": 3.004,
    "level": [
     2
@@ -3116,7 +3116,7 @@
    "text": "Nobody on Discord has pinged you about the assignment.",
    "prompt": "[sighs] Nobody on Discord has pinged you about the assignment.",
    "file": "roast_discord_l2_03.mp3",
-   "bytes": 84878,
+   "bytes": 67753,
    "duration": 4.206,
    "level": [
     2
@@ -3129,7 +3129,7 @@
    "text": "Right. Discord goes quiet. Work. Now.",
    "prompt": "[frustrated sigh] Right. Discord goes quiet. [firmly] Work. Now.",
    "file": "roast_discord_l3_01.mp3",
-   "bytes": 102850,
+   "bytes": 85725,
    "duration": 5.329,
    "level": [
     3
@@ -3142,7 +3142,7 @@
    "text": "No more Discord. Go offline. Back to work.",
    "prompt": "[dramatically] No more Discord. Go offline. [firmly] Back to work.",
    "file": "roast_discord_l3_02.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "level": [
     3
@@ -3155,7 +3155,7 @@
    "text": "Enough. Mute the server. Now.",
    "prompt": "[dramatically] Enough. Mute the server. [firmly] Now.",
    "file": "roast_discord_l3_03.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926,
    "level": [
     3
@@ -3168,7 +3168,7 @@
    "text": "WhatsApp. Is it urgent? Thought not.",
    "prompt": "[deadpan] WhatsApp. Is it urgent? [short pause] Thought not.",
    "file": "roast_whatsapp_l1_01.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "level": [
     1
@@ -3181,7 +3181,7 @@
    "text": "Ah, the group chat. Riveting, I'm sure.",
    "prompt": "[dryly] Ah, the group chat. Riveting, I'm sure.",
    "file": "roast_whatsapp_l1_02.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "level": [
     1
@@ -3194,7 +3194,7 @@
    "text": "WhatsApp. They can wait twenty minutes.",
    "prompt": "[deadpan] WhatsApp. They can wait twenty minutes.",
    "file": "roast_whatsapp_l1_03.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "level": [
     1
@@ -3207,7 +3207,7 @@
    "text": "WhatsApp again. The group chat will survive.",
    "prompt": "[irritated] WhatsApp again. The group chat will survive.",
    "file": "roast_whatsapp_l2_01.mp3",
-   "bytes": 82370,
+   "bytes": 65245,
    "duration": 4.049,
    "level": [
     2
@@ -3220,7 +3220,7 @@
    "text": "More messages? Reply later.",
    "prompt": "[irritated] More messages? Reply later.",
    "file": "roast_whatsapp_l2_02.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "level": [
     2
@@ -3233,7 +3233,7 @@
    "text": "Nobody needs a reply that fast. Put it down.",
    "prompt": "[sighs] Nobody needs a reply that fast. Put it down.",
    "file": "roast_whatsapp_l2_03.mp3",
-   "bytes": 92401,
+   "bytes": 75276,
    "duration": 4.676,
    "level": [
     2
@@ -3246,7 +3246,7 @@
    "text": "Right. The group chat can wait. Work. Now.",
    "prompt": "[frustrated sigh] Right. The group chat can wait. [firmly] Work. Now.",
    "file": "roast_whatsapp_l3_01.mp3",
-   "bytes": 98671,
+   "bytes": 81546,
    "duration": 5.068,
    "level": [
     3
@@ -3259,7 +3259,7 @@
    "text": "No more group chat. Back to it.",
    "prompt": "[dramatically] No more group chat. [firmly] Back to it.",
    "file": "roast_whatsapp_l3_02.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847,
    "level": [
     3
@@ -3272,7 +3272,7 @@
    "text": "Enough. Put WhatsApp down. Now.",
    "prompt": "[dramatically] Enough. Put WhatsApp down. [firmly] Now.",
    "file": "roast_whatsapp_l3_03.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "level": [
     3
@@ -3285,7 +3285,7 @@
    "text": "Spotify. Music is fine. Curating a playlist isn't.",
    "prompt": "[deadpan] Spotify. Music is fine. Curating a playlist isn't.",
    "file": "roast_spotify_l1_01.mp3",
-   "bytes": 94909,
+   "bytes": 77784,
    "duration": 4.833,
    "level": [
     1
@@ -3298,7 +3298,7 @@
    "text": "Ah, Spotify. Picking the perfect song, are we?",
    "prompt": "[dryly] Ah, Spotify. Picking the perfect song, are we?",
    "file": "roast_spotify_l1_02.mp3",
-   "bytes": 87386,
+   "bytes": 70261,
    "duration": 4.362,
    "level": [
     1
@@ -3311,7 +3311,7 @@
    "text": "Spotify. Press play and leave it.",
    "prompt": "[deadpan] Spotify. Press play and leave it.",
    "file": "roast_spotify_l1_03.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "level": [
     1
@@ -3324,7 +3324,7 @@
    "text": "Spotify again. The playlist is fine. Leave it.",
    "prompt": "[irritated] Spotify again. The playlist is fine. Leave it.",
    "file": "roast_spotify_l2_01.mp3",
-   "bytes": 84878,
+   "bytes": 67753,
    "duration": 4.206,
    "level": [
     2
@@ -3337,7 +3337,7 @@
    "text": "Still choosing songs? That's not work.",
    "prompt": "[irritated] Still choosing songs? That's not work.",
    "file": "roast_spotify_l2_02.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "level": [
     2
@@ -3350,7 +3350,7 @@
    "text": "Any song will do. Honestly. Leave Spotify alone.",
    "prompt": "[sighs] Any song will do. Honestly. Leave Spotify alone.",
    "file": "roast_spotify_l2_03.mp3",
-   "bytes": 97417,
+   "bytes": 80292,
    "duration": 4.989,
    "level": [
     2
@@ -3363,7 +3363,7 @@
    "text": "Right. Shuffle, and close it. Work. Now.",
    "prompt": "[frustrated sigh] Right. Shuffle, and close it. [firmly] Work. Now.",
    "file": "roast_spotify_l3_01.mp3",
-   "bytes": 105358,
+   "bytes": 88233,
    "duration": 5.486,
    "level": [
     3
@@ -3376,7 +3376,7 @@
    "text": "No more playlists. Back to it.",
    "prompt": "[dramatically] No more playlists. [firmly] Back to it.",
    "file": "roast_spotify_l3_02.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926,
    "level": [
     3
@@ -3389,7 +3389,7 @@
    "text": "Enough Spotify. The music plays on its own.",
    "prompt": "[dramatically] Enough Spotify. The music plays on its own.",
    "file": "roast_spotify_l3_03.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "level": [
     3
@@ -3402,7 +3402,7 @@
    "text": "Shopping. You don't need it. Whatever it is.",
    "prompt": "[deadpan] Shopping. You don't need it. Whatever it is.",
    "file": "roast_shopping_l1_01.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "level": [
     1
@@ -3415,7 +3415,7 @@
    "text": "A little shopping. For the task, no doubt.",
    "prompt": "[dryly] A little shopping. For the task, no doubt.",
    "file": "roast_shopping_l1_02.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     1
@@ -3428,7 +3428,7 @@
    "text": "Your basket can wait.",
    "prompt": "[deadpan] Your basket can wait.",
    "file": "roast_shopping_l1_03.mp3",
-   "bytes": 47680,
+   "bytes": 30555,
    "duration": 1.881,
    "level": [
     1
@@ -3441,7 +3441,7 @@
    "text": "Shopping again. Nothing in that basket is urgent.",
    "prompt": "[irritated] Shopping again. Nothing in that basket is urgent.",
    "file": "roast_shopping_l2_01.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971,
    "level": [
     2
@@ -3454,7 +3454,7 @@
    "text": "More shopping? The work is free, at least.",
    "prompt": "[irritated] More shopping? The work is free, at least.",
    "file": "roast_shopping_l2_02.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396,
    "level": [
     2
@@ -3467,7 +3467,7 @@
    "text": "Still browsing? Close the tab.",
    "prompt": "[sighs] Still browsing? Close the tab.",
    "file": "roast_shopping_l2_03.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "level": [
     2
@@ -3480,7 +3480,7 @@
    "text": "Right. The shop is closed. Work. Now.",
    "prompt": "[frustrated sigh] Right. The shop is closed. [firmly] Work. Now.",
    "file": "roast_shopping_l3_01.mp3",
-   "bytes": 98671,
+   "bytes": 81546,
    "duration": 5.068,
    "level": [
     3
@@ -3493,7 +3493,7 @@
    "text": "Put the basket down. Back to work.",
    "prompt": "[dramatically] Put the basket down. [firmly] Back to work.",
    "file": "roast_shopping_l3_02.mp3",
-   "bytes": 65652,
+   "bytes": 48527,
    "duration": 3.004,
    "level": [
     3
@@ -3506,7 +3506,7 @@
    "text": "Enough. Nothing in there is worth this.",
    "prompt": "[dramatically] Enough. Nothing in there is worth this.",
    "file": "roast_shopping_l3_03.mp3",
-   "bytes": 65652,
+   "bytes": 48527,
    "duration": 3.004,
    "level": [
     3
@@ -3519,7 +3519,7 @@
    "text": "The news. It'll still be grim later.",
    "prompt": "[deadpan] The news. It'll still be grim later.",
    "file": "roast_news_l1_01.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "level": [
     1
@@ -3532,7 +3532,7 @@
    "text": "Current affairs. Very grown up. Not now.",
    "prompt": "[dryly] Current affairs. Very grown up. Not now.",
    "file": "roast_news_l1_02.mp3",
-   "bytes": 82370,
+   "bytes": 65245,
    "duration": 4.049,
    "level": [
     1
@@ -3545,7 +3545,7 @@
    "text": "The news. Still happening. Without your help.",
    "prompt": "[deadpan] The news. Still happening. Without your help.",
    "file": "roast_news_l1_03.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "level": [
     1
@@ -3558,7 +3558,7 @@
    "text": "The news again. Nothing's changed in ten minutes.",
    "prompt": "[irritated] The news again. Nothing's changed in ten minutes.",
    "file": "roast_news_l2_01.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "level": [
     2
@@ -3571,7 +3571,7 @@
    "text": "Another headline? The world will cope.",
    "prompt": "[irritated] Another headline? The world will cope.",
    "file": "roast_news_l2_02.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "level": [
     2
@@ -3584,7 +3584,7 @@
    "text": "More news. You can't fix it from here.",
    "prompt": "[sighs] More news. You can't fix it from here.",
    "file": "roast_news_l2_03.mp3",
-   "bytes": 86132,
+   "bytes": 69007,
    "duration": 4.284,
    "level": [
     2
@@ -3597,7 +3597,7 @@
    "text": "Right. Close the headlines. Work. Now.",
    "prompt": "[frustrated sigh] Right. Close the headlines. [firmly] Work. Now.",
    "file": "roast_news_l3_01.mp3",
-   "bytes": 93655,
+   "bytes": 76530,
    "duration": 4.754,
    "level": [
     3
@@ -3610,7 +3610,7 @@
    "text": "The world will keep turning without you. Back to work.",
    "prompt": "[dramatically] The world will keep turning without you. [firmly] Back to work.",
    "file": "roast_news_l3_02.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971,
    "level": [
     3
@@ -3623,7 +3623,7 @@
    "text": "Enough. The news is not your homework.",
    "prompt": "[dramatically] Enough. The news is not your homework.",
    "file": "roast_news_l3_03.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "level": [
     3
@@ -3636,7 +3636,7 @@
    "text": "A game. During work hours. Cheeky.",
    "prompt": "[deadpan] A game. During work hours. Cheeky.",
    "file": "roast_games_l1_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     1
@@ -3649,7 +3649,7 @@
    "text": "A quick game? There's no such thing.",
    "prompt": "[dryly] A quick game? There's no such thing.",
    "file": "roast_games_l1_02.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926,
    "level": [
     1
@@ -3662,7 +3662,7 @@
    "text": "That's a game. I don't recall it on the syllabus.",
    "prompt": "[deadpan] That's a game. I don't recall it on the syllabus.",
    "file": "roast_games_l1_03.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "level": [
     1
@@ -3675,7 +3675,7 @@
    "text": "Gaming again. The work doesn't respawn.",
    "prompt": "[irritated] Gaming again. The work doesn't respawn.",
    "file": "roast_games_l2_01.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396,
    "level": [
     2
@@ -3688,7 +3688,7 @@
    "text": "Another round? Really?",
    "prompt": "[irritated] Another round? Really?",
    "file": "roast_games_l2_02.mp3",
-   "bytes": 51441,
+   "bytes": 34316,
    "duration": 2.116,
    "level": [
     2
@@ -3701,7 +3701,7 @@
    "text": "Still playing. Your teammates will cope.",
    "prompt": "[sighs] Still playing. Your teammates will cope.",
    "file": "roast_games_l2_03.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "level": [
     2
@@ -3714,7 +3714,7 @@
    "text": "Right. Game over. Work. Now.",
    "prompt": "[frustrated sigh] Right. Game over. [firmly] Work. Now.",
    "file": "roast_games_l3_01.mp3",
-   "bytes": 91147,
+   "bytes": 74022,
    "duration": 4.598,
    "level": [
     3
@@ -3727,7 +3727,7 @@
    "text": "No more rounds. Not one. Back to it.",
    "prompt": "[dramatically] No more rounds. Not one. [firmly] Back to it.",
    "file": "roast_games_l3_02.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "level": [
     3
@@ -3740,7 +3740,7 @@
    "text": "Enough. Close the game. Now.",
    "prompt": "[dramatically] Enough. Close the game. [firmly] Now.",
    "file": "roast_games_l3_03.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926,
    "level": [
     3
@@ -3753,7 +3753,7 @@
    "text": "LinkedIn. Reading other people's humble brags.",
    "prompt": "[deadpan] LinkedIn. Reading other people's humble brags.",
    "file": "roast_linkedin_l1_01.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "level": [
     1
@@ -3766,7 +3766,7 @@
    "text": "LinkedIn. It looks like work. It isn't.",
    "prompt": "[dryly] LinkedIn. It looks like work. It isn't.",
    "file": "roast_linkedin_l1_02.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "level": [
     1
@@ -3779,7 +3779,7 @@
    "text": "LinkedIn. Someone's thrilled to announce something. Close it.",
    "prompt": "[deadpan] LinkedIn. Someone's thrilled to announce something. Close it.",
    "file": "roast_linkedin_l1_03.mp3",
-   "bytes": 94909,
+   "bytes": 77784,
    "duration": 4.833,
    "level": [
     1
@@ -3792,7 +3792,7 @@
    "text": "LinkedIn again. Nobody's thought leadership is that urgent.",
    "prompt": "[irritated] LinkedIn again. Nobody's thought leadership is that urgent.",
    "file": "roast_linkedin_l2_01.mp3",
-   "bytes": 92401,
+   "bytes": 75276,
    "duration": 4.676,
    "level": [
     2
@@ -3805,7 +3805,7 @@
    "text": "More LinkedIn? You're not hiring anyone today.",
    "prompt": "[irritated] More LinkedIn? You're not hiring anyone today.",
    "file": "roast_linkedin_l2_02.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "level": [
     2
@@ -3818,7 +3818,7 @@
    "text": "Scrolling LinkedIn isn't networking.",
    "prompt": "[sighs] Scrolling LinkedIn isn't networking.",
    "file": "roast_linkedin_l2_03.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     2
@@ -3831,7 +3831,7 @@
    "text": "Right. Log out of LinkedIn. Work. Now.",
    "prompt": "[frustrated sigh] Right. Log out of LinkedIn. [firmly] Work. Now.",
    "file": "roast_linkedin_l3_01.mp3",
-   "bytes": 94909,
+   "bytes": 77784,
    "duration": 4.833,
    "level": [
     3
@@ -3844,7 +3844,7 @@
    "text": "No more feed. Back to it.",
    "prompt": "[dramatically] No more feed. [firmly] Back to it.",
    "file": "roast_linkedin_l3_02.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691,
    "level": [
     3
@@ -3857,7 +3857,7 @@
    "text": "Enough. Close LinkedIn. Do the actual work.",
    "prompt": "[dramatically] Enough. Close LinkedIn. Do the actual work.",
    "file": "roast_linkedin_l3_03.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "level": [
     3
@@ -3870,7 +3870,7 @@
    "text": "Duolingo. Very wholesome. Still not the task.",
    "prompt": "[deadpan] Duolingo. Very wholesome. Still not the task.",
    "file": "roast_duolingo_l1_01.mp3",
-   "bytes": 89893,
+   "bytes": 72768,
    "duration": 4.519,
    "level": [
     1
@@ -3883,7 +3883,7 @@
    "text": "Ah, Duolingo. Admirable. Not now.",
    "prompt": "[dryly] Ah, Duolingo. Admirable. Not now.",
    "file": "roast_duolingo_l1_02.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "level": [
     1
@@ -3896,7 +3896,7 @@
    "text": "Duolingo. The owl can wait.",
    "prompt": "[deadpan] Duolingo. The owl can wait.",
    "file": "roast_duolingo_l1_03.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691,
    "level": [
     1
@@ -3909,7 +3909,7 @@
    "text": "Duolingo again. Your streak will survive.",
    "prompt": "[irritated] Duolingo again. Your streak will survive.",
    "file": "roast_duolingo_l2_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     2
@@ -3922,7 +3922,7 @@
    "text": "Still on Duolingo? That's a different task.",
    "prompt": "[irritated] Still on Duolingo? That's a different task.",
    "file": "roast_duolingo_l2_02.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396,
    "level": [
     2
@@ -3935,7 +3935,7 @@
    "text": "Duolingo. Again. The owl isn't marking your assignment.",
    "prompt": "[sighs] Duolingo. Again. The owl isn't marking your assignment.",
    "file": "roast_duolingo_l2_03.mp3",
-   "bytes": 123330,
+   "bytes": 106205,
    "duration": 6.609,
    "level": [
     2
@@ -3948,7 +3948,7 @@
    "text": "Right. The owl goes. Work. Now.",
    "prompt": "[frustrated sigh] Right. The owl goes. [firmly] Work. Now.",
    "file": "roast_duolingo_l3_01.mp3",
-   "bytes": 96163,
+   "bytes": 79038,
    "duration": 4.911,
    "level": [
     3
@@ -3961,7 +3961,7 @@
    "text": "Put the owl down. Back to it.",
    "prompt": "[dramatically] Put the owl down. [firmly] Back to it.",
    "file": "roast_duolingo_l3_02.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082,
    "level": [
     3
@@ -3974,7 +3974,7 @@
    "text": "Enough. Your streak is not the assignment.",
    "prompt": "[dramatically] Enough. Your streak is not the assignment.",
    "file": "roast_duolingo_l3_03.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "level": [
     3
@@ -3987,7 +3987,7 @@
    "text": "Bold choice for a stats assignment.",
    "prompt": "[deadpan] Bold choice for a stats assignment.",
    "file": "roast_stats_l1_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "level": [
     1
@@ -4000,7 +4000,7 @@
    "text": "Interesting. The regression is just over here.",
    "prompt": "[dryly] Interesting. The regression is just over here.",
    "file": "roast_stats_l1_02.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396,
    "level": [
     1
@@ -4013,7 +4013,7 @@
    "text": "Again. The statistics haven't moved.",
    "prompt": "[irritated] Again. The statistics haven't moved.",
    "file": "roast_stats_l2_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "level": [
     2
@@ -4026,7 +4026,7 @@
    "text": "The data won't analyse itself.",
    "prompt": "[irritated] The data won't analyse itself.",
    "file": "roast_stats_l2_02.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273,
    "level": [
     2
@@ -4039,7 +4039,7 @@
    "text": "Right. That's it. Statistics. Now.",
    "prompt": "[frustrated sigh] Right. That's it. [firmly] Statistics. Now.",
    "file": "roast_stats_l3_01.mp3",
-   "bytes": 91147,
+   "bytes": 74022,
    "duration": 4.598,
    "level": [
     3
@@ -4052,7 +4052,7 @@
    "text": "Enough. Back to the statistics. Now.",
    "prompt": "[dramatically] Enough. [firmly] Back to the statistics. Now.",
    "file": "roast_stats_l3_02.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     3
@@ -4065,7 +4065,7 @@
    "text": "I don't recall that in the notes.",
    "prompt": "[deadpan] I don't recall that in the notes.",
    "file": "roast_study_l1_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "level": [
     1
@@ -4078,7 +4078,7 @@
    "text": "Hm. That's not revision.",
    "prompt": "[dryly] Hm. That's not revision.",
    "file": "roast_study_l1_02.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351,
    "level": [
     1
@@ -4091,7 +4091,7 @@
    "text": "Again. The notes won't read themselves.",
    "prompt": "[irritated] Again. The notes won't read themselves.",
    "file": "roast_study_l2_01.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "level": [
     2
@@ -4104,7 +4104,7 @@
    "text": "The exam won't care about this.",
    "prompt": "[irritated] The exam won't care about this.",
    "file": "roast_study_l2_02.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273,
    "level": [
     2
@@ -4117,7 +4117,7 @@
    "text": "Right. Books. Now.",
    "prompt": "[frustrated sigh] Right. [firmly] Books. Now.",
    "file": "roast_study_l3_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     3
@@ -4130,7 +4130,7 @@
    "text": "Enough. Back to revision. Now.",
    "prompt": "[dramatically] Enough. [firmly] Back to revision. Now.",
    "file": "roast_study_l3_02.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "level": [
     3
@@ -4143,7 +4143,7 @@
    "text": "That's not the code.",
    "prompt": "[deadpan] That's not the code.",
    "file": "roast_coding_l1_01.mp3",
-   "bytes": 46426,
+   "bytes": 29301,
    "duration": 1.802,
    "level": [
     1
@@ -4156,7 +4156,7 @@
    "text": "Hm. The bug is still there, you know.",
    "prompt": "[dryly] Hm. The bug is still there, you know.",
    "file": "roast_coding_l1_02.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926,
    "level": [
     1
@@ -4169,7 +4169,7 @@
    "text": "Again. The code won't write itself.",
    "prompt": "[irritated] Again. The code won't write itself.",
    "file": "roast_coding_l2_01.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "level": [
     2
@@ -4182,7 +4182,7 @@
    "text": "The bug's still waiting. So am I.",
    "prompt": "[irritated] The bug's still waiting. So am I.",
    "file": "roast_coding_l2_02.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926,
    "level": [
     2
@@ -4195,7 +4195,7 @@
    "text": "Right. Editor. Now.",
    "prompt": "[frustrated sigh] Right. [firmly] Editor. Now.",
    "file": "roast_coding_l3_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     3
@@ -4208,7 +4208,7 @@
    "text": "Enough. Back to the code. Now.",
    "prompt": "[dramatically] Enough. [firmly] Back to the code. Now.",
    "file": "roast_coding_l3_02.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082,
    "level": [
     3
@@ -4221,7 +4221,7 @@
    "text": "That's not the essay.",
    "prompt": "[deadpan] That's not the essay.",
    "file": "roast_writing_l1_01.mp3",
-   "bytes": 48933,
+   "bytes": 31808,
    "duration": 1.959,
    "level": [
     1
@@ -4234,7 +4234,7 @@
    "text": "Hm. The blank page is still blank.",
    "prompt": "[dryly] Hm. The blank page is still blank.",
    "file": "roast_writing_l1_02.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "level": [
     1
@@ -4247,7 +4247,7 @@
    "text": "Again. The essay won't write itself.",
    "prompt": "[irritated] Again. The essay won't write itself.",
    "file": "roast_writing_l2_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     2
@@ -4260,7 +4260,7 @@
    "text": "The word count hasn't moved.",
    "prompt": "[irritated] The word count hasn't moved.",
    "file": "roast_writing_l2_02.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194,
    "level": [
     2
@@ -4273,7 +4273,7 @@
    "text": "Right. Document. Now.",
    "prompt": "[frustrated sigh] Right. [firmly] Document. Now.",
    "file": "roast_writing_l3_01.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "level": [
     3
@@ -4286,7 +4286,7 @@
    "text": "Enough. Words on the page. Now.",
    "prompt": "[dramatically] Enough. [firmly] Words on the page. Now.",
    "file": "roast_writing_l3_02.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396,
    "level": [
     3
@@ -4299,7 +4299,7 @@
    "text": "That can wait. One small bit of the work, then we'll see how you feel.",
    "prompt": "[softly] That can wait. One small bit of the work, then we'll see how you feel.",
    "file": "roast_supportive_01.mp3",
-   "bytes": 96163,
+   "bytes": 79038,
    "duration": 4.911
   },
   {
@@ -4308,7 +4308,7 @@
    "text": "No rush. Come back when you can. I'm right here.",
    "prompt": "[softly] No rush. Come back when you can. I'm right here.",
    "file": "roast_supportive_02.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553
   },
   {
@@ -4317,7 +4317,7 @@
    "text": "Let's leave that for later. Five quiet minutes?",
    "prompt": "[softly] Let's leave that for later. Five quiet minutes?",
    "file": "roast_supportive_03.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553
   },
   {
@@ -4326,7 +4326,7 @@
    "text": "Gently now. Back to the work, one small step.",
    "prompt": "[softly] Gently now. Back to the work, one small step.",
    "file": "roast_supportive_04.mp3",
-   "bytes": 82370,
+   "bytes": 65245,
    "duration": 4.049
   },
   {
@@ -4335,7 +4335,7 @@
    "text": "It's alright. Let's try one more small bit.",
    "prompt": "[softly] It's alright. Let's try one more small bit.",
    "file": "roast_supportive_05.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631
   },
   {
@@ -4344,7 +4344,7 @@
    "text": "Come back when you're ready. No telling off today.",
    "prompt": "[warmly] Come back when you're ready. No telling off today.",
    "file": "roast_supportive_06.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082
   },
   {
@@ -4353,7 +4353,7 @@
    "text": "MrBeast is not on the syllabus.",
    "prompt": "[deadpan] MrBeast is not on the syllabus.",
    "file": "roast_mrbeast_l12_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "level": [
     1,
@@ -4367,7 +4367,7 @@
    "text": "MrBeast. Bold choice for a stats assignment.",
    "prompt": "[deadpan] MrBeast. [short pause] Bold choice for a stats assignment.",
    "file": "roast_mrbeast_l12_02.mp3",
-   "bytes": 88640,
+   "bytes": 71515,
    "duration": 4.441,
    "level": [
     1,
@@ -4381,7 +4381,7 @@
    "text": "Right. MrBeast is closed. Statistics. Now.",
    "prompt": "[frustrated sigh] Right. MrBeast is closed. [firmly] Statistics. Now.",
    "file": "roast_mrbeast_l3_01.mp3",
-   "bytes": 106612,
+   "bytes": 89487,
    "duration": 5.564,
    "level": [
     3
@@ -4394,7 +4394,7 @@
    "text": "Moneyball. Statistics adjacent, I'll grant you. Still no.",
    "prompt": "[dryly] Moneyball. Statistics adjacent, I'll grant you. [short pause] Still no.",
    "file": "roast_moneyball_l12_01.mp3",
-   "bytes": 114135,
+   "bytes": 97010,
    "duration": 6.034,
    "level": [
     1,
@@ -4408,7 +4408,7 @@
    "text": "Moneyball. Brad Pitt is not doing your statistics. Close it.",
    "prompt": "[dramatically] Moneyball. Brad Pitt is not doing your statistics. [firmly] Close it.",
    "file": "roast_moneyball_l3_01.mp3",
-   "bytes": 97417,
+   "bytes": 80292,
    "duration": 4.989,
    "level": [
     3
@@ -4421,7 +4421,7 @@
    "text": "AskReddit. Strangers' smells are not on the syllabus.",
    "prompt": "[dryly] AskReddit. Strangers' smells are not on the syllabus.",
    "file": "roast_askreddit_l12_01.mp3",
-   "bytes": 87386,
+   "bytes": 70261,
    "duration": 4.362,
    "level": [
     1,
@@ -4435,7 +4435,7 @@
    "text": "Enough AskReddit. Nobody's smell memories are this urgent. Close it.",
    "prompt": "[dramatically] Enough AskReddit. Nobody's smell memories are this urgent. [firmly] Close it.",
    "file": "roast_askreddit_l3_01.mp3",
-   "bytes": 97417,
+   "bytes": 80292,
    "duration": 4.989,
    "level": [
     3
@@ -4448,7 +4448,7 @@
    "text": "TikTok? Minute 1? Nope.",
    "prompt": "[deadpan] TikTok? Minute 1? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m1_01.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396,
    "level": [
     1,
@@ -4464,7 +4464,7 @@
    "text": "TikTok? Minute 2? Nope.",
    "prompt": "[deadpan] TikTok? Minute 2? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m2_01.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "level": [
     1,
@@ -4480,7 +4480,7 @@
    "text": "TikTok? Minute 3? Nope.",
    "prompt": "[deadpan] TikTok? Minute 3? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m3_01.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396,
    "level": [
     1,
@@ -4496,7 +4496,7 @@
    "text": "TikTok? Minute 4? Nope.",
    "prompt": "[deadpan] TikTok? Minute 4? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m4_01.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     1,
@@ -4512,7 +4512,7 @@
    "text": "TikTok? Minute 5? Nope.",
    "prompt": "[deadpan] TikTok? Minute 5? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m5_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "level": [
     1,
@@ -4528,7 +4528,7 @@
    "text": "TikTok? Minute 6? Nope.",
    "prompt": "[deadpan] TikTok? Minute 6? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m6_01.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     1,
@@ -4544,7 +4544,7 @@
    "text": "TikTok? Minute 7? Nope.",
    "prompt": "[deadpan] TikTok? Minute 7? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m7_01.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "level": [
     1,
@@ -4560,7 +4560,7 @@
    "text": "TikTok? Minute 8? Nope.",
    "prompt": "[deadpan] TikTok? Minute 8? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m8_01.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396,
    "level": [
     1,
@@ -4576,7 +4576,7 @@
    "text": "TikTok? Minute 9? Nope.",
    "prompt": "[deadpan] TikTok? Minute 9? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m9_01.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "level": [
     1,
@@ -4592,7 +4592,7 @@
    "text": "TikTok? Minute 10? Nope.",
    "prompt": "[deadpan] TikTok? Minute 10? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m10_01.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "level": [
     1,
@@ -4608,7 +4608,7 @@
    "text": "TikTok? Minute 11? Nope.",
    "prompt": "[deadpan] TikTok? Minute 11? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m11_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "level": [
     1,
@@ -4624,7 +4624,7 @@
    "text": "TikTok? Minute 12? Nope.",
    "prompt": "[deadpan] TikTok? Minute 12? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m12_01.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     1,
@@ -4640,7 +4640,7 @@
    "text": "TikTok? Minute 13? Nope.",
    "prompt": "[deadpan] TikTok? Minute 13? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m13_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "level": [
     1,
@@ -4656,7 +4656,7 @@
    "text": "TikTok? Minute 14? Nope.",
    "prompt": "[deadpan] TikTok? Minute 14? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m14_01.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "level": [
     1,
@@ -4672,7 +4672,7 @@
    "text": "TikTok? Minute 15? Nope.",
    "prompt": "[deadpan] TikTok? Minute 15? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m15_01.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "level": [
     1,
@@ -4688,7 +4688,7 @@
    "text": "TikTok? Minute 16? Nope.",
    "prompt": "[deadpan] TikTok? Minute 16? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m16_01.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     1,
@@ -4704,7 +4704,7 @@
    "text": "TikTok? Minute 17? Nope.",
    "prompt": "[deadpan] TikTok? Minute 17? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m17_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "level": [
     1,
@@ -4720,7 +4720,7 @@
    "text": "TikTok? Minute 18? Nope.",
    "prompt": "[deadpan] TikTok? Minute 18? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m18_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "level": [
     1,
@@ -4736,7 +4736,7 @@
    "text": "TikTok? Minute 19? Nope.",
    "prompt": "[deadpan] TikTok? Minute 19? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m19_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     1,
@@ -4752,7 +4752,7 @@
    "text": "TikTok? Minute 20? Nope.",
    "prompt": "[deadpan] TikTok? Minute 20? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m20_01.mp3",
-   "bytes": 71921,
+   "bytes": 54796,
    "duration": 3.396,
    "level": [
     1,
@@ -4768,7 +4768,7 @@
    "text": "TikTok? Minute 21? Nope.",
    "prompt": "[deadpan] TikTok? Minute 21? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m21_01.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     1,
@@ -4784,7 +4784,7 @@
    "text": "TikTok? Minute 22? Nope.",
    "prompt": "[deadpan] TikTok? Minute 22? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m22_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "level": [
     1,
@@ -4800,7 +4800,7 @@
    "text": "TikTok? Minute 23? Nope.",
    "prompt": "[deadpan] TikTok? Minute 23? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m23_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "level": [
     1,
@@ -4816,7 +4816,7 @@
    "text": "TikTok? Minute 24? Nope.",
    "prompt": "[deadpan] TikTok? Minute 24? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m24_01.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "level": [
     1,
@@ -4832,7 +4832,7 @@
    "text": "TikTok? Minute 25? Nope.",
    "prompt": "[deadpan] TikTok? Minute 25? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_m25_01.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "level": [
     1,
@@ -4848,7 +4848,7 @@
    "text": "TikTok? Nope.",
    "prompt": "[deadpan] TikTok? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_01.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351,
    "level": [
     1,
@@ -4863,7 +4863,7 @@
    "text": "TikTok? Already? Nope.",
    "prompt": "[deadpan] TikTok? Already? [short pause] Nope.",
    "file": "roast_tiktok_phone_l12_02.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "level": [
     1,
@@ -4878,7 +4878,7 @@
    "text": "Really?",
    "prompt": "[deadpan] Really?",
    "file": "roast_quick_01.mp3",
-   "bytes": 37231,
+   "bytes": 20106,
    "duration": 1.228
   },
   {
@@ -4887,7 +4887,7 @@
    "text": "That? Really?",
    "prompt": "[deadpan] That? Really?",
    "file": "roast_quick_02.mp3",
-   "bytes": 48933,
+   "bytes": 31808,
    "duration": 1.959
   },
   {
@@ -4896,7 +4896,7 @@
    "text": "YouTube? Really?",
    "prompt": "[deadpan] YouTube? [short pause] Really?",
    "file": "roast_quick_youtube_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "app": "youtube"
   },
@@ -4906,7 +4906,7 @@
    "text": "TikTok? Really?",
    "prompt": "[deadpan] TikTok? [short pause] Really?",
    "file": "roast_quick_tiktok_01.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194,
    "app": "tiktok"
   },
@@ -4916,7 +4916,7 @@
    "text": "Instagram? Really?",
    "prompt": "[deadpan] Instagram? [short pause] Really?",
    "file": "roast_quick_instagram_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "app": "instagram"
   },
@@ -4926,7 +4926,7 @@
    "text": "Reddit? Really?",
    "prompt": "[deadpan] Reddit? [short pause] Really?",
    "file": "roast_quick_reddit_01.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273,
    "app": "reddit"
   },
@@ -4936,7 +4936,7 @@
    "text": "X? Really?",
    "prompt": "[deadpan] X? [short pause] Really?",
    "file": "roast_quick_x_01.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273,
    "app": "x"
   },
@@ -4946,7 +4946,7 @@
    "text": "Netflix? Really?",
    "prompt": "[deadpan] Netflix? [short pause] Really?",
    "file": "roast_quick_netflix_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "app": "netflix"
   },
@@ -4956,7 +4956,7 @@
    "text": "Twitch? Really?",
    "prompt": "[deadpan] Twitch? [short pause] Really?",
    "file": "roast_quick_twitch_01.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194,
    "app": "twitch"
   },
@@ -4966,7 +4966,7 @@
    "text": "Discord? Really?",
    "prompt": "[deadpan] Discord? [short pause] Really?",
    "file": "roast_quick_discord_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "app": "discord"
   },
@@ -4976,7 +4976,7 @@
    "text": "WhatsApp? Really?",
    "prompt": "[deadpan] WhatsApp? [short pause] Really?",
    "file": "roast_quick_whatsapp_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "app": "whatsapp"
   },
@@ -4986,7 +4986,7 @@
    "text": "Spotify? Really?",
    "prompt": "[deadpan] Spotify? [short pause] Really?",
    "file": "roast_quick_spotify_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "app": "spotify"
   },
@@ -4996,7 +4996,7 @@
    "text": "LinkedIn? Really?",
    "prompt": "[deadpan] LinkedIn? [short pause] Really?",
    "file": "roast_quick_linkedin_01.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351,
    "app": "linkedin"
   },
@@ -5006,7 +5006,7 @@
    "text": "Duolingo? Really?",
    "prompt": "[deadpan] Duolingo? [short pause] Really?",
    "file": "roast_quick_duolingo_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "app": "duolingo"
   },
@@ -5016,7 +5016,7 @@
    "text": "Nice try.",
    "prompt": "[deadpan] Nice try.",
    "file": "talk_excuse_01.mp3",
-   "bytes": 38484,
+   "bytes": 21359,
    "duration": 1.306
   },
   {
@@ -5025,7 +5025,7 @@
    "text": "Fascinating. No.",
    "prompt": "[sarcastic] Fascinating. No.",
    "file": "talk_excuse_02.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691
   },
   {
@@ -5034,7 +5034,7 @@
    "text": "I've heard better. Back to it.",
    "prompt": "[dryly] I've heard better. Back to it.",
    "file": "talk_excuse_03.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769
   },
   {
@@ -5043,7 +5043,7 @@
    "text": "Lovely story. Back to work.",
    "prompt": "[deadpan] Lovely story. Back to work.",
    "file": "talk_excuse_04.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508
   },
   {
@@ -5052,7 +5052,7 @@
    "text": "Mm. Not buying it.",
    "prompt": "[unimpressed] Mm. Not buying it.",
    "file": "talk_excuse_05.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273
   },
   {
@@ -5061,7 +5061,7 @@
    "text": "Research. Sure.",
    "prompt": "[sarcastic] Research. [short pause] Sure.",
    "file": "talk_excuse_research_01.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691,
    "sub": "research"
   },
@@ -5071,7 +5071,7 @@
    "text": "Research. On TikTok. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] Sure.",
    "file": "talk_excuse_tiktok_research_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "app": "tiktok",
    "sub": "research"
@@ -5082,7 +5082,7 @@
    "text": "Research. On Instagram. Sure.",
    "prompt": "[sarcastic] Research. On Instagram. [short pause] Sure.",
    "file": "talk_excuse_instagram_research_01.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "app": "instagram",
    "sub": "research"
@@ -5093,7 +5093,7 @@
    "text": "Research. On YouTube. Sure.",
    "prompt": "[sarcastic] Research. On YouTube. [short pause] Sure.",
    "file": "talk_excuse_youtube_research_01.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "app": "youtube",
    "sub": "research"
@@ -5104,7 +5104,7 @@
    "text": "Research. On Reddit. Sure.",
    "prompt": "[sarcastic] Research. On Reddit. [short pause] Sure.",
    "file": "talk_excuse_reddit_research_01.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "app": "reddit",
    "sub": "research"
@@ -5115,7 +5115,7 @@
    "text": "Research. On Netflix. Sure.",
    "prompt": "[sarcastic] Research. On Netflix. [short pause] Sure.",
    "file": "talk_excuse_netflix_research_01.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "app": "netflix",
    "sub": "research"
@@ -5126,7 +5126,7 @@
    "text": "Research. On X. Sure.",
    "prompt": "[sarcastic] Research. On X. [short pause] Sure.",
    "file": "talk_excuse_x_research_01.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971,
    "app": "x",
    "sub": "research"
@@ -5137,7 +5137,7 @@
    "text": "Research. On TikTok. At minute 1. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 1. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m1_01.mp3",
-   "bytes": 101596,
+   "bytes": 84471,
    "duration": 5.251,
    "app": "tiktok",
    "sub": "research",
@@ -5149,7 +5149,7 @@
    "text": "Research. On TikTok. At minute 2. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 2. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m2_01.mp3",
-   "bytes": 106612,
+   "bytes": 89487,
    "duration": 5.564,
    "app": "tiktok",
    "sub": "research",
@@ -5161,7 +5161,7 @@
    "text": "Research. On TikTok. At minute 3. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 3. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m3_01.mp3",
-   "bytes": 104104,
+   "bytes": 86979,
    "duration": 5.407,
    "app": "tiktok",
    "sub": "research",
@@ -5173,7 +5173,7 @@
    "text": "Research. On TikTok. At minute 4. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 4. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m4_01.mp3",
-   "bytes": 102850,
+   "bytes": 85725,
    "duration": 5.329,
    "app": "tiktok",
    "sub": "research",
@@ -5185,7 +5185,7 @@
    "text": "Research. On TikTok. At minute 5. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 5. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m5_01.mp3",
-   "bytes": 109120,
+   "bytes": 91995,
    "duration": 5.721,
    "app": "tiktok",
    "sub": "research",
@@ -5197,7 +5197,7 @@
    "text": "Research. On TikTok. At minute 6. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 6. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m6_01.mp3",
-   "bytes": 106612,
+   "bytes": 89487,
    "duration": 5.564,
    "app": "tiktok",
    "sub": "research",
@@ -5209,7 +5209,7 @@
    "text": "Research. On TikTok. At minute 7. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 7. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m7_01.mp3",
-   "bytes": 106612,
+   "bytes": 89487,
    "duration": 5.564,
    "app": "tiktok",
    "sub": "research",
@@ -5221,7 +5221,7 @@
    "text": "Research. On TikTok. At minute 8. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 8. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m8_01.mp3",
-   "bytes": 102850,
+   "bytes": 85725,
    "duration": 5.329,
    "app": "tiktok",
    "sub": "research",
@@ -5233,7 +5233,7 @@
    "text": "Research. On TikTok. At minute 9. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 9. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m9_01.mp3",
-   "bytes": 102850,
+   "bytes": 85725,
    "duration": 5.329,
    "app": "tiktok",
    "sub": "research",
@@ -5245,7 +5245,7 @@
    "text": "Research. On TikTok. At minute 10. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 10. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m10_01.mp3",
-   "bytes": 104104,
+   "bytes": 86979,
    "duration": 5.407,
    "app": "tiktok",
    "sub": "research",
@@ -5257,7 +5257,7 @@
    "text": "Research. On TikTok. At minute 11. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 11. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m11_01.mp3",
-   "bytes": 106612,
+   "bytes": 89487,
    "duration": 5.564,
    "app": "tiktok",
    "sub": "research",
@@ -5269,7 +5269,7 @@
    "text": "Research. On TikTok. At minute 12. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 12. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m12_01.mp3",
-   "bytes": 104104,
+   "bytes": 86979,
    "duration": 5.407,
    "app": "tiktok",
    "sub": "research",
@@ -5281,7 +5281,7 @@
    "text": "Research. On TikTok. At minute 13. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 13. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m13_01.mp3",
-   "bytes": 105358,
+   "bytes": 88233,
    "duration": 5.486,
    "app": "tiktok",
    "sub": "research",
@@ -5293,7 +5293,7 @@
    "text": "Research. On TikTok. At minute 14. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 14. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m14_01.mp3",
-   "bytes": 109120,
+   "bytes": 91995,
    "duration": 5.721,
    "app": "tiktok",
    "sub": "research",
@@ -5305,7 +5305,7 @@
    "text": "Research. On TikTok. At minute 15. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 15. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m15_01.mp3",
-   "bytes": 106612,
+   "bytes": 89487,
    "duration": 5.564,
    "app": "tiktok",
    "sub": "research",
@@ -5317,7 +5317,7 @@
    "text": "Research. On TikTok. At minute 16. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 16. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m16_01.mp3",
-   "bytes": 110373,
+   "bytes": 93248,
    "duration": 5.799,
    "app": "tiktok",
    "sub": "research",
@@ -5329,7 +5329,7 @@
    "text": "Research. On TikTok. At minute 17. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 17. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m17_01.mp3",
-   "bytes": 106612,
+   "bytes": 89487,
    "duration": 5.564,
    "app": "tiktok",
    "sub": "research",
@@ -5341,7 +5341,7 @@
    "text": "Research. On TikTok. At minute 18. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 18. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m18_01.mp3",
-   "bytes": 106612,
+   "bytes": 89487,
    "duration": 5.564,
    "app": "tiktok",
    "sub": "research",
@@ -5353,7 +5353,7 @@
    "text": "Research. On TikTok. At minute 19. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 19. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m19_01.mp3",
-   "bytes": 107866,
+   "bytes": 90741,
    "duration": 5.642,
    "app": "tiktok",
    "sub": "research",
@@ -5365,7 +5365,7 @@
    "text": "Research. On TikTok. At minute 20. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 20. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m20_01.mp3",
-   "bytes": 102850,
+   "bytes": 85725,
    "duration": 5.329,
    "app": "tiktok",
    "sub": "research",
@@ -5377,7 +5377,7 @@
    "text": "Research. On TikTok. At minute 21. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 21. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m21_01.mp3",
-   "bytes": 106612,
+   "bytes": 89487,
    "duration": 5.564,
    "app": "tiktok",
    "sub": "research",
@@ -5389,7 +5389,7 @@
    "text": "Research. On TikTok. At minute 22. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 22. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m22_01.mp3",
-   "bytes": 109120,
+   "bytes": 91995,
    "duration": 5.721,
    "app": "tiktok",
    "sub": "research",
@@ -5401,7 +5401,7 @@
    "text": "Research. On TikTok. At minute 23. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 23. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m23_01.mp3",
-   "bytes": 111627,
+   "bytes": 94502,
    "duration": 5.878,
    "app": "tiktok",
    "sub": "research",
@@ -5413,7 +5413,7 @@
    "text": "Research. On TikTok. At minute 24. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 24. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m24_01.mp3",
-   "bytes": 109120,
+   "bytes": 91995,
    "duration": 5.721,
    "app": "tiktok",
    "sub": "research",
@@ -5425,7 +5425,7 @@
    "text": "Research. On TikTok. At minute 25. Sure.",
    "prompt": "[sarcastic] Research. On TikTok. [short pause] At minute 25. [deadpan] Sure.",
    "file": "talk_excuse_tiktok_research_m25_01.mp3",
-   "bytes": 112881,
+   "bytes": 95756,
    "duration": 5.956,
    "app": "tiktok",
    "sub": "research",
@@ -5437,7 +5437,7 @@
    "text": "Just one. Nobody in history has watched just one.",
    "prompt": "[dryly] Just one. Nobody in history has watched just one.",
    "file": "talk_excuse_one_more_01.mp3",
-   "bytes": 92401,
+   "bytes": 75276,
    "duration": 4.676,
    "sub": "one_more"
   },
@@ -5447,7 +5447,7 @@
    "text": "It's only short. So is your Pomodoro.",
    "prompt": "[sarcastic] It's only short. So is your Pomodoro.",
    "file": "talk_excuse_one_more_02.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "sub": "one_more"
   },
@@ -5457,7 +5457,7 @@
    "text": "One more. That's how they get you.",
    "prompt": "[deadpan] One more. That's how they get you.",
    "file": "talk_excuse_one_more_03.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926,
    "sub": "one_more"
   },
@@ -5467,7 +5467,7 @@
    "text": "Bored. Yes. Everyone is, at this bit. Carry on.",
    "prompt": "[unimpressed] Bored. Yes. Everyone is, at this bit. Carry on.",
    "file": "talk_excuse_bored_01.mp3",
-   "bytes": 92401,
+   "bytes": 75276,
    "duration": 4.676,
    "sub": "bored"
   },
@@ -5477,7 +5477,7 @@
    "text": "Bored. Excellent. That means you're nearly there.",
    "prompt": "[deadpan] Bored. Excellent. That means you're nearly there.",
    "file": "talk_excuse_bored_02.mp3",
-   "bytes": 81116,
+   "bytes": 63991,
    "duration": 3.971,
    "sub": "bored"
   },
@@ -5487,7 +5487,7 @@
    "text": "Bored. Noted. Still working, though.",
    "prompt": "[dryly] Bored. Noted. Still working, though.",
    "file": "talk_excuse_bored_03.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "sub": "bored"
   },
@@ -5497,7 +5497,7 @@
    "text": "Tired. Fair. Five more minutes, then a proper break.",
    "prompt": "[warmly] Tired. Fair. Five more minutes, then a proper break.",
    "file": "talk_excuse_tired_01.mp3",
-   "bytes": 97417,
+   "bytes": 80292,
    "duration": 4.989,
    "sub": "tired"
   },
@@ -5507,7 +5507,7 @@
    "text": "Tired. The phone won't help with that.",
    "prompt": "[dryly] Tired. The phone won't help with that.",
    "file": "talk_excuse_tired_02.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082,
    "sub": "tired"
   },
@@ -5517,7 +5517,7 @@
    "text": "Splash some water on your face. Not TikTok.",
    "prompt": "[softly] Splash some water on your face. Not TikTok.",
    "file": "talk_excuse_tired_03.mp3",
-   "bytes": 76937,
+   "bytes": 59812,
    "duration": 3.709,
    "sub": "tired"
   },
@@ -5527,7 +5527,7 @@
    "text": "The break comes after the Pomodoro. That's rather the point.",
    "prompt": "[dryly] The break comes after the Pomodoro. That's rather the point.",
    "file": "talk_excuse_break_01.mp3",
-   "bytes": 87386,
+   "bytes": 70261,
    "duration": 4.362,
    "sub": "break"
   },
@@ -5537,7 +5537,7 @@
    "text": "Your break is coming. Not yet.",
    "prompt": "[firmly] Your break is coming. Not yet.",
    "file": "talk_excuse_break_02.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847,
    "sub": "break"
   },
@@ -5547,7 +5547,7 @@
    "text": "Breaks are scheduled. This one isn't.",
    "prompt": "[dryly] Breaks are scheduled. This one isn't.",
    "file": "talk_excuse_break_03.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082,
    "sub": "break"
   },
@@ -5557,7 +5557,7 @@
    "text": "They'll still be your friend in twenty minutes.",
    "prompt": "[dryly] They'll still be your friend in twenty minutes.",
    "file": "talk_excuse_friend_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "sub": "friend"
   },
@@ -5567,7 +5567,7 @@
    "text": "Unless it's an emergency, it can wait.",
    "prompt": "[deadpan] Unless it's an emergency, it can wait.",
    "file": "talk_excuse_friend_02.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847,
    "sub": "friend"
   },
@@ -5577,7 +5577,7 @@
    "text": "Reply on the break. They'll cope.",
    "prompt": "[dryly] Reply on the break. They'll cope.",
    "file": "talk_excuse_friend_03.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "sub": "friend"
   },
@@ -5587,7 +5587,7 @@
    "text": "Educational. Of course.",
    "prompt": "[sarcastic] Educational. Of course.",
    "file": "talk_excuse_lecture_01.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691,
    "sub": "lecture"
   },
@@ -5597,7 +5597,7 @@
    "text": "A lecture. Interesting syllabus.",
    "prompt": "[deadpan] A lecture. Interesting syllabus.",
    "file": "talk_excuse_lecture_02.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847,
    "sub": "lecture"
   },
@@ -5607,7 +5607,7 @@
    "text": "For class. Which class covers this, exactly?",
    "prompt": "[dryly] For class. Which class covers this, exactly?",
    "file": "talk_excuse_lecture_03.mp3",
-   "bytes": 82370,
+   "bytes": 65245,
    "duration": 4.049,
    "sub": "lecture"
   },
@@ -5617,7 +5617,7 @@
    "text": "Background noise doesn't need watching.",
    "prompt": "[dryly] Background noise doesn't need watching.",
    "file": "talk_excuse_background_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "sub": "background"
   },
@@ -5627,7 +5627,7 @@
    "text": "If it's background, put it in the background.",
    "prompt": "[deadpan] If it's background, put it in the background.",
    "file": "talk_excuse_background_02.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926,
    "sub": "background"
   },
@@ -5637,7 +5637,7 @@
    "text": "Fine. Audio only. Eyes on the work.",
    "prompt": "[dryly] Fine. Audio only. Eyes on the work.",
    "file": "talk_excuse_background_03.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474,
    "sub": "background"
   },
@@ -5647,7 +5647,7 @@
    "text": "Quick. Famous last words.",
    "prompt": "[dryly] Quick. Famous last words.",
    "file": "talk_excuse_quick_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "sub": "quick"
   },
@@ -5657,7 +5657,7 @@
    "text": "Just checking. For twenty minutes, usually.",
    "prompt": "[deadpan] Just checking. For twenty minutes, usually.",
    "file": "talk_excuse_quick_02.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "sub": "quick"
   },
@@ -5667,7 +5667,7 @@
    "text": "Two seconds. I'm timing you.",
    "prompt": "[sarcastic] Two seconds. I'm timing you.",
    "file": "talk_excuse_quick_03.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691,
    "sub": "quick"
   },
@@ -5677,7 +5677,7 @@
    "text": "Fine, that one's allowed. If I catch Shorts, we're done.",
    "prompt": "[dryly] Fine, that one's allowed. If I catch Shorts, we're done.",
    "file": "talk_allow_01.mp3",
-   "bytes": 93655,
+   "bytes": 76530,
    "duration": 4.754
   },
   {
@@ -5686,7 +5686,7 @@
    "text": "Fair enough. That one stays. Don't make me regret it.",
    "prompt": "[dryly] Fair enough. That one stays. Don't make me regret it.",
    "file": "talk_allow_02.mp3",
-   "bytes": 88640,
+   "bytes": 71515,
    "duration": 4.441
   },
   {
@@ -5695,7 +5695,7 @@
    "text": "Allowed. On the strict understanding it's actually for the work.",
    "prompt": "[dryly] Allowed. On the strict understanding it's actually for the work.",
    "file": "talk_allow_03.mp3",
-   "bytes": 94909,
+   "bytes": 77784,
    "duration": 4.833
   },
   {
@@ -5704,7 +5704,7 @@
    "text": "Fine. That one's for the work. I'll allow it.",
    "prompt": "[dryly] Fine. That one's for the work. I'll allow it.",
    "file": "talk_allow_04.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788
   },
   {
@@ -5713,7 +5713,7 @@
    "text": "Fair enough. That's actually useful. Carry on.",
    "prompt": "[warmly] Fair enough. That's actually useful. Carry on.",
    "file": "talk_allow_05.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631
   },
   {
@@ -5722,7 +5722,7 @@
    "text": "Noted. Now, back to it.",
    "prompt": "[dryly] Noted. Now, back to it.",
    "file": "talk_chat_01.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691
   },
   {
@@ -5731,7 +5731,7 @@
    "text": "Fascinating. The work, please.",
    "prompt": "[deadpan] Fascinating. The work, please.",
    "file": "talk_chat_02.mp3",
-   "bytes": 65652,
+   "bytes": 48527,
    "duration": 3.004
   },
   {
@@ -5740,7 +5740,7 @@
    "text": "Lovely chat. Back to it.",
    "prompt": "[warmly] Lovely chat. Back to it.",
    "file": "talk_chat_03.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429
   },
   {
@@ -5749,7 +5749,7 @@
    "text": "Mm-hm. And the work?",
    "prompt": "[dryly] Mm-hm. And the work?",
    "file": "talk_chat_04.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429
   },
   {
@@ -5758,7 +5758,7 @@
    "text": "I'll put that on the report card.",
    "prompt": "[deadpan] I'll put that on the report card.",
    "file": "talk_chat_05.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273
   },
   {
@@ -5767,7 +5767,7 @@
    "text": "Interesting. Anyway.",
    "prompt": "[dryly] Interesting. Anyway.",
    "file": "talk_chat_06.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273
   },
   {
@@ -5776,7 +5776,7 @@
    "text": "Thanks for telling me. Gentle mode for the rest of today. One small piece at a time.",
    "prompt": "[softly] Thanks for telling me. Gentle mode for the rest of today. One small piece at a time.",
    "file": "talk_rough_01.mp3",
-   "bytes": 117897,
+   "bytes": 100772,
    "duration": 6.269
   },
   {
@@ -5785,7 +5785,7 @@
    "text": "Okay. No more teasing today. Small steps, and I'm right here.",
    "prompt": "[softly] Okay. No more teasing today. Small steps, and I'm right here.",
    "file": "talk_rough_02.mp3",
-   "bytes": 102850,
+   "bytes": 85725,
    "duration": 5.329
   },
   {
@@ -5794,7 +5794,7 @@
    "text": "Right, kinder me from now on. Start with the easiest bit. That's enough.",
    "prompt": "[warmly] Right, kinder me from now on. Start with the easiest bit. That's enough.",
    "file": "talk_rough_03.mp3",
-   "bytes": 105358,
+   "bytes": 88233,
    "duration": 5.486
   },
   {
@@ -5803,7 +5803,7 @@
    "text": "I'm sorry. Let's go gently. Just one small thing.",
    "prompt": "[softly] I'm sorry. Let's go gently. Just one small thing.",
    "file": "talk_rough_04.mp3",
-   "bytes": 87386,
+   "bytes": 70261,
    "duration": 4.362
   },
   {
@@ -5812,7 +5812,7 @@
    "text": "Let's leave that one for later. One small step on the task first.",
    "prompt": "[softly] Let's leave that one for later. One small step on the task first.",
    "file": "talk_supportive_no_01.mp3",
-   "bytes": 88640,
+   "bytes": 71515,
    "duration": 4.441
   },
   {
@@ -5821,7 +5821,7 @@
    "text": "Maybe later. Just one small bit of the work first.",
    "prompt": "[softly] Maybe later. Just one small bit of the work first.",
    "file": "talk_supportive_no_02.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127
   },
   {
@@ -5830,7 +5830,7 @@
    "text": "Let's put that aside for now. One small step.",
    "prompt": "[softly] Let's put that aside for now. One small step.",
    "file": "talk_supportive_no_03.mp3",
-   "bytes": 73175,
+   "bytes": 56050,
    "duration": 3.474
   },
   {
@@ -5839,7 +5839,7 @@
    "text": "Sorry, didn't catch that. Once more, a bit closer?",
    "prompt": "[softly] Sorry, didn't catch that. Once more, a bit closer?",
    "file": "didnt_catch_01.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127
   },
   {
@@ -5848,7 +5848,7 @@
    "text": "Sorry, missed that. Say it again?",
    "prompt": "[softly] Sorry, missed that. Say it again?",
    "file": "didnt_catch_02.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847
   },
   {
@@ -5857,7 +5857,7 @@
    "text": "Once more, a bit closer?",
    "prompt": "[dryly] Once more, a bit closer?",
    "file": "didnt_catch_03.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586
   },
   {
@@ -5866,7 +5866,7 @@
    "text": "Sorry. Lost my train of thought. Carry on.",
    "prompt": "[clears throat] Sorry. Lost my train of thought. Carry on.",
    "file": "hiccup_01.mp3",
-   "bytes": 87386,
+   "bytes": 70261,
    "duration": 4.362
   },
   {
@@ -5875,7 +5875,7 @@
    "text": "My ink's gone blotchy for a second. Say that again?",
    "prompt": "[dryly] My ink's gone blotchy for a second. Say that again?",
    "file": "hiccup_02.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553
   },
   {
@@ -5884,7 +5884,7 @@
    "text": "Technical difficulties. Mine, not yours. Carry on.",
    "prompt": "[dryly] Technical difficulties. Mine, not yours. Carry on.",
    "file": "hiccup_03.mp3",
-   "bytes": 84878,
+   "bytes": 67753,
    "duration": 4.206
   },
   {
@@ -5893,7 +5893,7 @@
    "text": "Report card.",
    "prompt": "[clears throat] Report card.",
    "file": "report_intro_01.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351
   },
   {
@@ -5902,7 +5902,7 @@
    "text": "Right. The report card.",
    "prompt": "[dryly] Right. The report card.",
    "file": "report_intro_02.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691
   },
   {
@@ -5911,7 +5911,7 @@
    "text": "Report card, then.",
    "prompt": "[warmly] Report card, then.",
    "file": "report_intro_03.mp3",
-   "bytes": 45172,
+   "bytes": 28047,
    "duration": 1.724
   },
   {
@@ -5920,7 +5920,7 @@
    "text": "Not a single minute of focus.",
    "prompt": "Not a single minute of focus.",
    "file": "report_minutes_n0_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "n": 0
   },
@@ -5930,7 +5930,7 @@
    "text": "One minute of focus.",
    "prompt": "One minute of focus.",
    "file": "report_minutes_n1_01.mp3",
-   "bytes": 48933,
+   "bytes": 31808,
    "duration": 1.959,
    "n": 1
   },
@@ -5940,7 +5940,7 @@
    "text": "2 minutes of focus.",
    "prompt": "2 minutes of focus.",
    "file": "report_minutes_n2_01.mp3",
-   "bytes": 50187,
+   "bytes": 33062,
    "duration": 2.038,
    "n": 2
   },
@@ -5950,7 +5950,7 @@
    "text": "3 minutes of focus.",
    "prompt": "3 minutes of focus.",
    "file": "report_minutes_n3_01.mp3",
-   "bytes": 50187,
+   "bytes": 33062,
    "duration": 2.038,
    "n": 3
   },
@@ -5960,7 +5960,7 @@
    "text": "4 minutes of focus.",
    "prompt": "4 minutes of focus.",
    "file": "report_minutes_n4_01.mp3",
-   "bytes": 51441,
+   "bytes": 34316,
    "duration": 2.116,
    "n": 4
   },
@@ -5970,7 +5970,7 @@
    "text": "5 minutes of focus.",
    "prompt": "5 minutes of focus.",
    "file": "report_minutes_n5_01.mp3",
-   "bytes": 51441,
+   "bytes": 34316,
    "duration": 2.116,
    "n": 5
   },
@@ -5980,7 +5980,7 @@
    "text": "6 minutes of focus.",
    "prompt": "6 minutes of focus.",
    "file": "report_minutes_n6_01.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194,
    "n": 6
   },
@@ -5990,7 +5990,7 @@
    "text": "7 minutes of focus.",
    "prompt": "7 minutes of focus.",
    "file": "report_minutes_n7_01.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194,
    "n": 7
   },
@@ -6000,7 +6000,7 @@
    "text": "8 minutes of focus.",
    "prompt": "8 minutes of focus.",
    "file": "report_minutes_n8_01.mp3",
-   "bytes": 50187,
+   "bytes": 33062,
    "duration": 2.038,
    "n": 8
   },
@@ -6010,7 +6010,7 @@
    "text": "9 minutes of focus.",
    "prompt": "9 minutes of focus.",
    "file": "report_minutes_n9_01.mp3",
-   "bytes": 51441,
+   "bytes": 34316,
    "duration": 2.116,
    "n": 9
   },
@@ -6020,7 +6020,7 @@
    "text": "10 minutes of focus.",
    "prompt": "10 minutes of focus.",
    "file": "report_minutes_n10_01.mp3",
-   "bytes": 48933,
+   "bytes": 31808,
    "duration": 1.959,
    "n": 10
   },
@@ -6030,7 +6030,7 @@
    "text": "11 minutes of focus.",
    "prompt": "11 minutes of focus.",
    "file": "report_minutes_n11_01.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194,
    "n": 11
   },
@@ -6040,7 +6040,7 @@
    "text": "12 minutes of focus.",
    "prompt": "12 minutes of focus.",
    "file": "report_minutes_n12_01.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273,
    "n": 12
   },
@@ -6050,7 +6050,7 @@
    "text": "13 minutes of focus.",
    "prompt": "13 minutes of focus.",
    "file": "report_minutes_n13_01.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273,
    "n": 13
   },
@@ -6060,7 +6060,7 @@
    "text": "14 minutes of focus.",
    "prompt": "14 minutes of focus.",
    "file": "report_minutes_n14_01.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273,
    "n": 14
   },
@@ -6070,7 +6070,7 @@
    "text": "15 minutes of focus.",
    "prompt": "15 minutes of focus.",
    "file": "report_minutes_n15_01.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194,
    "n": 15
   },
@@ -6080,7 +6080,7 @@
    "text": "16 minutes of focus.",
    "prompt": "16 minutes of focus.",
    "file": "report_minutes_n16_01.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351,
    "n": 16
   },
@@ -6090,7 +6090,7 @@
    "text": "17 minutes of focus.",
    "prompt": "17 minutes of focus.",
    "file": "report_minutes_n17_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 17
   },
@@ -6100,7 +6100,7 @@
    "text": "18 minutes of focus.",
    "prompt": "18 minutes of focus.",
    "file": "report_minutes_n18_01.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194,
    "n": 18
   },
@@ -6110,7 +6110,7 @@
    "text": "19 minutes of focus.",
    "prompt": "19 minutes of focus.",
    "file": "report_minutes_n19_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "n": 19
   },
@@ -6120,7 +6120,7 @@
    "text": "20 minutes of focus.",
    "prompt": "20 minutes of focus.",
    "file": "report_minutes_n20_01.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194,
    "n": 20
   },
@@ -6130,7 +6130,7 @@
    "text": "21 minutes of focus.",
    "prompt": "21 minutes of focus.",
    "file": "report_minutes_n21_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "n": 21
   },
@@ -6140,7 +6140,7 @@
    "text": "22 minutes of focus.",
    "prompt": "22 minutes of focus.",
    "file": "report_minutes_n22_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "n": 22
   },
@@ -6150,7 +6150,7 @@
    "text": "23 minutes of focus.",
    "prompt": "23 minutes of focus.",
    "file": "report_minutes_n23_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "n": 23
   },
@@ -6160,7 +6160,7 @@
    "text": "24 minutes of focus.",
    "prompt": "24 minutes of focus.",
    "file": "report_minutes_n24_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "n": 24
   },
@@ -6170,7 +6170,7 @@
    "text": "25 minutes of focus.",
    "prompt": "25 minutes of focus.",
    "file": "report_minutes_n25_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 25
   },
@@ -6180,7 +6180,7 @@
    "text": "26 minutes of focus.",
    "prompt": "26 minutes of focus.",
    "file": "report_minutes_n26_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "n": 26
   },
@@ -6190,7 +6190,7 @@
    "text": "27 minutes of focus.",
    "prompt": "27 minutes of focus.",
    "file": "report_minutes_n27_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "n": 27
   },
@@ -6200,7 +6200,7 @@
    "text": "28 minutes of focus.",
    "prompt": "28 minutes of focus.",
    "file": "report_minutes_n28_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "n": 28
   },
@@ -6210,7 +6210,7 @@
    "text": "29 minutes of focus.",
    "prompt": "29 minutes of focus.",
    "file": "report_minutes_n29_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 29
   },
@@ -6220,7 +6220,7 @@
    "text": "30 minutes of focus.",
    "prompt": "30 minutes of focus.",
    "file": "report_minutes_n30_01.mp3",
-   "bytes": 53949,
+   "bytes": 36824,
    "duration": 2.273,
    "n": 30
   },
@@ -6230,7 +6230,7 @@
    "text": "31 minutes of focus.",
    "prompt": "31 minutes of focus.",
    "file": "report_minutes_n31_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "n": 31
   },
@@ -6240,7 +6240,7 @@
    "text": "32 minutes of focus.",
    "prompt": "32 minutes of focus.",
    "file": "report_minutes_n32_01.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351,
    "n": 32
   },
@@ -6250,7 +6250,7 @@
    "text": "33 minutes of focus.",
    "prompt": "33 minutes of focus.",
    "file": "report_minutes_n33_01.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351,
    "n": 33
   },
@@ -6260,7 +6260,7 @@
    "text": "34 minutes of focus.",
    "prompt": "34 minutes of focus.",
    "file": "report_minutes_n34_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "n": 34
   },
@@ -6270,7 +6270,7 @@
    "text": "35 minutes of focus.",
    "prompt": "35 minutes of focus.",
    "file": "report_minutes_n35_01.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351,
    "n": 35
   },
@@ -6280,7 +6280,7 @@
    "text": "36 minutes of focus.",
    "prompt": "36 minutes of focus.",
    "file": "report_minutes_n36_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 36
   },
@@ -6290,7 +6290,7 @@
    "text": "37 minutes of focus.",
    "prompt": "37 minutes of focus.",
    "file": "report_minutes_n37_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "n": 37
   },
@@ -6300,7 +6300,7 @@
    "text": "38 minutes of focus.",
    "prompt": "38 minutes of focus.",
    "file": "report_minutes_n38_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "n": 38
   },
@@ -6310,7 +6310,7 @@
    "text": "39 minutes of focus.",
    "prompt": "39 minutes of focus.",
    "file": "report_minutes_n39_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 39
   },
@@ -6320,7 +6320,7 @@
    "text": "40 minutes of focus.",
    "prompt": "40 minutes of focus.",
    "file": "report_minutes_n40_01.mp3",
-   "bytes": 51441,
+   "bytes": 34316,
    "duration": 2.116,
    "n": 40
   },
@@ -6330,7 +6330,7 @@
    "text": "41 minutes of focus.",
    "prompt": "41 minutes of focus.",
    "file": "report_minutes_n41_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "n": 41
   },
@@ -6340,7 +6340,7 @@
    "text": "42 minutes of focus.",
    "prompt": "42 minutes of focus.",
    "file": "report_minutes_n42_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 42
   },
@@ -6350,7 +6350,7 @@
    "text": "43 minutes of focus.",
    "prompt": "43 minutes of focus.",
    "file": "report_minutes_n43_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "n": 43
   },
@@ -6360,7 +6360,7 @@
    "text": "44 minutes of focus.",
    "prompt": "44 minutes of focus.",
    "file": "report_minutes_n44_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "n": 44
   },
@@ -6370,7 +6370,7 @@
    "text": "45 minutes of focus.",
    "prompt": "45 minutes of focus.",
    "file": "report_minutes_n45_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 45
   },
@@ -6380,7 +6380,7 @@
    "text": "46 minutes of focus.",
    "prompt": "46 minutes of focus.",
    "file": "report_minutes_n46_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 46
   },
@@ -6390,7 +6390,7 @@
    "text": "47 minutes of focus.",
    "prompt": "47 minutes of focus.",
    "file": "report_minutes_n47_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "n": 47
   },
@@ -6400,7 +6400,7 @@
    "text": "48 minutes of focus.",
    "prompt": "48 minutes of focus.",
    "file": "report_minutes_n48_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 48
   },
@@ -6410,7 +6410,7 @@
    "text": "49 minutes of focus.",
    "prompt": "49 minutes of focus.",
    "file": "report_minutes_n49_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 49
   },
@@ -6420,7 +6420,7 @@
    "text": "50 minutes of focus.",
    "prompt": "50 minutes of focus.",
    "file": "report_minutes_n50_01.mp3",
-   "bytes": 52695,
+   "bytes": 35570,
    "duration": 2.194,
    "n": 50
   },
@@ -6430,7 +6430,7 @@
    "text": "51 minutes of focus.",
    "prompt": "51 minutes of focus.",
    "file": "report_minutes_n51_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 51
   },
@@ -6440,7 +6440,7 @@
    "text": "52 minutes of focus.",
    "prompt": "52 minutes of focus.",
    "file": "report_minutes_n52_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "n": 52
   },
@@ -6450,7 +6450,7 @@
    "text": "53 minutes of focus.",
    "prompt": "53 minutes of focus.",
    "file": "report_minutes_n53_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 53
   },
@@ -6460,7 +6460,7 @@
    "text": "54 minutes of focus.",
    "prompt": "54 minutes of focus.",
    "file": "report_minutes_n54_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "n": 54
   },
@@ -6470,7 +6470,7 @@
    "text": "55 minutes of focus.",
    "prompt": "55 minutes of focus.",
    "file": "report_minutes_n55_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 55
   },
@@ -6480,7 +6480,7 @@
    "text": "56 minutes of focus.",
    "prompt": "56 minutes of focus.",
    "file": "report_minutes_n56_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 56
   },
@@ -6490,7 +6490,7 @@
    "text": "57 minutes of focus.",
    "prompt": "57 minutes of focus.",
    "file": "report_minutes_n57_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "n": 57
   },
@@ -6500,7 +6500,7 @@
    "text": "58 minutes of focus.",
    "prompt": "58 minutes of focus.",
    "file": "report_minutes_n58_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "n": 58
   },
@@ -6510,7 +6510,7 @@
    "text": "59 minutes of focus.",
    "prompt": "59 minutes of focus.",
    "file": "report_minutes_n59_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 59
   },
@@ -6520,7 +6520,7 @@
    "text": "60 minutes of focus.",
    "prompt": "60 minutes of focus.",
    "file": "report_minutes_n60_01.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351,
    "n": 60
   },
@@ -6530,7 +6530,7 @@
    "text": "About 65 minutes of focus.",
    "prompt": "About 65 minutes of focus.",
    "file": "report_minutes_n65_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "n": 65
   },
@@ -6540,7 +6540,7 @@
    "text": "About 70 minutes of focus.",
    "prompt": "About 70 minutes of focus.",
    "file": "report_minutes_n70_01.mp3",
-   "bytes": 56457,
+   "bytes": 39332,
    "duration": 2.429,
    "n": 70
   },
@@ -6550,7 +6550,7 @@
    "text": "About 75 minutes of focus.",
    "prompt": "About 75 minutes of focus.",
    "file": "report_minutes_n75_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "n": 75
   },
@@ -6560,7 +6560,7 @@
    "text": "About 80 minutes of focus.",
    "prompt": "About 80 minutes of focus.",
    "file": "report_minutes_n80_01.mp3",
-   "bytes": 55203,
+   "bytes": 38078,
    "duration": 2.351,
    "n": 80
   },
@@ -6570,7 +6570,7 @@
    "text": "About 85 minutes of focus.",
    "prompt": "About 85 minutes of focus.",
    "file": "report_minutes_n85_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "n": 85
   },
@@ -6580,7 +6580,7 @@
    "text": "About 90 minutes of focus.",
    "prompt": "About 90 minutes of focus.",
    "file": "report_minutes_n90_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "n": 90
   },
@@ -6590,7 +6590,7 @@
    "text": "About 95 minutes of focus.",
    "prompt": "About 95 minutes of focus.",
    "file": "report_minutes_n95_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "n": 95
   },
@@ -6600,7 +6600,7 @@
    "text": "About 100 minutes of focus.",
    "prompt": "About 100 minutes of focus.",
    "file": "report_minutes_n100_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "n": 100
   },
@@ -6610,7 +6610,7 @@
    "text": "About 105 minutes of focus.",
    "prompt": "About 105 minutes of focus.",
    "file": "report_minutes_n105_01.mp3",
-   "bytes": 65652,
+   "bytes": 48527,
    "duration": 3.004,
    "n": 105
   },
@@ -6620,7 +6620,7 @@
    "text": "About 110 minutes of focus.",
    "prompt": "About 110 minutes of focus.",
    "file": "report_minutes_n110_01.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926,
    "n": 110
   },
@@ -6630,7 +6630,7 @@
    "text": "About 115 minutes of focus.",
    "prompt": "About 115 minutes of focus.",
    "file": "report_minutes_n115_01.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "n": 115
   },
@@ -6640,7 +6640,7 @@
    "text": "About 120 minutes of focus.",
    "prompt": "About 120 minutes of focus.",
    "file": "report_minutes_n120_01.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "n": 120
   },
@@ -6650,7 +6650,7 @@
    "text": "Over two hours of focus.",
    "prompt": "Over two hours of focus.",
    "file": "report_minutes_n999_01.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691,
    "n": 999
   },
@@ -6660,7 +6660,7 @@
    "text": "No slips.",
    "prompt": "No slips.",
    "file": "report_slips_n0_01.mp3",
-   "bytes": 38484,
+   "bytes": 21359,
    "duration": 1.306,
    "n": 0
   },
@@ -6670,7 +6670,7 @@
    "text": "One slip.",
    "prompt": "One slip.",
    "file": "report_slips_n1_01.mp3",
-   "bytes": 41410,
+   "bytes": 24285,
    "duration": 1.489,
    "n": 1
   },
@@ -6680,7 +6680,7 @@
    "text": "Two slips.",
    "prompt": "Two slips.",
    "file": "report_slips_n2_01.mp3",
-   "bytes": 38484,
+   "bytes": 21359,
    "duration": 1.306,
    "n": 2
   },
@@ -6690,7 +6690,7 @@
    "text": "Three slips.",
    "prompt": "Three slips.",
    "file": "report_slips_n3_01.mp3",
-   "bytes": 40156,
+   "bytes": 23031,
    "duration": 1.411,
    "n": 3
   },
@@ -6700,7 +6700,7 @@
    "text": "Four slips.",
    "prompt": "Four slips.",
    "file": "report_slips_n4_01.mp3",
-   "bytes": 40156,
+   "bytes": 23031,
    "duration": 1.411,
    "n": 4
   },
@@ -6710,7 +6710,7 @@
    "text": "Five slips.",
    "prompt": "Five slips.",
    "file": "report_slips_n5_01.mp3",
-   "bytes": 41410,
+   "bytes": 24285,
    "duration": 1.489,
    "n": 5
   },
@@ -6720,7 +6720,7 @@
    "text": "Six slips.",
    "prompt": "Six slips.",
    "file": "report_slips_n6_01.mp3",
-   "bytes": 41410,
+   "bytes": 24285,
    "duration": 1.489,
    "n": 6
   },
@@ -6730,7 +6730,7 @@
    "text": "Seven slips.",
    "prompt": "Seven slips.",
    "file": "report_slips_n7_01.mp3",
-   "bytes": 42664,
+   "bytes": 25539,
    "duration": 1.567,
    "n": 7
   },
@@ -6740,7 +6740,7 @@
    "text": "Eight slips.",
    "prompt": "Eight slips.",
    "file": "report_slips_n8_01.mp3",
-   "bytes": 38484,
+   "bytes": 21359,
    "duration": 1.306,
    "n": 8
   },
@@ -6750,7 +6750,7 @@
    "text": "Nine slips.",
    "prompt": "Nine slips.",
    "file": "report_slips_n9_01.mp3",
-   "bytes": 41410,
+   "bytes": 24285,
    "duration": 1.489,
    "n": 9
   },
@@ -6760,7 +6760,7 @@
    "text": "Ten slips.",
    "prompt": "Ten slips.",
    "file": "report_slips_n10_01.mp3",
-   "bytes": 40156,
+   "bytes": 23031,
    "duration": 1.411,
    "n": 10
   },
@@ -6770,7 +6770,7 @@
    "text": "More slips than I'd like to say out loud.",
    "prompt": "[dryly] More slips than I'd like to say out loud.",
    "file": "report_slips_n99_01.mp3",
-   "bytes": 65652,
+   "bytes": 48527,
    "duration": 3.004,
    "n": 99
   },
@@ -6780,7 +6780,7 @@
    "text": "Worst offender: YouTube.",
    "prompt": "[dryly] Worst offender: YouTube.",
    "file": "report_worst_youtube_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "app": "youtube"
   },
@@ -6790,7 +6790,7 @@
    "text": "Worst offender: TikTok.",
    "prompt": "[dryly] Worst offender: TikTok.",
    "file": "report_worst_tiktok_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "app": "tiktok"
   },
@@ -6800,7 +6800,7 @@
    "text": "Worst offender: Instagram.",
    "prompt": "[dryly] Worst offender: Instagram.",
    "file": "report_worst_instagram_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "app": "instagram"
   },
@@ -6810,7 +6810,7 @@
    "text": "Worst offender: Reddit.",
    "prompt": "[dryly] Worst offender: Reddit.",
    "file": "report_worst_reddit_01.mp3",
-   "bytes": 57711,
+   "bytes": 40586,
    "duration": 2.508,
    "app": "reddit"
   },
@@ -6820,7 +6820,7 @@
    "text": "Worst offender: X.",
    "prompt": "[dryly] Worst offender: X.",
    "file": "report_worst_x_01.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691,
    "app": "x"
   },
@@ -6830,7 +6830,7 @@
    "text": "Worst offender: Netflix.",
    "prompt": "[dryly] Worst offender: Netflix.",
    "file": "report_worst_netflix_01.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847,
    "app": "netflix"
   },
@@ -6840,7 +6840,7 @@
    "text": "Worst offender: Twitch.",
    "prompt": "[dryly] Worst offender: Twitch.",
    "file": "report_worst_twitch_01.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691,
    "app": "twitch"
   },
@@ -6850,7 +6850,7 @@
    "text": "Worst offender: Discord.",
    "prompt": "[dryly] Worst offender: Discord.",
    "file": "report_worst_discord_01.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847,
    "app": "discord"
   },
@@ -6860,7 +6860,7 @@
    "text": "Worst offender: WhatsApp.",
    "prompt": "[dryly] Worst offender: WhatsApp.",
    "file": "report_worst_whatsapp_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "app": "whatsapp"
   },
@@ -6870,7 +6870,7 @@
    "text": "Worst offender: Spotify.",
    "prompt": "[dryly] Worst offender: Spotify.",
    "file": "report_worst_spotify_01.mp3",
-   "bytes": 58964,
+   "bytes": 41839,
    "duration": 2.586,
    "app": "spotify"
   },
@@ -6880,7 +6880,7 @@
    "text": "Worst offender: the shopping.",
    "prompt": "[dryly] Worst offender: the shopping.",
    "file": "report_worst_shopping_01.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847,
    "app": "shopping"
   },
@@ -6890,7 +6890,7 @@
    "text": "Worst offender: the news.",
    "prompt": "[dryly] Worst offender: the news.",
    "file": "report_worst_news_01.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691,
    "app": "news"
   },
@@ -6900,7 +6900,7 @@
    "text": "Worst offender: the games.",
    "prompt": "[dryly] Worst offender: the games.",
    "file": "report_worst_games_01.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847,
    "app": "games"
   },
@@ -6910,7 +6910,7 @@
    "text": "Worst offender: LinkedIn.",
    "prompt": "[dryly] Worst offender: LinkedIn.",
    "file": "report_worst_linkedin_01.mp3",
-   "bytes": 60636,
+   "bytes": 43511,
    "duration": 2.691,
    "app": "linkedin"
   },
@@ -6920,7 +6920,7 @@
    "text": "Worst offender: Duolingo.",
    "prompt": "[dryly] Worst offender: Duolingo.",
    "file": "report_worst_duolingo_01.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926,
    "app": "duolingo"
   },
@@ -6930,7 +6930,7 @@
    "text": "Worst offender: the phone.",
    "prompt": "[dryly] Worst offender: the phone.",
    "file": "report_worst_phone_01.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847,
    "device": "phone"
   },
@@ -6940,7 +6940,7 @@
    "text": "Worst offender: you know which one.",
    "prompt": "[dryly] Worst offender: you know which one.",
    "file": "report_worst_01.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926
   },
   {
@@ -6949,7 +6949,7 @@
    "text": "Best excuse: research. A classic.",
    "prompt": "[dryly] Best excuse: research. A classic.",
    "file": "report_excuse_research_01.mp3",
-   "bytes": 78191,
+   "bytes": 61066,
    "duration": 3.788,
    "sub": "research"
   },
@@ -6959,7 +6959,7 @@
    "text": "Best excuse: just one video.",
    "prompt": "[dryly] Best excuse: just one video.",
    "file": "report_excuse_one_more_01.mp3",
-   "bytes": 70667,
+   "bytes": 53542,
    "duration": 3.318,
    "sub": "one_more"
   },
@@ -6969,7 +6969,7 @@
    "text": "Best excuse: bored. Honest, at least.",
    "prompt": "[dryly] Best excuse: bored. Honest, at least.",
    "file": "report_excuse_bored_01.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "sub": "bored"
   },
@@ -6979,7 +6979,7 @@
    "text": "Best excuse: it was educational.",
    "prompt": "[dryly] Best excuse: it was educational.",
    "file": "report_excuse_lecture_01.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "sub": "lecture"
   },
@@ -6989,7 +6989,7 @@
    "text": "Best excuse: a friend messaged.",
    "prompt": "[dryly] Best excuse: a friend messaged.",
    "file": "report_excuse_friend_01.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082,
    "sub": "friend"
   },
@@ -6999,7 +6999,7 @@
    "text": "Best excuse: I need a break. Bold.",
    "prompt": "[dryly] Best excuse: I need a break. Bold.",
    "file": "report_excuse_break_01.mp3",
-   "bytes": 83624,
+   "bytes": 66499,
    "duration": 4.127,
    "sub": "break"
   },
@@ -7009,7 +7009,7 @@
    "text": "Best excuse: noted, and filed.",
    "prompt": "[dryly] Best excuse: noted, and filed.",
    "file": "report_excuse_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631
   },
   {
@@ -7018,7 +7018,7 @@
    "text": "Left early, for a fair reason.",
    "prompt": "Left early, for a fair reason.",
    "file": "report_verdict_fair_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "sub": "fair"
   },
@@ -7028,7 +7028,7 @@
    "text": "Left after the extra time, as agreed.",
    "prompt": "Left after the extra time, as agreed.",
    "file": "report_verdict_deal_01.mp3",
-   "bytes": 66906,
+   "bytes": 49781,
    "duration": 3.082,
    "sub": "deal"
   },
@@ -7038,7 +7038,7 @@
    "text": "Left early, on a weak excuse.",
    "prompt": "[dryly] Left early, on a weak excuse.",
    "file": "report_verdict_weak_01.mp3",
-   "bytes": 69413,
+   "bytes": 52288,
    "duration": 3.239,
    "sub": "weak"
   },
@@ -7048,7 +7048,7 @@
    "text": "Left early, without a word.",
    "prompt": "[dryly] Left early, without a word.",
    "file": "report_verdict_silent_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "sub": "silent"
   },
@@ -7058,7 +7058,7 @@
    "text": "I'm slightly unsettled. Same time tomorrow.",
    "prompt": "[dryly] I'm slightly unsettled. Same time tomorrow.",
    "file": "report_signoff_clean_01.mp3",
-   "bytes": 74429,
+   "bytes": 57304,
    "duration": 3.553,
    "sub": "clean"
   },
@@ -7068,7 +7068,7 @@
    "text": "Not one slip. I'm impressed. Slightly worried, but impressed.",
    "prompt": "[warmly] Not one slip. I'm impressed. Slightly worried, but impressed.",
    "file": "report_signoff_clean_02.mp3",
-   "bytes": 115389,
+   "bytes": 98264,
    "duration": 6.113,
    "sub": "clean"
   },
@@ -7078,7 +7078,7 @@
    "text": "Spotless. I'll need a moment.",
    "prompt": "[warmly] Spotless. I'll need a moment.",
    "file": "report_signoff_clean_03.mp3",
-   "bytes": 65652,
+   "bytes": 48527,
    "duration": 3.004,
    "sub": "clean"
   },
@@ -7088,7 +7088,7 @@
    "text": "Respectable. I'll allow it.",
    "prompt": "[dryly] Respectable. I'll allow it.",
    "file": "report_signoff_few_01.mp3",
-   "bytes": 61890,
+   "bytes": 44765,
    "duration": 2.769,
    "sub": "few"
   },
@@ -7098,7 +7098,7 @@
    "text": "Solid work. Same time tomorrow.",
    "prompt": "[warmly] Solid work. Same time tomorrow.",
    "file": "report_signoff_few_02.mp3",
-   "bytes": 63144,
+   "bytes": 46019,
    "duration": 2.847,
    "sub": "few"
   },
@@ -7108,7 +7108,7 @@
    "text": "Not bad at all. Same time tomorrow.",
    "prompt": "[warmly] Not bad at all. Same time tomorrow.",
    "file": "report_signoff_few_03.mp3",
-   "bytes": 64398,
+   "bytes": 47273,
    "duration": 2.926,
    "sub": "few"
   },
@@ -7118,7 +7118,7 @@
    "text": "We'll call it character building. Same time tomorrow.",
    "prompt": "[dryly] We'll call it character building. Same time tomorrow.",
    "file": "report_signoff_many_01.mp3",
-   "bytes": 75683,
+   "bytes": 58558,
    "duration": 3.631,
    "sub": "many"
   },
@@ -7128,7 +7128,7 @@
    "text": "Room for improvement. Lots of room. Same time tomorrow.",
    "prompt": "[sighs] Room for improvement. Lots of room. Same time tomorrow.",
    "file": "report_signoff_many_02.mp3",
-   "bytes": 105358,
+   "bytes": 88233,
    "duration": 5.486,
    "sub": "many"
   },
@@ -7138,7 +7138,7 @@
    "text": "It was a journey. Same time tomorrow.",
    "prompt": "[dryly] It was a journey. Same time tomorrow.",
    "file": "report_signoff_many_03.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "sub": "many"
   },
@@ -7148,7 +7148,7 @@
    "text": "You showed up on a hard day. That's the bit that counts.",
    "prompt": "[softly] You showed up on a hard day. That's the bit that counts.",
    "file": "report_signoff_supportive_01.mp3",
-   "bytes": 79444,
+   "bytes": 62319,
    "duration": 3.866,
    "sub": "supportive"
   },
@@ -7158,7 +7158,7 @@
    "text": "That was enough for today. Be kind to yourself.",
    "prompt": "[softly] That was enough for today. Be kind to yourself.",
    "file": "report_signoff_supportive_02.mp3",
-   "bytes": 68160,
+   "bytes": 51035,
    "duration": 3.161,
    "sub": "supportive"
   },
@@ -7168,7 +7168,7 @@
    "text": "You did what you could. I'm counting it.",
    "prompt": "[warmly] You did what you could. I'm counting it.",
    "file": "report_signoff_supportive_03.mp3",
-   "bytes": 65652,
+   "bytes": 48527,
    "duration": 3.004,
    "sub": "supportive"
   },
@@ -7178,7 +7178,7 @@
    "text": "Same time tomorrow.",
    "prompt": "[warmly] Same time tomorrow.",
    "file": "report_signoff_none_01.mp3",
-   "bytes": 43918,
+   "bytes": 26793,
    "duration": 1.646,
    "sub": "none"
   }
