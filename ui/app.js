@@ -435,7 +435,7 @@
       </header>
       <main class="pv-desk" data-bg="${bg}">
         <div class="pv-win pv-win-a" aria-hidden="true"><i></i><i></i><i></i><b>Statistics assignment.pdf</b></div>
-        <div class="pv-win pv-win-b" aria-hidden="true"><i></i><i></i><i></i><b>MrBeast: I Survived 7 Days - YouTube</b></div>
+        <div class="pv-win pv-win-b" aria-hidden="true"><i></i><i></i><i></i><b>Stranger Things | Netflix</b></div>
         ${scene === 'l3' ? '<div class="pv-dim" aria-hidden="true"></div>' : ''}
         <div class="pv-row">${SLOTS.map(([k, w, h, name, role]) => `
           <figure class="pv-slot pv-${k}">
@@ -1237,7 +1237,7 @@
   const mock = { demo: true, scene: MOCK, t0: Date.now(), lastName: null, sceneT0: Date.now() };
   const ACT = {
     on: { device: 'laptop', app: 'Chrome', title: 'Linear regression explained in 10 minutes - YouTube', label: 'on_task' },
-    off: { device: 'laptop', app: 'Chrome', title: 'MrBeast: I Survived 7 Days In An Abandoned City - YouTube', label: 'off_task' },
+    off: { device: 'laptop', app: 'Chrome', title: 'Stranger Things | Netflix', label: 'off_task' },
     tiktok: { device: 'phone', app: 'TikTok', title: '', label: 'off_task' },
     neutral: { device: 'laptop', app: 'WhatsApp', title: 'Mum', label: 'neutral' },
   };
@@ -1246,7 +1246,7 @@
     awaiting: { phase: 'awaiting_task', task: '', level: 0, mood: 'calm', activity: null, last_line: 'What are we working on?' },
     focus: { phase: 'focus', level: 0, mood: 'calm', activity: ACT.on, last_line: 'Stats assignment, one Pomodoro. Go.' },
     watching: { phase: 'focus', level: 0, mood: 'calm', activity: ACT.off, watching: true, last_line: 'Stats assignment, one Pomodoro. Go.' },
-    l1: { phase: 'focus', level: 1, mood: 'grumpy', activity: ACT.off, last_line: 'MrBeast is not on the syllabus.' },
+    l1: { phase: 'focus', level: 1, mood: 'grumpy', activity: ACT.off, last_line: 'Netflix. During a Pomodoro. Daring.' },
     l2: { phase: 'focus', level: 2, mood: 'grumpy', activity: ACT.tiktok, last_line: 'TikTok? Minute 4? Nope. Stats is due Friday.' },
     l3: { phase: 'focus', level: 3, mood: 'furious', activity: ACT.off, last_line: "Third time. I'm closing it myself." },
     proud: { phase: 'focus', level: 0, mood: 'proud', activity: ACT.on, last_line: "Look at you. Actual work. I'm proud and a little scared." },
@@ -1285,7 +1285,7 @@
         supportive: false, quit_reason: "I'm bored", quit_verdict: 'deal' } },
     phone: { phase: 'focus', level: 1, mood: 'grumpy', activity: ACT.tiktok, last_line: 'Phone down. TikTok will still be there at the break.' },
     long: { phase: 'focus', level: 2, mood: 'grumpy', activity: ACT.off,
-      last_line: 'Third MrBeast video this Pomodoro. Statistics is due Friday, and you are watching a stranger survive seven days in an abandoned city.' },
+      last_line: 'Enough Netflix. Roll the credits. Now. Statistics is due Friday, and the cliffhanger can wait. That is its whole job.' },
     down: null,
   };
   SCENES.calm = SCENES.focus;

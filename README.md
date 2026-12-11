@@ -1,43 +1,68 @@
 <p align="center">
-  <img src="docs/readme/hero-notch.png" width="900" alt="Inky in the MacBook notch: black ink drips out of the notch, a small ink drop with two white eyes hangs from it, and the ink reads 'MrBeast is not on the syllabus.' next to a window titled 'MrBeast: I Survived 7 Days In An Abandoned City - YouTube'">
+  <img src="docs/readme/hero-notch.png" width="900" alt="Inky in the MacBook notch: black ink drips out of the notch, a small ink drop with two white eyes hangs from it, and the ink reads 'Netflix. During a Pomodoro. Daring.' next to a window titled 'Stranger Things | Netflix'">
 </p>
 
 <h1 align="center">Inky</h1>
 
-<p align="center"><b>Open MrBeast in the middle of your stats assignment, and a drop of ink drips out of your MacBook's notch to tell you, out loud, that MrBeast is not on the syllabus.</b></p>
+<p align="center"><b>Open Netflix in the middle of your stats assignment, and a drop of ink drips out of your MacBook's notch and says, out loud: "Netflix. During a Pomodoro. Daring."</b></p>
 
 <p align="center">
-  <a href="#private-by-design"><img src="https://img.shields.io/badge/models-AMD%20Lemonade%20on%20the%20laptop-0f5a3e" alt="Models: AMD Lemonade on the laptop"></a>
-  <a href="#the-numbers"><img src="https://img.shields.io/badge/keyword%20rules-65.9%25%20on%2041%20held--out%20rows-b08800" alt="Keyword rules: 65.9% on 41 held-out rows"></a>
-  <a href="#tests"><img src="https://img.shields.io/badge/tests-703%20Python%20%2B%20UI%20passing-2ea44f" alt="Tests: 703 Python plus UI, passing"></a>
+  <a href="#the-result"><img src="https://img.shields.io/badge/unseen--task%20accuracy-99.05%25%20(317%20rows)-2ea44f" alt="Unseen-task accuracy: 99.05% on 317 rows"></a>
+  <a href="#the-result"><img src="https://img.shields.io/badge/model-510%20MB%20GGUF%2C%20offline-0f5a3e" alt="Model: 510 MB GGUF, offline"></a>
+  <a href="#private-by-design"><img src="https://img.shields.io/badge/models-AMD%20Lemonade%20on%20127.0.0.1-0f5a3e" alt="Models: AMD Lemonade on 127.0.0.1"></a>
+  <a href="#tests"><img src="https://img.shields.io/badge/tests-703%20Python%20%2B%202%20UI%20passing-2ea44f" alt="Tests: 703 Python and 2 UI test files passing"></a>
 </p>
 
 Inky is a focus coach that watches your laptop and your phone, judges every app switch against the task you said you'd do, and talks you back to work. Every model he uses runs in [AMD Lemonade](https://github.com/lemonade-sdk/lemonade) on our demo machine, a MacBook Air M2 with 8 GB of RAM. His voice is 649 pre-recorded clips played from disk.
 
-Built at **LOCAL HACK | Copernicus Berlin × AMD**, 11 December 2026. If you're reviewing, [AGENTS.md](AGENTS.md) maps each claim to the file behind it and a way to check it.
+Built at **LOCAL HACK | Copernicus Berlin × AMD** on 11 December 2026. Reviewing? [AGENTS.md](AGENTS.md) maps each claim to the file behind it and a command that checks it.
+
+## The result
+
+**The problem.** A site blocker can't help, because the same site can be the work or the slip. During a stats assignment, "Linear regression explained - YouTube" is the work. The next YouTube video may not be, and Inky's line for that one is "Ah, YouTube. Is that a lecture? It isn't, is it." (`roast_youtube_l1_02`). So every window has to be judged against the task, and keyword rules are bad at it: they miss 8 of the 15 slips in our 41-row held-out set, 53.3% ([`eval/results.md`](eval/results.md)).
+
+**What we built.** Gremlin-Judge, a 0.8B model we fine-tuned, does that judging on the laptop. On the training session's 317-row unseen-task set (14 task domains it never saw in training) it scores 99.05% to Claude Opus 5.5's 98.74%, and misses 1 slip in 127 where Opus misses 2. It's a 510 MB file, and it runs in Lemonade on the laptop.
+
+<p align="center">
+  <img src="docs/readme/bench-accuracy.jpg" width="900" alt="Bar chart, accuracy on the 317-row unseen-task set: Qwen3.5-0.8B untrained 46.69%, Qwen3-32B 18-shot 93.38% (296/317), GLM-5.3 low thinking 95.27% (302/317), claude-opus-5-5 98.74% (313/317), Gremlin-Judge 99.05% (314/317)"><br>
+  <sub>Slide 10 of our <a href="docs/pitch/html/index.html">pitch deck</a>. Numbers from <a href="training/MODEL_CARD.md"><code>training/MODEL_CARD.md</code></a>, measured through <code>llama-server</code>, the engine Lemonade runs.</sub>
+</p>
+
+| What | Gremlin-Judge | claude-opus-5-5 | Set | Source |
+|---|---|---|---|---|
+| Accuracy | **99.05%** (314/317) | 98.74% (313/317) | unseen-task, 317 rows | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
+| Missed slips | **0.79%** (1/127) | 1.57% (2/127) | unseen-task, 317 rows | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
+| False accusations | 1.05% (2/190) | 1.05% (2/190) | unseen-task, 317 rows | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
+| Adversarial traps | 99/100 | 99/100 | adversarial, 100 rows | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
+| Valid one-word answer | 100% | 100% | unseen-task, 317 rows | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
+| Same label at any minute | 100% (1,840 calls) | not measured | 460 rows × 4 minutes | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
+| Size and where it runs | 509.9 MB GGUF, offline | cloud | | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
+| Keyword rules, for scale | 65.9% accuracy, 53.3% of slips missed | | our held-out set, 41 rows | [`eval/results.md`](eval/results.md) |
+
+Trained with LoRA on 6,000 examples. Gremlin-Judge's own score on our 41-row held-out set is still a **TODO** ([below](#the-numbers)).
 
 ## What it does
 
 1. You tap an NFC tag and tell Inky your task, by holding ⌥Space or typing it: *"stats assignment, two Pomodoros."*
-2. Inky follows the front window on the Mac and the apps you open on your iPhone, and Gremlin-Judge, a 0.8B model we fine-tuned, decides whether each one fits that task.
+2. Inky follows the front window on the Mac and the apps you open on your iPhone, and Gremlin-Judge decides whether each one fits that task.
 3. When it doesn't, Inky says so in a dry British voice, gets crosser each time, and from level 2 minimises the window or sends the phone back to his page.
 
 ## How it feels
 
-A session on a statistics assignment. Inky teases the choice and leaves the person alone. Every line below is a real clip from [`tools/voice_library/lines.json`](tools/voice_library/lines.json), with its id, so you can find it and play it.
+A session on a statistics assignment. Inky teases you about the choice and doesn't lock anything away. Every line below is a real clip from [`tools/voice_library/lines.json`](tools/voice_library/lines.json), with its id, so you can find it and play it.
 
 <table>
 <tr>
 <td width="50%"><img src="docs/readme/ramp-0-calm.jpg" alt="Calm: only two white eyes peek out under the notch, with a thin green timer line"></td>
-<td width="50%"><img src="docs/readme/ramp-1-nudge.jpg" alt="Level 1: ink drips out of the notch with the line 'MrBeast is not on the syllabus.' and Inky hangs from the drip"></td>
+<td width="50%"><img src="docs/readme/ramp-1-nudge.jpg" alt="Level 1: ink drips out of the notch with the line 'Netflix. During a Pomodoro. Daring.' and Inky hangs from the drip, next to a window titled 'Stranger Things | Netflix'"></td>
 </tr>
 <tr>
 <td><b>Watching.</b> Two eyes under the notch and a green timer line. Until the grace period runs out, he only looks.</td>
 <td><b>Level 1, the nudge.</b> 8 seconds off task on the laptop (10 on the phone) and the ink spills.</td>
 </tr>
 <tr>
-<td><img src="docs/readme/ramp-2-personal.jpg" alt="Level 2: a bigger ink spill with an angrier Inky and a longer line"></td>
-<td><img src="docs/readme/ramp-3-nuclear.jpg" alt="Level 3: a large ink panel splashes over a dimmed screen with ink stains around it, and an angry Inky"></td>
+<td><img src="docs/readme/ramp-2-personal.jpg" alt="Level 2: a bigger ink spill with an angrier Inky and the line 'Netflix again. Are you still watching? Yes. Sadly.'"></td>
+<td><img src="docs/readme/ramp-3-nuclear.jpg" alt="Level 3: a large ink panel splashes over a dimmed screen with ink stains around it, an angry Inky, and the line 'Right. Pause it. Close it. Work. Now.'"></td>
 </tr>
 <tr>
 <td><b>Level 2, personal.</b> Still off task after 60 seconds, or a second slip. The window gets minimised.</td>
@@ -45,15 +70,16 @@ A session on a statistics assignment. Inky teases the choice and leaves the pers
 </tr>
 </table>
 
-<sub>Stills from the notch's built-in preview (`Inky --render-notch`), which uses scripted text; the grey last word is ink still drying. The spoken lines are in the table below.</sub>
+<sub>Stills from the notch's built-in preview (`Inky --render-notch`), rendered offscreen through the real notch views. For these we swapped the preview's scripted lines and window title for the three Netflix clips in the table below. The grey last word is ink still drying.</sub>
 
 | Moment | You hear | Clip |
 |---|---|---|
 | Tap the tag | "What are we working on?" | `greeting_01` |
 | You say "stats assignment" | "Statistics. Lovely. I'll be watching, quietly." | `task_ack_stats_01` |
-| A MrBeast video, level 1 | "MrBeast is not on the syllabus." | `roast_mrbeast_l12_01` |
-| Another YouTube video, level 2 | "YouTube again. The algorithm is winning." | `roast_youtube_l2_01` |
-| Still there, level 3 | "Right. YouTube is closed. Work. Now." | `roast_youtube_l3_01` |
+| "Linear regression explained - YouTube" | Nothing. It's on task, so he stays quiet. | |
+| Netflix, level 1 | "Netflix. During a Pomodoro. Daring." | `roast_netflix_l1_01` |
+| Netflix again, level 2 | "Netflix again. Are you still watching? Yes. Sadly." | `roast_netflix_l2_01` |
+| Still there, level 3 | "Right. Pause it. Close it. Work. Now." | `roast_netflix_l3_01` |
 | You go back to work | "Look at that. Actual statistics. I'm almost moved." | `praise_stats_01` |
 | TikTok on the phone | "TikTok? Nope." | `roast_tiktok_phone_l12_01` |
 | TikTok again | "TikTok? Already? Nope." The phone jumps to Inky's page. | `roast_tiktok_phone_l12_02` |
@@ -67,15 +93,64 @@ A session on a statistics assignment. Inky teases the choice and leaves the pers
 
 We got these by asking [`server/library.py`](server/library.py) for each moment of this session, so they're the clips Inky would actually pick. The models still make the calls: Gremlin-Judge decides the slip, and Qwen3.5-4B decides that "it's for the lecture" is an allow, "two more minutes" is a two-minute deal and boredom isn't a fair reason to quit (simple rules get the first look at quit reasons). Only the words are pre-written.
 
+### The web page
+
+The same session on Inky's web page ([`ui/`](ui/index.html)). It runs on the laptop, and the phone gets sent to it from level 2.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/readme/ui-level2-proof.jpg" alt="Inky's web page at level 2: TikTok opened on the phone is marked off task, the patience bar shows Nudge and Personal filled, and the proof panel reads 0 internet connections, 128 local AI calls"></td>
+<td width="50%"><img src="docs/readme/ui-level3-nuclear.jpg" alt="Inky's web page at level 3: the page turns dark and Inky is furious, with ink splatter around him; the timer reads 02:02"></td>
+</tr>
+<tr>
+<td><b>Level 2.</b> TikTok on the phone, judged off task. The patience bar fills, and the proof panel counts Lemonade calls and internet connections.</td>
+<td><b>Level 3.</b> The page goes dark and Inky splatters.</td>
+</tr>
+<tr>
+<td><img src="docs/readme/ui-quit-bargain.jpg" alt="The quit bargain: Inky winks, a 25-second countdown asks 'Five more minutes?' because 'I'm bored' didn't convince him, with buttons 'Fine, five more' and 'Quit anyway'"></td>
+<td><img src="docs/readme/voice-library.jpg" alt="The voice library page: 649 recorded, 649 lines, 52 occasions, 37:01 of audio, with the greeting clips listed and playable"></td>
+</tr>
+<tr>
+<td><b>Quitting.</b> "I'm bored" didn't convince him, so he offers a deal with a countdown.</td>
+<td><b>The voice library.</b> All 649 clips, by occasion, playable in <a href="docs/voice-library.html"><code>docs/voice-library.html</code></a>.</td>
+</tr>
+</table>
+
+<sub>Web page shots use the page's mock mode (`ui/index.html?mock=l2`, `l3`, `bargain-guilt`), so the timer and the proof panel numbers are sample values. In a real session the panel reads <code>GET /proof</code>. Captured with headless Chrome from a static server.</sub>
+
 The timings are in [`server/config.py`](server/config.py), and `scripts/run.sh --demo` shrinks them so a whole session fits in 3 minutes.
+
+## What makes this hard
+
+**Relevance beats platform.** The same site can be on task or off task. During a stats assignment, "Linear regression explained - YouTube" is the work; another YouTube video gets "Ah, YouTube. Is that a lecture? It isn't, is it." (`roast_youtube_l1_02`). During biology revision, "The Krebs Cycle Rap (mnemonic) - YouTube" is on task. So the judge reads the task and the title together, following the label policy in [`training/OBJECTIVE.md`](training/OBJECTIVE.md). The held-out set is built from these pairs, and it's where keyword rules miss 53.3% of slips ([`eval/results.md`](eval/results.md)).
+
+**The phone gives almost nothing.** iOS tells a Shortcut which app opened and nothing else: no title, no URL. So phone rows are judged by app (rule 8 in [`OBJECTIVE.md`](training/OBJECTIVE.md)), the phone gets a longer grace period (10 s against 8 s on the laptop, [`server/config.py`](server/config.py)), and the laptop does the talking for both ([`phone/SHORTCUTS.md`](phone/SHORTCUTS.md)).
+
+**The minute must not change the verdict.** The judge gets the session minute, because the roast uses it ("TikTok? Minute 4?"). A small model can easily learn "late in the session means slipping". Rule 9 says it mustn't, and the model card checks it: the same label at 4 different minutes on all 460 rows, 1,840 calls, 100%.
+
+**Unclear means neutral.** A false accusation costs more than a missed slip, because it loses the user's trust. Empty titles, new tabs and loading pages are `neutral` (rule 1), and a judge call that fails or times out counts as `neutral` too ([`server/judge.py`](server/judge.py)).
+
+**The anger ramp has to be fair.** Grace periods, three levels, deals with a timer, a gentle mode after "rough day", and no roasting a window that's already hidden or gone. All of it is one state machine, [`server/session.py`](server/session.py), with 99 tests of its own in [`tests/test_session.py`](tests/test_session.py).
+
+**Quitting needs a reason.** Ending early opens a bargain. Inky asks why; Qwen3.5-4B (after a quick rule check) decides whether the reason is fair ("my sister is locked out") or weak ("I'm bored"). Fair reasons end the session with no guilt. Weak ones get a five-minute counter-offer, and if the judgement fails, the reason counts as weak.
+
+What else it took:
+
+| Piece | What it does | Where |
+|---|---|---|
+| 703 Python tests | Prompts 215, voice library 143, watcher 127, session 99, judge 50, and the rest; none can reach a real Lemonade | `python -m pytest -q`, [`tests/`](tests/) |
+| 60 Swift tests | Notch, debounce, minimise, title rules, overlay | `cd mac && swift test`, [`mac/Tests/`](mac/Tests/InkyCoreTests/) |
+| The GGUF fix | Our trained GGUF declared a layer it had no weights for, so Lemonade wouldn't load it. The fix rewrites the header and copies the weights byte for byte | [`tools/fix_gguf_mtp.py`](tools/fix_gguf_mtp.py) |
+| 649-clip voice library | Picks the most specific clip for each moment, never repeats one in a session while an unused one fits, and falls back to the least recently used | [`server/library.py`](server/library.py) |
+| Offline proof | Counts every model call and sorts every live connection; the shell check uses the system's own `lsof` | [`server/ledger.py`](server/ledger.py), [`scripts/prove_offline.sh`](scripts/prove_offline.sh) |
 
 ## The numbers
 
-The numbers come from two different test sets, and each row says which.
+The numbers come from three test sets, and each row says which.
 
 Our held-out set, [`training/heldout_eval.jsonl`](training/heldout_eval.jsonl), has 41 rows, most of them deliberately ambiguous (same site, opposite verdicts). None of its (task, app, title) triples appear in the 43 training seeds; the one-liner below checks that. The 6,000 generated training rows aren't in the repo, so for those you have the model card's word that the held-out file was never read during data generation or training.
 
-The training session's unseen-task set has 317 rows over 14 task domains that weren't in training. It was built and scored during training ([`training/MODEL_CARD.md`](training/MODEL_CARD.md)), and we haven't re-run it on the Mac.
+The training session's unseen-task set has 317 rows over 14 task domains that weren't in training, and its adversarial set has 100 rows aimed at the hardest boundary cases. Both were built and scored during training ([`training/MODEL_CARD.md`](training/MODEL_CARD.md)), and we haven't re-run them on the Mac.
 
 ```bash
 python -c "import json;r=lambda p:[json.loads(l) for l in open(p,encoding='utf-8') if l.strip()];k=lambda x:(x['task'].lower(),x['app'].lower(),x['title'].lower());print(len({k(x) for x in r('training/seed_examples.jsonl')}&{k(x) for x in r('training/heldout_eval.jsonl')}))"   # prints 0
@@ -88,10 +163,17 @@ python -c "import json;r=lambda p:[json.loads(l) for l in open(p,encoding='utf-8
 | Gremlin-Judge | unseen-task, 317 rows | 99.05% (314/317) | 1.05% (2/190) | 0.79% (1/127) | [`training/MODEL_CARD.md`](training/MODEL_CARD.md) |
 | claude-opus-5-5 | unseen-task, 317 rows | 98.74% (313/317) | 1.05% (2/190) | 1.57% (2/127) | [`training/MODEL_CARD.md`](training/MODEL_CARD.md) |
 | Qwen3.5-0.8B, untrained | unseen-task, 317 rows | 46.69% | not reported | not reported | [`training/MODEL_CARD.md`](training/MODEL_CARD.md) |
+| Gremlin-Judge | adversarial, 100 rows | 99.00% (99/100) | 1.89% (1/53) | 0.00% (0/47) | [`training/MODEL_CARD.md`](training/MODEL_CARD.md) |
+| claude-opus-5-5 | adversarial, 100 rows | 99.00% (99/100) | not reported | not reported | [`training/MODEL_CARD.md`](training/MODEL_CARD.md) |
 
 > **TODO: Gremlin-Judge on our 41-row held-out set.** Not measured yet. Run `python eval/run_eval.py` on the demo Mac with Lemonade up, then copy its row from `eval/results.md` into the table above. Until then the cells stay empty on purpose.
 
 A false accusation is an `on_task` or `neutral` activity judged `off_task`. A missed slip is an `off_task` activity judged anything else. Our targets are 5% and 15% ([`training/OBJECTIVE.md`](training/OBJECTIVE.md)).
+
+<p align="center">
+  <img src="docs/readme/bench-errors.jpg" width="900" alt="Three cards on the 317-row unseen-task set: false accusations 1.05% (2/190) for both Gremlin-Judge and claude-opus-5-5; missed slips 0.79% (1/127) for Gremlin-Judge and 1.57% (2/127) for claude-opus-5-5; median decision time 40.3 ms for Gremlin-Judge on an L4 GPU and 1,202 ms for claude-opus-5-5 in the cloud"><br>
+  <sub>Slide 11 of the <a href="docs/pitch/html/index.html">pitch deck</a>, cropped. Errors from the 317-row unseen-task set. The 40.3 ms is on the training session's L4 GPU; we haven't measured speed on the M2.</sub>
+</p>
 
 Keyword rules miss 8 of the 15 slips in the held-out set, because a site's name says little about what you're doing on it. Three of the 14 rows they got wrong, from [`eval/results.md`](eval/results.md):
 
@@ -101,7 +183,7 @@ Keyword rules miss 8 of the 15 slips in the held-out set, because a site's name 
 | File my tax return | Cheap flights to Lisbon - Google Flights | `off_task` | `on_task` |
 | Prepare slides for Monday's marketing pitch | Notion: Habit tracker 2026 | `off_task` | `on_task` |
 
-Gremlin-Judge is Qwen3.5-0.8B, fine-tuned with LoRA on 6,000 examples and quantised to a 510 MB GGUF (Q4_K_M). It answers with exactly one word: `on_task`, `off_task` or `neutral`. On the training session's NVIDIA L4 GPU its median answer took 40.3 ms; we haven't measured it on the M2 yet. The model card has the training details and the other candidates we tried.
+Gremlin-Judge is Qwen3.5-0.8B, fine-tuned with LoRA on 6,000 examples and quantised to a 510 MB GGUF (Q4_K_M). It answers with exactly one word: `on_task`, `off_task` or `neutral`. The model card has the training details and the other candidates we tried.
 
 ## Private by design
 
@@ -115,11 +197,6 @@ Inky sees app names and window titles. That's a diary of your day, so it stays o
 | The voice is files on disk | 649 mp3 clips in [`assets/voice/posh_josh/`](assets/voice/posh_josh/index.json), played with `afplay` ([`server/voice.py`](server/voice.py)) | Switch the Wi-Fi off and start a session |
 
 One thing used the cloud, once, while we were building: we generated Inky's 649 lines with ElevenLabs ("Posh Josh", `eleven_v4` with emotion tags like `[deadpan]`). That step only ever saw our script. [`tools/voice_library/generate.md`](tools/voice_library/generate.md) has the exact steps, and [`server/library.py`](server/library.py) picks a clip for each moment at runtime. If you'd rather have no recorded voice at all, `INKY_VOICE_SOURCE=tts` brings back the older path: Qwen3.5-4B writes each line and Kokoro speaks it, both in Lemonade.
-
-<p align="center">
-  <img src="docs/assets/inky-ui.png" width="820" alt="The Inky web page mid-roast: timer, Inky's angry face, TikTok judged off task, the patience meter at level 2, and the proof panel showing 0 internet connections"><br>
-  <sub>The Inky web page. The proof panel on the right reads <code>GET /proof</code>; this screenshot uses sample numbers, the live panel counts real calls.</sub>
-</p>
 
 ## How it's built
 
@@ -163,6 +240,31 @@ Inky.app ([`mac/`](mac/README.md)) is a native SwiftUI menu-bar app. It starts t
 
 The phone runs no model and no app of ours. Two iPhone Shortcuts report when a watched app opens or closes, and an NFC tag starts and ends the session and switches Do Not Disturb ([`phone/SHORTCUTS.md`](phone/SHORTCUTS.md), about 20 minutes to set up). The laptop roasts phone slips out loud in Inky's voice; the Shortcut gets the same line back, can read it out, and opens Inky's page on the phone from level 2.
 
+## Built in one day
+
+Every commit is from 11 December 2026. Times are commit times from `git log --format='%ad %s' --date=format:%H:%M --reverse`; the subjects are copied as written. A selection of the 32:
+
+| Time | Commit |
+|---|---|
+| 10:55 | Add Gremlin pitch README, build plan and Gremlin-Judge training objective |
+| 12:42 | Stubs for every shared contract, config with demo mode, mock Lemonade |
+| 12:50 | Judge (prompted, gremlin, rules) with cache, and the held-out eval |
+| 12:54 | Session state machine: grace, slips, escalation, phone verdicts, talk-back, bargain, report |
+| 12:56 | Laptop watcher, minimiser, replay scenarios, iPhone Shortcuts guide, Windows scripts |
+| 13:08 | Inky web UI: 13 emotions, anger ramp, timer, activity chip, push-to-talk WAV, report card |
+| 13:31 | Review fixes: minimise only the expected window, away event, 127.0.0.1, no 'minute 0' |
+| 13:55 | Mac-first: the demo runs on a MacBook (M2) with AMD Lemonade on Metal |
+| 13:58 | Quitting is hard: Inky asks why, releases fair reasons, guilt-trips weak ones |
+| 14:00 | Inky.app: native macOS menu-bar app with the floating Inky overlay |
+| 14:00 | Proof panel, offline proof, Inky's moods in the README, reviewer guide |
+| 14:07 | Security: no wildcard CORS, only laptop and phone devices |
+| 14:49 | Wire in the trained Gremlin-Judge; record Posh Josh as Inky's voice |
+| 14:49 | Inky in the notch: Island, Ink spill and Peek morph styles |
+| 14:54 | Tests can never reach a real Lemonade |
+| 15:39 | Pitch deck draft, Gremlin-Judge GGUF fix, Posh Josh line plan |
+| 15:45 | Inky speaks in Posh Josh: 649 pre-recorded lines for every moment |
+| 16:05 | HTML pitch deck: 15 offline slides with the ink notch |
+
 ## Quick start
 
 macOS on Apple Silicon:
@@ -186,7 +288,7 @@ python -m uvicorn server.main:app --port 8000
 ### Tests
 
 ```bash
-python -m pytest -q                                   # 703 passed on the demo Mac, 11 Dec 2026
+python -m pytest -q                                   # 703 passed in 8.1 s on the demo Mac, 11 Dec 2026
 node --test tests/test_ui_overlay.mjs tests/test_ui_wav.mjs   # UI: 2 test files, both pass
 cd mac && swift test                                  # 60 Swift tests (not re-run today)
 ```
@@ -226,7 +328,7 @@ tools/fix_gguf_mtp.py        the GGUF header fix that let Lemonade load our mode
 tools/mock_lemonade.py       a fake Lemonade for tests and machines without it
 assets/voice/posh_josh/      the clips, 37 minutes of audio
 scripts/                     setup, run, prove_offline (.sh for macOS, .ps1 for Windows)
-docs/                        build plan, pitch deck, Inky's images
+docs/                        build plan, pitch deck, voice library page, Inky's images
 tests/                       Python and UI tests
 ```
 

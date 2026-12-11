@@ -147,7 +147,7 @@ enum NotchRender {
                         Circle().fill(Color(red: 1, green: 0.37, blue: 0.34)).frame(width: 11)
                         Circle().fill(Color(red: 1, green: 0.74, blue: 0.18)).frame(width: 11)
                         Circle().fill(Color(red: 0.16, green: 0.78, blue: 0.25)).frame(width: 11)
-                        Text("MrBeast: I Survived 7 Days In An Abandoned City - YouTube")
+                        Text("Stranger Things | Netflix")
                             .font(.system(size: 12, weight: .medium)).foregroundStyle(Color(white: 0.3)).lineLimit(1)
                             .padding(.leading, 10)
                         Spacer()

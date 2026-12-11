@@ -49,8 +49,8 @@ public enum Showcase {
     ]
 
     public static let lines = [
-        "l1": "MrBeast is not on the syllabus.",
-        "l2": "MrBeast again? Minute fourteen. Stats is due Friday.",
+        "l1": "Netflix. During a Pomodoro. Daring.",
+        "l2": "Netflix again. Are you still watching? Yes. Sadly.",
         "l3": "Third time. I'm closing it myself.",
         "proud": "Look at you. Actual work. I'm proud and a little scared.",
         "break": "Five minutes. Stretch. I am timing you.",
@@ -71,7 +71,7 @@ public enum Showcase {
         s.pomodoroIndex = 1
         s.pomodoroTotal = 2
         let onTask = act("on_task", title: "Linear regression explained - YouTube")
-        let offTask = act("off_task", title: "MrBeast: I Survived 7 Days In An Abandoned City - YouTube")
+        let offTask = act("off_task", title: "Stranger Things | Netflix")
         func speak(_ key: String, at a: Double, _ b: Double) {
             let line = lines[key]!
             if t >= a { s.lastLine = line }
