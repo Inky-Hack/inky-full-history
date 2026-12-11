@@ -308,7 +308,21 @@ KINDS = {
     "deal_over": {"task": TASK, "app": "TikTok"},
     "report": {"task": TASK, "focus_minutes": 42, "slips": 3, "worst_app": "TikTok",
                "best_excuse": "It's for research", "pomodoros_done": 2},
+    "bargain_ask": {"task": TASK, "minute": 12, "minutes_left": 13},
+    "quit_fair": {"task": TASK, "reason": "my mum needs me", "category": "people"},
+    "quit_guilt": {"task": TASK, "reason": "I'm bored", "minute": 12, "minutes_left": 13, "slips": 2,
+                   "last_excuse": "It's for research"},
+    "quit_unsure": {"task": TASK, "reason": "I need to go to the gym"},
+    "quit_final": {"reason": "I'm bored"},
+    "quit_no_reason": {},
+    "bargain_silence": {},
+    "quit_deal": {"task": TASK, "deal_minutes": 5},
+    "quit_deal_done": {"task": TASK, "deal_minutes": 5},
+    "quit_deal_broken": {"task": TASK, "deal_left": 3.4},
+    "quit_free": {"task": TASK},
 }
+QUIT_KINDS = ["bargain_ask", "quit_fair", "quit_guilt", "quit_unsure", "quit_final", "quit_no_reason",
+              "bargain_silence", "quit_deal", "quit_deal_done", "quit_deal_broken", "quit_free"]
 
 
 @pytest.mark.parametrize("kind", list(KINDS))
@@ -330,7 +344,7 @@ def test_unknown_kind_is_empty():
 
 
 @pytest.mark.parametrize("kind", ["greeting", "task_ack", "bargain", "bargain_kept", "break_start",
-                                  "break_over", "break_overrun", "deal_over", "praise"])
+                                  "break_over", "break_overrun", "deal_over", "praise", *QUIT_KINDS])
 def test_fixed_kinds_never_touch_the_model(monkeypatch, kind):
     monkeypatch.setattr(lemonade, "chat", fake_chat(exc=AssertionError("template kinds must be instant")))
     for _ in range(5):
@@ -388,7 +402,7 @@ def test_fixed_lines():
 
 
 def test_no_template_mentions_gremlin_or_shouts():
-    pools = list(P.TEMPLATES.values()) + list(P.ROAST_FALLBACKS.values()) + [P.ROUGH_DAY_REPLIES]
+    pools = list(P.TEMPLATES.values()) + list(P.ROAST_FALLBACKS.values()) + [P.ROUGH_DAY_REPLIES, P.QUIT_OFFERS]
     for pool in pools:
         for t in pool:
             assert "Gremlin" not in t and "!" not in t and P.is_safe(t), t
@@ -610,3 +624,170 @@ def test_lemonade_both_refused_raises(monkeypatch):
     assert lemonade._client is before
     # And prompts still never raise: the roast falls back to a canned line.
     assert P.write_roast(ROAST_CTX)
+
+
+
+# --- quitting early: judge_quit_reason ------------------------------------------------------------
+QUIT_CTX = {"task": TASK, "minute": 12, "minutes_left": 13, "slips": 2, "last_excuse": None, "supportive": False,
+            "activity": {"device": "phone", "app": "TikTok", "title": "", "label": "off_task"}}
+
+
+@pytest.mark.parametrize("reason,verdict,category", [
+    ("my mum needs me", "fair", "people"),
+    ("There's an emergency at home", "fair", "people"),
+    ("I have to pick up my little sister", "fair", "people"),
+    ("I feel sick", "fair", "ill"),
+    ("I've got a migraine", "fair", "ill"),
+    ("I finished the assignment", "fair", "done"),
+    ("I'm done with it, submitted", "fair", "done"),
+    ("my lecture starts in 10 minutes", "fair", "commitment"),
+    ("I have a shift at work", "fair", "commitment"),
+    ("I've got an exam at 3", "fair", "commitment"),
+    ("dinner's ready", "fair", "food"),
+    ("I'm having a rough day", "fair", "rough"),
+    ("honestly I'm overwhelmed", "fair", "rough"),
+    ("I'm bored", "weak", "weak"),
+    ("can't be bothered", "weak", "weak"),
+    ("I want to watch Netflix", "weak", "weak"),
+    ("I just want to play Fortnite", "weak", "weak"),
+    ("I'm sick of this", "weak", "weak"),
+    ("tired of this", "weak", "weak"),
+    ("just because", "weak", "shrug"),
+    ("no reason", "weak", "shrug"),
+    ("hmm, maybe", "weak", "shrug"),
+    ("", "weak", "shrug"),
+])
+def test_quit_precheck(reason, verdict, category):
+    assert P.quit_precheck(reason) == {"verdict": verdict, "category": category}
+
+
+@pytest.mark.parametrize("reason", ["I need to go to the gym", "I haven't finished but whatever", "it's sunny",
+                                    "I'm a bit tired"])
+def test_quit_precheck_leaves_unclear_reasons_to_the_model(reason):
+    assert P.quit_precheck(reason) is None
+
+
+@pytest.mark.parametrize("reason,gist", [
+    ("I'm bored", "bored"),
+    ("um, I'm just so bored honestly", "bored"),
+    ("I want to quit because I'm bored", "bored"),
+    ("I want to watch Netflix", "you want to watch Netflix"),
+    ("I need to go to the gym", "you need to go to the gym"),
+    ("my friends are online", "your friends are online"),
+    ("I am tired of this", "you are tired of this"),
+    ("no", ""),
+])
+def test_reason_gist(reason, gist):
+    assert P.reason_gist(reason) == gist
+
+
+def test_clear_reasons_never_touch_the_model(monkeypatch):
+    monkeypatch.setattr(lemonade, "chat", fake_chat(exc=AssertionError("rules must answer instantly")))
+    fair = P.judge_quit_reason(QUIT_CTX, "my mum needs me")
+    assert fair["verdict"] == "fair" and fair["source"] == "rule" and "stop asking" not in fair["reply"]
+    weak = P.judge_quit_reason(QUIT_CTX, "I'm bored")
+    assert weak["verdict"] == "weak" and weak["source"] == "rule"
+    assert weak["reply"].startswith("Bored.") and "stop asking" in weak["reply"]
+
+
+def test_guilt_trip_is_specific_safe_and_short(monkeypatch):
+    monkeypatch.setattr(lemonade, "chat", fake_chat(exc=AssertionError("no model")))
+    outs = {P.judge_quit_reason(QUIT_CTX, "I'm bored")["reply"] for _ in range(8)}
+    assert len(outs) >= 4                                    # it rotates
+    joined = " ".join(outs)
+    assert "13 minutes" in joined and "minute 12" in joined and "TikTok" in joined and "Statistics" in joined
+    for out in outs:
+        assert P.is_safe(out) and "!" not in out and "{" not in out and len(out.split()) <= 32, out
+        assert "inute 0" not in out
+
+
+def test_guilt_trip_names_the_app_in_the_reason(monkeypatch):
+    monkeypatch.setattr(lemonade, "chat", fake_chat(exc=AssertionError("no model")))
+    ctx = {**QUIT_CTX, "activity": None}
+    outs = [P.line("quit_guilt", {**ctx, "reason": "I want to watch Netflix"}) for _ in range(8)]
+    assert any("Netflix will survive another 13 minutes" in o for o in outs)
+
+
+def test_supportive_mode_every_reason_is_fair(monkeypatch):
+    monkeypatch.setattr(lemonade, "chat", fake_chat(exc=AssertionError("no model")))
+    for reason in ("I'm bored", "", "I want to watch Netflix"):
+        res = P.judge_quit_reason({**QUIT_CTX, "supportive": True}, reason)
+        assert res["verdict"] == "fair" and res["reply"] in P.TEMPLATES["quit_fair_rough"]
+
+
+def test_quit_model_request_shape(monkeypatch):
+    calls = []
+    monkeypatch.setattr(lemonade, "chat", fake_chat('{"verdict": "fair", "reply": "Go on, then."}', calls=calls))
+    res = P.judge_quit_reason(QUIT_CTX, "I need to go to the gym")
+    assert res == {"verdict": "fair", "reply": "Go on, then.", "category": "model", "source": "model"}
+    c = calls[0]
+    assert c["response_format"] == {"type": "json_object"} and c["temperature"] == 0.5 and c["timeout"] <= 6
+    brief = c["messages"][-1]["content"]
+    assert "Minute 12" in brief and "13 minutes left" in brief and "Slips so far: 2" in brief
+    assert "TikTok" in brief and '"I need to go to the gym"' in brief
+
+
+def test_quit_model_weak_gets_our_offer_not_its_own(monkeypatch):
+    raw = '{"verdict": "weak", "reply": "The gym. At minute 12. Five more minutes and we have a deal."}'
+    monkeypatch.setattr(lemonade, "chat", fake_chat(raw))
+    res = P.judge_quit_reason(QUIT_CTX, "I need to go to the gym")
+    assert res["verdict"] == "weak" and res["source"] == "model"
+    assert res["reply"].startswith("The gym. At minute 12.")
+    assert res["reply"].count("ive more minutes") == 1 and "stop asking" in res["reply"]
+
+
+@pytest.mark.parametrize("raw", ["not json", '{"verdict": "maybe", "reply": "Hm."}', '{"reply": "Go."}', "[]", ""])
+def test_quit_model_garbage_is_weak_but_gentle(monkeypatch, raw):
+    monkeypatch.setattr(lemonade, "chat", fake_chat(raw))
+    res = P.judge_quit_reason(QUIT_CTX, "I need to go to the gym")
+    assert res["verdict"] == "weak" and res["source"] == "fallback"
+    assert any(res["reply"].startswith(u) for u in P.TEMPLATES["quit_unsure"]) and "stop asking" in res["reply"]
+
+
+def test_quit_model_down_is_weak_but_gentle(monkeypatch):
+    monkeypatch.setattr(lemonade, "chat", fake_chat(exc=TimeoutError("slow")))
+    res = P.judge_quit_reason(QUIT_CTX, "I need to go to the gym")
+    assert res["verdict"] == "weak" and res["category"] == "unsure"
+
+
+@pytest.mark.parametrize("reply", [
+    "Gym. At minute 40. Brave.",                       # a number that isn't in the brief
+    "Gym. Stupid idea.",                               # unsafe
+    "Gym. The Tudors would be ashamed.",               # copied the prompt's example
+    "Gym at minute 0. Sure.",                          # minute zero
+])
+def test_quit_model_bad_reply_keeps_the_verdict_with_a_template(monkeypatch, reply):
+    monkeypatch.setattr(lemonade, "chat", fake_chat(json.dumps({"verdict": "weak", "reply": reply})))
+    res = P.judge_quit_reason(QUIT_CTX, "I need to go to the gym")
+    assert res["verdict"] == "weak" and res["source"] == "fallback"
+    assert reply not in res["reply"] and "stop asking" in res["reply"]
+
+
+def test_quit_kinds_with_supportive_are_gentle():
+    assert P.line("bargain_ask", {"task": TASK, "minute": 3, "supportive": True}) in P.TEMPLATES["bargain_ask_supportive"]
+    assert P.line("quit_no_reason", {"supportive": True}) in P.TEMPLATES["quit_no_reason_supportive"]
+    assert P.line("bargain_silence", {"supportive": True}) in P.TEMPLATES["bargain_silence_supportive"]
+
+
+def test_quit_final_says_the_reason_back():
+    outs = {P.line("quit_final", {"reason": "I'm bored"}) for _ in range(5)}
+    assert all("ored" in o for o in outs)
+    assert P.line("quit_final", {"reason": None}) == "Noted. I'll remember this."
+
+
+def test_report_notes_the_quit(monkeypatch):
+    monkeypatch.setattr(lemonade, "chat", fake_chat(exc=RuntimeError("down")))
+    base = {"focus_minutes": 12, "slips": 1, "worst_app": "TikTok"}
+    assert "weak excuse" in P.line("report", {**base, "quit_reason": "bored", "quit_verdict": "weak"})
+    assert "without a word" in P.line("report", {**base, "quit_reason": None, "quit_verdict": "weak"})
+    assert "fair reason" in P.line("report", {**base, "quit_reason": "mum", "quit_verdict": "fair"})
+    assert "as agreed" in P.line("report", {**base, "quit_reason": "bored", "quit_verdict": "deal"})
+    assert "Left" not in P.line("report", {**base, "quit_reason": None, "quit_verdict": None})
+    out = P.line("report", {**KINDS["report"], "quit_reason": "bored", "quit_verdict": "weak"})
+    assert len(out.split()) <= P.REPORT_MAX_WORDS
+
+
+def test_quit_fixed_lines_are_prerendered():
+    for line in ("No reason? Bold. Fine.", "Silence. I'll take that as 'keep going'.",
+                 "Fair enough. Go. I'll keep your seat warm."):
+        assert line in P.FIXED_LINES

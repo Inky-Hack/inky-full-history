@@ -8,12 +8,15 @@ Everything here is safe to call from the state machine: no function raises.
 - write_roast(ctx)      model line, cleaned; canned line on any failure
 - talk_back(ctx, said)  model JSON, validated; "Nice try." on bad JSON
 - line(kind, ctx)       instant templates (praise too); report may use the model (4 s max)
+- judge_quit_reason(ctx, reason)  quitting early: {"verdict": "fair"|"weak", "reply"}; rules first, then
+                        the model (JSON, validated); weak on any failure, gently. A weak reply ends on the offer.
 - FIXED_LINES           exact strings worth pre-rendering at startup
 - session_lines(task)   task-specific lines worth pre-rendering once the task is known
 """
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import string
@@ -262,6 +265,23 @@ def _vals(ctx: dict | None) -> dict:
     if excuse and len(excuse.split()) <= 8:
         v["excuse"] = excuse
         v["Excuse"] = _cap(excuse)
+    # Quitting early: the reason (as Inky repeats it back), slips in words, deal minutes.
+    gist = reason_gist(c.get("reason")) if c.get("reason") else ""
+    if gist:
+        v["reason"] = gist
+        v["Reason"] = _cap(gist)
+        named = _reason_thing(c.get("reason"))
+        if named:                       # "I want to watch Netflix": Netflix beats whatever is on screen
+            v["thing"], v["Thing"] = named, _cap(named)
+    if isinstance(c.get("slips"), int) and not isinstance(c.get("slips"), bool) and c["slips"] > 0:
+        n = c["slips"]
+        v["slip_count"] = f"{_num(n)} slip{'s' if n != 1 else ''}"
+        v["Slip_count"] = _cap(v["slip_count"])
+    if isinstance(c.get("deal_minutes"), int) and c["deal_minutes"] > 0:
+        v["Mins"] = _cap(_spoken_minutes(c["deal_minutes"]))
+    if isinstance(c.get("deal_left"), (int, float)) and c["deal_left"] > 0:
+        v["deal_left"] = _minutes(math.ceil(c["deal_left"]))
+        v["Deal_left"] = _cap(v["deal_left"])
     return v
 
 
@@ -335,7 +355,126 @@ TEMPLATES: dict[str, list[str]] = {
         "Those were your minutes. I kept my side. Your turn.",
         "Time. I trust you to close {app} yourself. Don't make me check.",
     ],
+    # --- quitting early: ask for a reason, release or guilt-trip -------------------------
+    "bargain_ask": [
+        "Quitting at minute {minute}? Give me one good reason.",
+        "Leaving with {left} to go? Go on, then. What's the reason?",
+        "Minute {minute}, and you're off? I'll need a reason. A good one.",
+        "Stopping {task} already? Convince me.",
+        "Leaving already? One good reason, and I'll let you go.",
+    ],
+    "bargain_ask_supportive": [
+        "Need to stop? That's alright. Tell me what's up.",
+        "Okay. Want to tell me why? No wrong answers today.",
+    ],
+    "quit_fair": [
+        "Fair enough. Go. I'll keep your seat warm.",
+        "That's a proper reason. Go on. {Task} will wait.",
+        "Fair. Off you go. I'll hold your place.",
+        "Right, that counts. Go. We'll pick this up later.",
+    ],
+    "quit_fair_done": [
+        "Finished? Then you've earned it. Go and enjoy it.",
+        "Done is done. Lovely work. Off you go.",
+        "{Task}, finished. I'm genuinely proud. Go.",
+    ],
+    "quit_fair_ill": [
+        "Go and rest. {Task} isn't going anywhere.",
+        "Of course. Water, rest, no screens. {Task} can wait.",
+        "Go and look after yourself. That's the actual priority.",
+    ],
+    "quit_fair_people": [
+        "Go. Don't give {task} a second thought.",
+        "Of course. Go. I'll keep your seat warm.",
+        "People first. Go on. {Task} will keep.",
+    ],
+    "quit_fair_commitment": [
+        "Off you go, then. Don't be late.",
+        "Fair. Go. Good luck. We'll pick this up later.",
+        "That's a real reason. Go. I'll keep your seat warm.",
+    ],
+    "quit_fair_food": [
+        "Food is a fair reason. Go. Eat something with a vegetable in it.",
+        "Fair. Nobody revises well hungry. Go and eat.",
+    ],
+    "quit_fair_rough": [
+        "Of course. You did what you could today. Go gently.",
+        "That's a good enough reason. Be kind to yourself tonight.",
+        "Okay. Rest. We'll try again when you're ready.",
+    ],
+    "quit_guilt": [   # weak reason: mock the reason, never the person. The offer is added after.
+        "{Reason}. You promised {task} a whole Pomodoro. {Thing} will survive another {left}.",
+        "{Reason}. At minute {minute}. {Task} was just getting interesting.",
+        "{Reason}. Earlier it was '{excuse}'. You're on quite a run.",
+        "{Reason}. That's not a reason, that's a mood. Moods pass. Usually in about {left}.",
+        "{Reason}. {Slip_count} already, and now this. {Task} deserves a better ending.",
+        "{Reason}. Fascinating. Shall I write that on the report card?",
+        "{Reason}. I've heard better from people skipping leg day.",
+        "That's not a reason, that's a mood. Moods pass.",
+    ],
+    "quit_shrug": [   # "yes", "no", "dunno": not an answer at all
+        "I asked for a reason, not a shrug.",
+        "That's not a reason. That's a noise.",
+        "Not quite a reason, is it.",
+    ],
+    "quit_unsure": [  # the model failed: weak, but gentle
+        "Hm. I'm not convinced.",
+        "That's a bit thin, isn't it.",
+        "I'm not sure that counts.",
+    ],
+    "quit_final": [
+        "Noted. Quit because: {reason}. I'll remember this.",
+        "Fine. {Reason}. That's going on the report card.",
+        "Your call. {Reason}. It goes in the report, in ink.",
+        "Right. Quitting because: {reason}. History will judge. I'll take notes.",
+        "Noted. I'll remember this.",
+    ],
+    "quit_no_reason": [
+        "No reason? Bold. Fine.",
+        "Not even an excuse. I'm almost impressed. Fine.",
+        "No reason at all. Very mysterious. Fine.",
+        "Just walking out, then. Bold. Fine.",
+    ],
+    "quit_no_reason_supportive": [
+        "That's okay. You don't owe me a reason. Go gently.",
+        "Alright. Rest. We'll try again another day.",
+    ],
+    "bargain_silence": [
+        "Silence. I'll take that as 'keep going'.",
+        "Nothing? Lovely. Back to it, then.",
+        "No answer. I'll assume you've come to your senses.",
+    ],
+    "bargain_silence_supportive": [
+        "No rush. We'll keep going, gently.",
+        "That's fine. Let's carry on, one small bit at a time.",
+    ],
+    "quit_deal": [
+        "Deal. {Mins}. Then I'll stop asking.",
+        "Deal. {Mins}, and you're free.",
+        "Shake on it. {Mins}. I'm counting.",
+        "Deal. Five minutes, then I'll stop asking.",
+    ],
+    "quit_deal_done": [
+        "{Mins}, as promised. Deal kept. Tap if you still want out. I won't ask.",
+        "That's your extra time. Deal kept. Tap if you still want out. I won't ask.",
+    ],
+    "quit_deal_broken": [
+        "We shook on it. {Deal_left} to go. Tap again if you're breaking the deal.",
+        "We had a deal. Tap again if you're breaking it.",
+    ],
+    "quit_free": [
+        "You kept your end. Go on, then.",
+        "A deal's a deal. Off you go.",
+        "Extra time done. You're free. Well played.",
+    ],
 }
+
+# The offer after a guilt trip. One of them says how to refuse it.
+QUIT_OFFERS = [
+    "Five more minutes and I'll stop asking.",
+    "Give me five more minutes. Then I'll stop asking.",
+    "Five more minutes and I'll stop asking. Or tap again, and own it.",
+]
 
 # Roast fallbacks: still name the thing and the task, in Inky's voice. Rotate per level.
 ROAST_FALLBACKS: dict[str, list[str]] = {
@@ -793,6 +932,280 @@ def validate_talk(data, ctx: dict, said: str) -> dict:
 
 
 # =====================================================================================
+# Quitting early: is the reason fair or weak? (bargain)
+# =====================================================================================
+QUIT_TIMEOUT = 6.0            # s; the user is standing there waiting for the verdict
+QUIT_MAX_WORDS = 22
+
+# Clearly fair reasons, by category (the category picks the release line). Checked before the weak list.
+_FAIR_RES: list[tuple[str, re.Pattern]] = [
+    ("people", re.compile(
+        r"\b(?:emergenc\w*|urgent|hospital|a\s?&\s?e|ambulance|accident|fire alarm|fire drill|police|"
+        r"burst pipe|flood(?:ed|ing)?|someone'?s hurt|got hurt|injur\w*|bleeding|locked (?:out|in))\b"
+        r"|\b(?:mum|mom|mam|mummy|dad|daddy|mother|father|parents?|sister|brother|gran\w*|nan|nana|grandpa|"
+        r"kids?|baby|son|daughter|child(?:ren)?|partner|wife|husband|girlfriend|boyfriend|family|flatmate|"
+        r"roommate|housemate|friend)\b.{0,40}?\b(?:needs?|need me|calling|called|call|ringing|rang|"
+        r"pick(?:ing)? (?:me |her |him |them )?up|help|sick|ill|hurt|hospital|emergency|waiting|"
+        r"arrived|is here|are here|crying|upset)\b"
+        r"|\b(?:pick up|collect|fetch|look after|babysit|feed)\s+(?:my |the |our )?"
+        r"(?:(?:little|baby|younger|older|big|two|three)\s+)?(?:kids?|son|daughter|"
+        r"sister|brother|child(?:ren)?|baby|dog|cat|nan|gran\w*)\b"
+        r"|\bfamily (?:emergency|thing|stuff|matter)\b", re.I)),
+    ("ill", re.compile(
+        r"\b(?:i'?m|i am|i feel|feeling|i'?ve got|i have|got|getting)\s+(?:a\s+)?(?:(?:really|so|very|quite|"
+        r"a bit|kind of|kinda|pretty)\s+)?(?:sick(?!\s+of)|ill|unwell|poorly|nauseous|dizzy|feverish|"
+        r"a fever|a cold|the flu|flu|covid|a migraine|a headache|cramps)\b"
+        r"|\b(?:headache|migraine|fever|throw(?:ing)? up|vomit\w*|nausea|stomach ?ache|toothache|"
+        r"period pain|doctor'?s?|dentist|gp appointment|my meds|medication|eyes? (?:hurt|hurts|are killing))\b",
+        re.I)),
+    ("done", re.compile(
+        r"\b(?:i'?ve|i have|i)\s+(?:just\s+|already\s+)?(?:finished|completed|submitted|handed (?:it )?in)\b"
+        r"|\b(?:finished|completed|submitted|handed in)\s+(?:it|the|my|this|everything)\b"
+        r"|\b(?:i'?m|i am|we'?re|all)\s+(?:all\s+)?(?:done|finished)\s+with\s+(?:it|the|my)\b"
+        r"|\bit'?s\s+(?:all\s+)?(?:done|finished|submitted|complete)\b"
+        r"|\b(?:task|assignment|essay|homework|work|it)\s+(?:is\s+)?(?:done|finished|complete)\b"
+        r"|^\s*(?:i'?m\s+)?(?:all done|finished|i finished|done and dusted)\s*[.!]*\s*$", re.I)),
+    ("commitment", re.compile(
+        r"\b(?:class|lecture|seminar|lab|tutorial|meeting|exam|test|interview|appointment|shift|practice|"
+        r"training|rehearsal|lesson|call|work|bus|train|flight|taxi|uber|lift)\s+(?:starts?|is starting|"
+        r"starting|begins?|in \d+|at \d|now|soon|in (?:five|ten|a few|two|a|fifteen) (?:min|mins|minutes))\b"
+        r"|\b(?:have|got|gotta|going to|need to (?:go to|get to|leave for)|late for|on my way to|"
+        r"leave for|off to)\s+(?:a |my |an |the |to )?(?:class|lecture|seminar|lab|tutorial|meeting|exam|"
+        r"test|interview|appointment|shift|work|job|practice|training|rehearsal|lesson|call)\b"
+        r"|\bcatch (?:the|my|a) (?:bus|train|flight)\b", re.I)),
+    ("food", re.compile(
+        r"\b(?:dinner|lunch|breakfast|tea|food)(?:'s| is)\s+(?:ready|here|on the table|getting cold)\b"
+        r"|\b(?:need to eat|have to eat|haven'?t eaten|starving)\b", re.I)),
+]
+_NOT_DONE = re.compile(r"\b(?:not|never|haven'?t|hasn'?t|didn'?t|isn'?t|nowhere near)\s+(?:\w+\s+){0,2}"
+                       r"(?:finish|finished|done|complete|completed|submitted)\b", re.I)
+# Clearly weak reasons.
+_WEAK_RE = re.compile(
+    r"\b(?:bored|boring|can'?t be (?:bothered|arsed)|cba|don'?t feel like (?:it|working|studying|doing)|"
+    r"not (?:in the|feeling the) mood|(?:want|wanna|gonna|going) to (?:watch|play|scroll|game|chill|relax|"
+    r"go out|hang out|nap|sleep|lie down|binge|stream|check)|"
+    r"netflix|tiktok|youtube|instagram|insta|twitch|reels|shorts|fortnite|minecraft|valorant|roblox|"
+    r"league|fifa|xbox|playstation|ps5|nintendo|gaming|video ?games?|"
+    r"(?:tired|sick|fed up) of (?:this|it|studying|working|the task|revising)|fed up|over it|"
+    r"just because|(?:cause|because|cos) i (?:want|feel like)|procrastinat\w*|"
+    r"friends? (?:are|is) (?:online|playing|out|going out)|party|pub|going out)\b", re.I)
+_SHRUG_RE = re.compile(
+    r"^\s*(?:(?:yes|yeah|yep|yup|no|nope|nah|hmm+|um+|uh+|maybe|dunno|i dunno|idk|i don'?t know|whatever|meh|"
+    r"nothing|no reason|because|cause|just|eh|not really|i just do|i just want to|reasons|stuff|well|so|i guess)"
+    r"[\s,.!?…]*)+$", re.I)
+_APPS = {"netflix": "Netflix", "tiktok": "TikTok", "youtube": "YouTube", "instagram": "Instagram",
+         "insta": "Instagram", "twitch": "Twitch", "fortnite": "Fortnite", "minecraft": "Minecraft",
+         "valorant": "Valorant", "roblox": "Roblox", "fifa": "FIFA", "xbox": "the Xbox",
+         "playstation": "the PlayStation", "ps5": "the PS5", "reels": "Reels", "the pub": "The pub"}
+
+
+def quit_precheck(reason) -> dict | None:
+    """Deterministic verdict for clear-cut reasons: {"verdict", "category"}, or None (ask the model)."""
+    s = " ".join(str(reason or "").split())
+    if not s:
+        return {"verdict": "weak", "category": "shrug"}
+    if is_rough_day(s):
+        return {"verdict": "fair", "category": "rough"}
+    for cat, rx in _FAIR_RES:
+        if rx.search(s) and not (cat == "done" and _NOT_DONE.search(s)):
+            return {"verdict": "fair", "category": cat}
+    if _SHRUG_RE.match(s):
+        return {"verdict": "weak", "category": "shrug"}
+    if _WEAK_RE.search(s):
+        return {"verdict": "weak", "category": "weak"}
+    return None
+
+
+_GIST_LEAD = re.compile(
+    r"^(?:(?:um+|uh+|erm|well|so|honestly|basically|just|like|because|'?cause|cos|coz|i mean|okay|ok|look|"
+    r"yeah|yes|no|inky|sorry|actually|i think|tbh|literally)\b[\s,]*)+", re.I)
+_GIST_QUIT = re.compile(
+    r"^(?:(?:i\s+(?:want|need|have|wanna|gotta)\s+(?:to\s+)?(?:quit|stop|end it)|i'?m\s+(?:quitting|stopping)|"
+    r"quit(?:ting)?|stop(?:ping)?)\b[\s,]*(?:(?:because|'?cause|cos|coz|as|since)\b\s*)?"
+    r"|(?:i\s+(?:want|need|have|wanna|gotta)\s+(?:to\s+)?(?:go|leave)|i'?m\s+(?:off|going|leaving))\s*,?\s*"
+    r"(?:because|'?cause|cos|coz|as|since)\b\s*)", re.I)
+_GIST_TAIL = re.compile(r"(?:[\s,]+(?:honestly|tbh|really|mate|inky|lol|to be honest|if i'?m honest|ok|okay|"
+                        r"right|innit|though|anyway))+\s*$", re.I)
+_FLIP = {"i": "you", "i'm": "you're", "im": "you're", "my": "your", "me": "you", "mine": "yours",
+         "myself": "yourself", "i've": "you've", "i'll": "you'll", "i'd": "you'd", "we": "you", "we're": "you're",
+         "our": "your", "us": "you"}
+
+
+def reason_gist(reason) -> str:
+    """'Um, I'm just bored, honestly' -> 'bored'; 'I want to watch Netflix' -> 'you want to watch Netflix'.
+    Inky repeats it back, so first person becomes second person. '' for nothing usable."""
+    s = " ".join(str(reason or "").translate(_SMART).split()).strip(" .!?\"'")
+    s = re.split(r"(?<=[.!?;])\s+", s)[0].strip(" .!?;\"'")
+    for _ in range(2):
+        s = _GIST_LEAD.sub("", s).strip(" ,")
+        s = _GIST_QUIT.sub("", s).strip(" ,")
+        s = _GIST_TAIL.sub("", s).strip(" ,")
+    s = _strip_symbols(s)
+    words = s.split()
+    out: list[str] = []
+    for w in words:
+        low = w.lower()
+        if low in _FLIP:
+            out.append(_FLIP[low])
+        elif low == "am" and out and out[-1].lower() == "you":
+            out.append("are")
+        else:
+            out.append(w)
+    s = " ".join(out)
+    m = re.fullmatch(r"you(?:'re| are)\s+(?:(?:just|so|really|very|a bit|kind of|kinda|pretty|too|bloody|"
+                     r"literally)\s+)*([a-z\-]+)", s, re.I)
+    if m:
+        s = m.group(1)                              # "you're just so bored" -> "bored"
+    words = s.split()[:7]
+    while len(words) > 1 and words[-1].lower() in _TRAILING_JUNK:
+        words.pop()
+    s = " ".join(words).strip(" ,")
+    if not s or not is_safe(s) or _SHRUG_RE.match(s):
+        return ""
+    return s[0].lower() + s[1:] if not s.startswith(("I ", "TikTok", "YouTube", "Netflix")) else s
+
+
+def _reason_thing(reason) -> str:
+    low = str(reason or "").lower()
+    for k, name in _APPS.items():
+        if re.search(rf"\b{re.escape(k)}\b", low):
+            return name
+    return ""
+
+
+QUIT_SYSTEM = """You are Inky, a small drop of ink who lives in the user's laptop: the smart friend one year ahead of them at uni. Warm, dry, British, unhurried, always on their side. The user is trying to end their focus session early. You asked for one good reason and they gave one. Judge it, then answer out loud.
+
+Return ONLY a JSON object: {"verdict": "fair" or "weak", "reply": "..."}
+
+verdict:
+- "fair": a real reason to stop now. Health or pain, a person who needs them, safety, a class, shift, exam or appointment starting, food that's ready, the task is genuinely finished, or they're really struggling.
+- "weak": boredom, wanting to watch, play or scroll something, a mood, "just because", no real reason, or anything vague. When unsure, choose "weak" but keep the reply gentle.
+
+reply:
+- fair: a warm, quick release in at most 12 words. Let them go without fuss.
+- weak: a dry guilt trip in at most 18 words. Repeat their reason back, then use the facts in the brief (minute, minutes left, the task, slips) to make leaving now sound a bit silly. Mock the reason, never the person. Don't offer a deal; that's added after.
+No emoji, no exclamation marks, no swearing, nothing about looks, intelligence or mental health. Use only numbers from the brief.
+
+Examples (other users, other tasks; never reuse their words):
+Task: history essay. Minute 9, 16 minutes left. Reason: "my flatmate locked herself out" -> {"verdict": "fair", "reply": "Go and rescue her. The Tudors will keep."}
+Task: chemistry revision. Minute 14, 11 minutes left. Reason: "I just don't feel like it" -> {"verdict": "weak", "reply": "You don't feel like it. Chemistry rarely does. Eleven minutes, then feel however you like."}
+Task: coding project. Minute 6, 19 minutes left, 2 slips. Reason: "I want to see what my friends are up to" -> {"verdict": "weak", "reply": "Your friends will still be up to it in 19 minutes. The code won't write itself."}"""
+
+_QUIT_EXAMPLE_TERMS = ("tudors", "chemistry", "flatmate", "history essay", "coding project", "rescue her")
+
+
+def quit_brief(ctx: dict, reason: str) -> str:
+    """Plain-English brief for the quit judge (raw JSON keys leak into small models' lines)."""
+    lines = [f"Task: {ctx.get('task') or 'their work'}."]
+    minute, left = _minute(ctx), _int(ctx.get("minutes_left"))
+    clock = ([f"Minute {minute} of the session."] if minute else []) + \
+        ([f"{left} minutes left in this Pomodoro."] if left and left > 0 else [])
+    if clock:
+        lines.append(" ".join(clock))
+    slips = _int(ctx.get("slips")) or 0
+    if slips > 0:
+        lines.append(f"Slips so far: {slips}.")
+    act = ctx.get("activity") or {}
+    if isinstance(act, dict) and act.get("label") == "off_task" and act.get("app"):
+        lines.append(f"On screen right now: {on_screen(act.get('app'), act.get('title'), act.get('device') or 'laptop')}.")
+    if ctx.get("last_excuse"):
+        lines.append(f'Their excuse earlier: "{ctx["last_excuse"]}"')
+    lines.append(f'Their reason for quitting: "{reason}"')
+    return "\n".join(lines)
+
+
+def _quit_numbers_ok(low: str, ctx: dict, reason: str) -> bool:
+    allowed = {1, 5}
+    for k in ("minute", "minutes_left", "slips"):
+        n = _int(ctx.get(k))
+        if n is not None and n > 0:
+            allowed.add(n)
+    for src in (ctx.get("task"), reason):
+        allowed.update(int(d) for d in re.findall(r"\d+", str(src or "")))
+    found = [int(d) for d in re.findall(r"\d+", low)]
+    found += [_WORDNUM[w] for w in re.findall(r"[a-z]+", low) if w in _WORDNUM and w not in ("one", "zero")]
+    return all(n in allowed for n in found)
+
+
+def _quit_ctx(ctx: dict, reason: str, category: str | None = None) -> dict:
+    c = dict(ctx)
+    act = c.get("activity") or {}
+    if isinstance(act, dict) and act.get("label") == "off_task" and act.get("app") and not c.get("app"):
+        c.update(app=act.get("app"), title=act.get("title"), device=act.get("device") or "laptop")
+    c["reason"] = reason
+    if category:
+        c["category"] = category
+    return c
+
+
+def _with_offer(guilt: str) -> str:
+    guilt = guilt.strip()
+    if guilt and guilt[-1] not in ".?":
+        guilt += "."
+    return f"{guilt} {_pick('quit_offer', QUIT_OFFERS, {})}".strip()
+
+
+def judge_quit_reason(ctx: dict, reason: str) -> dict:
+    """The user wants to end the session early and gave a reason.
+    -> {"verdict": "fair"|"weak", "reply": str, "category": str, "source": "rule"|"model"|"fallback"}.
+    A weak reply is a guilt trip plus the five-minute offer. Never raises."""
+    ctx = dict(ctx or {})
+    reason = " ".join(str(reason or "").split())
+    try:
+        if ctx.get("supportive"):            # supportive mode: every reason is a fair reason
+            return {"verdict": "fair", "category": "rough", "source": "rule",
+                    "reply": line("quit_fair", _quit_ctx(ctx, reason, "rough"))}
+        pre = quit_precheck(reason)
+        if pre:
+            kind = "quit_fair" if pre["verdict"] == "fair" else "quit_guilt"
+            return {"verdict": pre["verdict"], "category": pre["category"], "source": "rule",
+                    "reply": line(kind, _quit_ctx(ctx, reason, pre["category"]))}
+    except Exception as e:  # noqa: BLE001
+        _log(f"quit precheck failed: {e}")
+    try:
+        raw = lemonade.chat(
+            config.ROAST_MODEL,
+            [{"role": "system", "content": QUIT_SYSTEM},
+             {"role": "user", "content": quit_brief(ctx, reason)}],
+            temperature=0.5, max_tokens=80, response_format={"type": "json_object"}, timeout=QUIT_TIMEOUT,
+        )
+        data = _parse_json(raw)
+    except Exception as e:  # noqa: BLE001
+        _log(f"judge_quit_reason failed: {e}")
+        data = None
+    return validate_quit(data, ctx, reason)
+
+
+def validate_quit(data, ctx: dict, reason: str) -> dict:
+    """Strict check of the quit judge's JSON. Anything off -> weak, but gently (the 'unsure' line)."""
+    ctx = dict(ctx or {})
+    verdict = data.get("verdict") if isinstance(data, dict) else None
+    if isinstance(verdict, str):
+        verdict = verdict.strip().lower()
+    if verdict not in ("fair", "weak"):
+        return {"verdict": "weak", "category": "unsure", "source": "fallback",
+                "reply": line("quit_unsure", _quit_ctx(ctx, reason, "unsure"))}
+    reply = data.get("reply") if isinstance(data.get("reply"), str) else ""
+    # The offer is ours: drop any sentence where the model made its own.
+    reply = " ".join(s for s in re.findall(r"[^.?!]+[.?!]?", reply.translate(_SMART))
+                     if not re.search(r"stop asking|five more|more minutes|\bdeal\b", s, re.I))
+    reply = clean_line(reply, max_words=QUIT_MAX_WORDS, hard_cap=QUIT_MAX_WORDS)
+    low = reply.lower()
+    source = " ".join(str(x or "") for x in (ctx.get("task"), reason, ctx.get("last_excuse"))).lower()
+    ok = (len(reply.split()) >= 2 and is_safe(reply) and not _META.search(reply) and not _MINUTE_ZERO.search(reply)
+          and _quit_numbers_ok(low, ctx, reason)
+          and not any(t in low and t not in source for t in _QUIT_EXAMPLE_TERMS))
+    if not ok:
+        if reply:
+            _log(f"quit reply rejected: {reply!r}")
+        reply = line("quit_fair" if verdict == "fair" else "quit_guilt", _quit_ctx(ctx, reason))
+        return {"verdict": verdict, "category": "model", "source": "fallback", "reply": reply}
+    if verdict == "weak":
+        reply = _with_offer(reply)
+    return {"verdict": verdict, "category": "model", "source": "model", "reply": reply}
+
+
+# =====================================================================================
 # line(kind, ctx)
 # =====================================================================================
 REPORT_SYSTEM = """You are Inky, a drop of ink who lives in the user's laptop: the smart friend one year ahead at uni. Warm, dry, British, deadpan. The focus session just ended. Read out a short report card.
@@ -822,6 +1235,13 @@ def _report_template(ctx: dict) -> str:
     excuse = " ".join(str(ctx.get("best_excuse") or "").split()[:10]).strip(" .!?\"'")
     if excuse:
         parts.append(f"Best excuse: '{excuse}'.")
+    verdict = ctx.get("quit_verdict")
+    if verdict == "fair":
+        parts.append("Left early, for a fair reason.")
+    elif verdict == "deal":
+        parts.append("Left after the extra time, as agreed.")
+    elif verdict == "weak":
+        parts.append("Left early, on a weak excuse." if ctx.get("quit_reason") else "Left early, without a word.")
     if ctx.get("supportive"):
         closer = "You showed up on a hard day. That's the bit that counts."
     elif slips is None:
@@ -842,7 +1262,7 @@ def _report(ctx: dict, use_model: bool | None = None) -> str:
         return fallback
     try:
         facts = {k: ctx.get(k) for k in ("task", "focus_minutes", "slips", "worst_app", "best_excuse",
-                                         "pomodoros_done", "supportive")}
+                                         "pomodoros_done", "supportive", "quit_reason", "quit_verdict")}
         raw = lemonade.chat(
             config.ROAST_MODEL,
             [{"role": "system", "content": REPORT_SYSTEM},
@@ -872,10 +1292,27 @@ def line(kind: str, ctx: dict | None = None) -> str:
             return _report(ctx)
         if kind == "praise" and ctx.get("supportive"):
             kind = "praise_supportive"
+        if kind in ("bargain_ask", "quit_no_reason", "bargain_silence") and ctx.get("supportive"):
+            kind += "_supportive"
+        if kind == "quit_fair":
+            cat = "rough" if ctx.get("supportive") else ctx.get("category")
+            if f"quit_fair_{cat}" in TEMPLATES:
+                kind = f"quit_fair_{cat}"
+        offer = False
+        if kind == "quit_guilt":
+            offer = True
+            if ctx.get("category") == "shrug" or not reason_gist(ctx.get("reason")):
+                kind = "quit_shrug" if ctx.get("category") == "shrug" else kind
+        elif kind == "quit_unsure":
+            offer = True
         variants = TEMPLATES.get(kind)
         if not variants:
             return ""
-        return _pick(kind, variants, _vals(ctx)) or variants[-1].format_map(_Blank())
+        vals = _vals(ctx)
+        if kind in ("quit_guilt", "quit_final") and "reason" in vals:   # they gave a reason: say it back
+            variants = [v for v in variants if {"reason", "Reason"} & _fields(v)] or variants
+        out = _pick(kind, variants, vals) or variants[-1].format_map(_Blank())
+        return _with_offer(out) if offer else out
     except Exception as e:  # noqa: BLE001
         _log(f"line({kind}) failed: {e}")
         return GREETING if kind == "greeting" else ""

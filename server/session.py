@@ -37,6 +37,12 @@ Design notes (for the other lanes):
 - Phone: its activity is dropped PHONE_STALE_S after the verdict (or after the
   grace + PHONE_STALE_S with no verdict), and at once after a bounce, so a missed
   "Is Closed" can't hold the session off task. It's never carried into a new session.
+- Quitting early is a conversation (the "bargain"): a tap (or "I want to stop") in focus/break asks
+  for a reason (step "asking", BARGAIN_REASON_S to answer). /talk answers: a fair reason ends it
+  warmly; a weak one gets a guilt trip plus "five more minutes and I'll stop asking" (step "guilt").
+  Then "fine" = the five-minute quit deal (back to focus; once it's served the next tap ends it, no
+  questions), insisting or tapping = it ends with a guilt line. Tapping without any reason ends it
+  too ("No reason? Bold."). Silence = keep going. The report records quit_reason / quit_verdict.
 - report: stays on screen until the next toggle (which starts a new session) or
   REPORT_HOLD_S, then idle. /talk while idle or in report starts a session with
   that sentence as the task.
@@ -64,6 +70,12 @@ INTENTS = ("excuse", "allow", "deal", "rough_day", "chat")
 # Fixed lines: used when prompts.line()/write_roast() fail or return nothing.
 PHONE_STALE_S = 25.0      # phone activity is forgotten this long after its verdict ("Is Closed" may never fire)
 TOGGLE_DEBOUNCE_S = 1.5   # NFC tags double-fire: a second /toggle within this window is ignored
+# Quitting early asks for a reason out loud; answering takes longer than the old 20 s tap window.
+# Same in normal and demo mode. Lives here because config.py belongs to another lane: a
+# `bargain_reason_s` on config.t() or config (or config.BARGAIN_REASON_S) wins if one appears.
+BARGAIN_REASON_S = 30.0
+BARGAIN_JUDGE_GRACE_S = 15.0   # a reason still being judged holds the window open this much longer
+QUIT_DEAL_MINUTES = 5          # "Five more minutes and I'll stop asking" (an asked-for number, at most this)
 
 FALLBACK = {
     "greeting": "What are we working on?",
@@ -81,7 +93,26 @@ FALLBACK = {
     "cancelled": "Fine. Another time.",
     "no_task": "I didn't catch the task. What are we working on?",
     "talk_fail": "Nice try.",
+    "bargain_ask": "Quitting at minute {minute}? Give me one good reason.",
+    "quit_fair": "Fair enough. Go. I'll keep your seat warm.",
+    "quit_guilt": "That's not a reason, that's a mood. Five more minutes and I'll stop asking.",
+    "quit_final": "Noted. I'll remember this.",
+    "quit_no_reason": "No reason? Bold. Fine.",
+    "bargain_silence": "Silence. I'll take that as 'keep going'.",
+    "quit_deal": "Deal. Five minutes, then I'll stop asking.",
+    "quit_deal_done": "That's your extra time. Deal kept. Tap if you still want out. I won't ask.",
+    "quit_deal_broken": "We had a deal. Tap again if you're breaking it.",
+    "quit_free": "You kept your end. Go on, then.",
 }
+BARGAIN_INTENTS = ("bargain_ask", "bargain_fair", "bargain_weak", "bargain_keep", "bargain_quit")
+
+
+def _bargain_window() -> float:
+    for v in (getattr(config.t(), "bargain_reason_s", None), getattr(config, "bargain_reason_s", None),
+              getattr(config, "BARGAIN_REASON_S", None)):
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
+            return float(v)
+    return BARGAIN_REASON_S
 
 
 def _fmt(template: str, ctx: dict) -> str:
@@ -136,6 +167,20 @@ def _talk_back(ctx: dict, said: str) -> dict:
     except (TypeError, ValueError):
         mins = None
     return {"reply": res["reply"].strip(), "intent": intent, "deal_minutes": mins}
+
+
+def _judge_quit(ctx: dict, reason: str) -> dict:
+    """prompts.judge_quit_reason, validated; on any failure the reason counts as weak."""
+    res = _call("server.prompts", "judge_quit_reason", ctx, reason, default=None)
+    if (not isinstance(res, dict) or res.get("verdict") not in ("fair", "weak")
+            or not isinstance(res.get("reply"), str) or not res["reply"].strip()):
+        return {"verdict": "weak", "reply": FALLBACK["quit_guilt"], "category": "unsure"}
+    return {"verdict": res["verdict"], "reply": res["reply"].strip(), "category": res.get("category")}
+
+
+def _quit_precheck(said: str) -> dict | None:
+    res = _call("server.prompts", "quit_precheck", said, default=None)
+    return res if isinstance(res, dict) else None
 
 
 def _speak(text: str) -> None:
@@ -256,6 +301,35 @@ def bargain_answer(said: str) -> str | None:
     return None
 
 
+# Quitting early. After the guilt trip: insisting ends it, accepting takes the five-minute deal.
+_INSIST_RE = re.compile(
+    r"\b(?:anyway|still|no|nope|nah|don'?t care|bye|goodbye|not interested|i said|whatever|"
+    r"quit(?:ting)?|stop(?:ping)?|end (?:it|this|the session|session)|no deal|let me go|give up|"
+    r"(?:i'?m|i am) (?:done|finished|out|off|leaving|going))\b", re.I)
+_GUILT_ACCEPT_RE = re.compile(r"\b(?:ok|okay|fine|alright|all right|deal|go on|you'?re right|yes|yeah|yep|sure|"
+                              r"fair|five|go on then|you win)\b", re.I)
+# Saying you want to stop, during focus, opens the same bargain a tap does.
+_QUIT_ASK_RE = re.compile(
+    r"\b(?:i\s+(?:want|need|have|wanna|gotta|'d like|would like)\s+to\s+(?:quit|stop|end (?:the |this )?session|"
+    r"go home|leave|be done|call it)|can i (?:quit|stop|go|leave)|let me (?:quit|stop|leave)|"
+    r"(?:i'?m|i am)\s+(?:quitting|stopping|leaving|done for (?:today|the day|now|tonight))|"
+    r"end (?:the |this )?session|i quit)\b", re.I)
+_BECAUSE_RE = re.compile(r"\b(?:because|'?cause|cos|coz|since)\b", re.I)
+_FILLER_WORDS_RE = re.compile(
+    r"\b(?:no|yes|yeah|just|please|now|really|seriously|i|want|wanna|to|the|session|it|this|inky|so|well|um+|"
+    r"uh+|actually|already|anyway|let|me|go|i'?m|am|for real|today|right|mate|ok|okay|oh|come on|i said|i do)\b",
+    re.I)
+
+
+def _bare(said: str, *patterns: re.Pattern) -> bool:
+    """True when `said` is nothing but these phrases and filler: "okay, I quit" has no reason in it."""
+    s = said
+    for rx in patterns:
+        s = rx.sub(" ", s)
+    s = _FILLER_WORDS_RE.sub(" ", s)
+    return not re.sub(r"[\W_]+", "", s)
+
+
 class _Dev:
     """One device's current activity and its off-task episode."""
 
@@ -312,6 +386,7 @@ class Session:
         self.report: dict | None = None
         self._say_seq = 0
         self._said_seq = 0
+        self._bargain_ids = 0
         self._last = self.clock()
         self._reset_session()
 
@@ -343,6 +418,9 @@ class Session:
         self.proud_until = 0.0
         self.bargain_at = 0.0
         self.bargain_from = "focus"
+        self.bargain: dict | None = None      # {id, step: asking|guilt, reason, verdict, at, heard}
+        self.quit_deal: dict | None = None    # {until, minutes, reason}: "five more minutes and I'll stop asking"
+        self.quit_free = False                # the quit deal was kept: the next tap ends it, no questions
         self.report_at = 0.0
         self.overrun_since: float | None = None
         self.last_intent: str | None = None
@@ -745,28 +823,179 @@ class Session:
                 self._commit(FALLBACK["cancelled"], post)
                 kind = None
             elif phase == "bargain":
-                report = self._end_session(now)
-                kind, ctx = "report", {**report, "task": report["task"]}
-            else:   # focus or break
-                self.phase = "bargain"
-                self.bargain_from = phase
-                self.bargain_at = now
-                kind, ctx = "bargain", {"task": self.task, "minute": max(1, self._minute(now)),
-                                        "minutes_left": self._minutes_left()}
+                parts = self._quit_by_tap(now)
+                kind = "parts"
+            else:   # focus or break: ending early is a conversation now
+                parts = self._open_bargain(now)
+                kind = "parts"
+            if kind == "parts":   # after _end_session, which wipes the session's memory
+                self.last_intent = "bargain_ask" if self.phase == "bargain" else "bargain_quit"
+                self.last_intent_at = now
             focus = "on" if self.phase in WORKING else "off"
             log.info("toggle %s -> %s", phase, self.phase)
         self._run(post)
         if kind is None:
             return {"focus": focus, "say": self.last_line}
-        text = _line(kind, ctx)
-        with self.lock:
-            post = []
-            self._commit(text, post)
-        self._run(post)
+        text = self._say_parts(parts) if kind == "parts" else _line(kind, ctx)
+        if kind != "parts":
+            with self.lock:
+                post = []
+                self._commit(text, post)
+            self._run(post)
         return {"focus": focus, "say": text}
 
-    def _end_session(self, now: float) -> dict:
-        """-> report; wipes memory except the report (lock held)."""
+    # --- quitting early: ask for a reason, release or guilt-trip ---------------------------
+    def _bargain_ctx(self, now: float) -> dict:
+        last = self.excuses[-1]["excuse"] if self.excuses else None
+        return {"task": self.task, "minute": max(1, self._minute(now)), "minutes_left": self._minutes_left(),
+                "slips": self.slips, "last_excuse": last, "supportive": self.supportive,
+                "activity": self._focus_activity()}
+
+    def _enter_bargain(self, now: float, step: str = "asking", reason: str | None = None,
+                       verdict: str | None = None) -> None:
+        if self.phase != "bargain":
+            self.bargain_from = self.phase
+        self.phase = "bargain"
+        self.bargain_at = now
+        self._bargain_ids += 1
+        self.bargain = {"id": self._bargain_ids, "step": step, "reason": reason, "verdict": verdict,
+                        "at": now, "heard": None}
+
+    def _quit_deal_live(self, now: float) -> bool:
+        return bool(self.quit_deal) and not self.quit_free and now < self.quit_deal["until"]
+
+    def _open_bargain(self, now: float) -> list:
+        """A tap (or "I want to stop") in focus or break. -> parts to say (lock held)."""
+        if self.quit_free:              # the five-minute deal was kept: no questions
+            reason = (self.quit_deal or {}).get("reason")
+            return [("quit_free", {"task": self.task}), *self._end_parts(now, reason, "deal")]
+        if self._quit_deal_live(now):   # tapping mid-deal: one warning, then it's a broken deal
+            self._enter_bargain(now, "guilt", self.quit_deal.get("reason"), "weak")
+            return [("quit_deal_broken", {"task": self.task, "deal_left": (self.quit_deal["until"] - now) / 60})]
+        ctx = self._bargain_ctx(now)
+        self._enter_bargain(now)
+        return [("bargain_ask", {k: ctx[k] for k in ("task", "minute", "minutes_left", "supportive")})]
+
+    def _quit_by_tap(self, now: float) -> list:
+        """A tap during the bargain ends the session, with a line that fits how it went (lock held)."""
+        b = self.bargain or {}
+        if self.quit_free:
+            return [("quit_free", {"task": self.task}),
+                    *self._end_parts(now, (self.quit_deal or {}).get("reason"), "deal")]
+        reason = b.get("reason") if b.get("step") == "guilt" else b.get("heard")
+        if reason:                                  # guilt-tripped (or still being judged): insisting
+            return [("quit_final", {"reason": reason}), *self._end_parts(now, reason, "weak")]
+        supportive = self.supportive
+        return [("quit_no_reason", {"supportive": supportive}),
+                *self._end_parts(now, None, "fair" if supportive else "weak")]
+
+    def _end_parts(self, now: float, reason: str | None, verdict: str) -> list:
+        report = self._end_session(now, quit_reason=reason, quit_verdict=verdict)
+        return [("report", report)]
+
+    def _say_parts(self, parts: list) -> str:
+        """Render (kind, ctx) parts or ready strings outside the lock; show and speak them as one line
+        (two quick speak() calls could drop the first). -> the text."""
+        text = " ".join(t for t in ((p if isinstance(p, str) else _line(*p)) for p in parts) if t).strip()
+        post: list = []
+        with self.lock:
+            self._commit(text, post)
+        self._run(post)
+        return text
+
+    def _bargain_talk(self, said: str, opened: bool = False) -> dict | None:
+        """/talk during the bargain. None if the bargain is already over (caller treats it as normal talk)."""
+        post: list = []
+        with self.lock:
+            now = self._now()
+            b = self.bargain
+            if self.phase != "bargain" or not b:
+                return None
+            step, bid = b["step"], b["id"]
+            b["at"] = now                       # they answered: the window restarts while Inky thinks
+            pre = None if _KEEP_RE.search(said) else _quit_precheck(said)
+            fair = bool(pre and pre.get("verdict") == "fair")
+            if _KEEP_RE.search(said):
+                decision = "keep" if step == "asking" else "deal"
+            elif fair:
+                decision = "judge"
+            elif step == "asking":
+                if _QUIT_RE.search(said) and _bare(said, _QUIT_RE, _ACCEPT_RE):
+                    decision = "no_reason"
+                elif _ACCEPT_RE.search(said) and _bare(said, _ACCEPT_RE):
+                    decision = "keep"
+                else:
+                    decision = "judge"
+            elif _INSIST_RE.search(said):
+                decision = "insist"
+            elif _GUILT_ACCEPT_RE.search(said):
+                decision = "deal"
+            else:
+                decision = "judge"
+            parts: list = []
+            intent = None
+            if decision == "keep":
+                kind = self._keep_going(now, post)
+                parts, intent = [(kind, {"task": self.task})], "bargain_keep"
+            elif decision == "deal":
+                parts, intent = [self._take_quit_deal(now, said, post)], "bargain_keep"
+            elif decision == "no_reason":
+                parts, intent = [("quit_no_reason", {"supportive": self.supportive}),
+                                 *self._end_parts(now, None, "fair" if self.supportive else "weak")], "bargain_quit"
+            elif decision == "insist":
+                reason = b.get("reason") or said
+                parts, intent = [("quit_final", {"reason": reason}),
+                                 *self._end_parts(now, reason, "weak")], "bargain_quit"
+            else:
+                b["heard"] = said
+                ctx = self._bargain_ctx(now)
+            if intent:
+                self.last_intent, self.last_intent_at = intent, now
+        self._run(post)
+        if decision != "judge":
+            return {"heard": said, "reply": self._say_parts(parts), "intent": intent}
+
+        res = _judge_quit(ctx, said)            # the model, outside the lock (rules answer instantly)
+        with self.lock:
+            now = self._now()
+            b = self.bargain
+            if self.phase != "bargain" or not b or b["id"] != bid:
+                log.info("quit verdict dropped: the bargain moved on")
+                return {"heard": said, "reply": "", "intent": None}
+            b["heard"] = None
+            log.info("quit reason %r -> %s (%s)", said, res["verdict"], res.get("category"))
+            if res["verdict"] == "fair":
+                if res.get("category") == "rough":
+                    self.supportive = True      # the report card is gentle too
+                parts, intent = [res["reply"], *self._end_parts(now, said, "fair")], "bargain_fair"
+            elif step == "asking":
+                b.update(step="guilt", reason=said, verdict="weak", at=now)
+                parts, intent = [res["reply"]], "bargain_weak"
+            else:                               # guilt-tripped, and another weak reason: that's insisting
+                reason = b.get("reason") or said
+                parts, intent = [("quit_final", {"reason": reason}),
+                                 *self._end_parts(now, reason, "weak")], "bargain_quit"
+            self.last_intent, self.last_intent_at = intent, now
+        return {"heard": said, "reply": self._say_parts(parts), "intent": intent}
+
+    def _take_quit_deal(self, now: float, said: str, post: list) -> tuple:
+        """Accepted the offer after the guilt trip: back to work; after the deal the next tap ends it, no questions."""
+        if self._quit_deal_live(now):           # re-bargained mid-deal and backed down: the old deal stands
+            self._keep_going(now, post)
+            return ("bargain_kept", {"task": self.task})
+        else:
+            asked = _call("server.prompts", "asked_minutes", said, default=None)
+            mins = asked if isinstance(asked, int) and not isinstance(asked, bool) else QUIT_DEAL_MINUTES
+            mins = max(1, min(QUIT_DEAL_MINUTES, mins))
+            self.quit_deal = {"until": now + mins * 60, "minutes": mins, "reason": (self.bargain or {}).get("reason")}
+            self.quit_free = False
+        self._keep_going(now, post)
+        log.info("quit deal: %d more minutes", mins)
+        return ("quit_deal", {"task": self.task, "deal_minutes": mins})
+
+    def _end_session(self, now: float, quit_reason: str | None = None, quit_verdict: str | None = None) -> dict:
+        """-> report; wipes memory except the report (lock held).
+        quit_verdict: None (ended naturally) | "fair" | "weak" | "deal" (left after the five-minute deal)."""
         if self.phase == "focus" or (self.phase == "bargain" and self.bargain_from == "focus"):
             if self.phase_elapsed >= config.t().pomodoro_s:
                 self.pomos_done += 1
@@ -785,6 +1014,9 @@ class Session:
             "worst_app": worst or None,
             "best_excuse": best,
             "pomodoros_done": self.pomos_done,
+            "supportive": self.supportive,
+            "quit_reason": quit_reason,
+            "quit_verdict": quit_verdict,
         }
         report = dict(self.report)
         self._reset_session()
@@ -820,6 +1052,7 @@ class Session:
     def _keep_going(self, now: float, post: list) -> str:
         """Bargain kept: back to where we were. -> the line (lock held)."""
         self.phase = self.bargain_from
+        self.bargain = None
         if self.phase == "focus":
             self._rearm(now, post)
         return "bargain_kept"
@@ -847,13 +1080,18 @@ class Session:
                     post.append(lambda t=task: self.spawn(lambda: _prerender_task(t)))
                     kind, ctx = "task_ack", {"task": task, "pomodoros": count,
                                              "plural": "" if count == 1 else "s"}
-            elif phase == "bargain" and bargain_answer(said):
-                if bargain_answer(said) == "quit":
-                    report = self._end_session(now)
-                    kind, ctx = "report", report
-                else:
-                    kind = self._keep_going(now, post)
-                    ctx = {"task": self.task}
+            elif phase == "bargain":
+                kind = "bargain"
+            elif (phase in ("focus", "break") and _QUIT_ASK_RE.search(said) and not _KEEP_RE.search(said)):
+                # "I want to stop" = the tap. With a reason in the same breath, it's judged at once.
+                pre = _quit_precheck(said)
+                has_reason = bool(_BECAUSE_RE.search(said)) or bool(pre and pre.get("category") != "shrug")
+                parts = self._open_bargain(now)
+                asking = self.phase == "bargain" and bool(self.bargain) and self.bargain["step"] == "asking"
+                kind = "bargain" if has_reason and asking else "opened"
+                if kind == "opened":
+                    intent = "bargain_ask" if self.phase == "bargain" else "bargain_quit"
+                    self.last_intent, self.last_intent_at = intent, now
             else:
                 kind = "talk_back"
                 act = self._focus_activity()
@@ -871,6 +1109,11 @@ class Session:
         post = []
         if kind is None:
             return {"heard": said, "reply": reply, "intent": "task"}
+        if kind == "opened":
+            return {"heard": said, "reply": self._say_parts(parts), "intent": intent}
+        if kind == "bargain":
+            res = self._bargain_talk(said)
+            return res if res is not None else {"heard": said, "reply": "", "intent": None}   # it ended meanwhile
         if kind != "talk_back":
             reply = _line(kind, ctx)
             with self.lock:
@@ -1040,10 +1283,19 @@ class Session:
             t = config.t()
             self._expire_phone(now, t)
             phase = self.phase
+            if (self.quit_deal and not self.quit_free and now >= self.quit_deal["until"]
+                    and phase in ("focus", "break", "bargain")):
+                self.quit_free = True           # deal kept: the next tap ends it without questions
+                if phase == "focus":
+                    self._line_later("quit_deal_done", {"task": self.task,
+                                                        "deal_minutes": self.quit_deal["minutes"]}, post)
             if phase == "bargain":
-                if now - self.bargain_at >= t.bargain_s:
-                    kind = self._keep_going(now, post)
-                    self._line_later(kind, {"task": self.task}, post)
+                b = self.bargain or {"at": self.bargain_at}
+                window = _bargain_window() + (BARGAIN_JUDGE_GRACE_S if b.get("heard") else 0.0)
+                if now - b["at"] >= window:     # no answer: silence counts as "keep going"
+                    supportive = self.supportive
+                    self._keep_going(now, post)
+                    self._line_later("bargain_silence", {"task": self.task, "supportive": supportive}, post)
             elif phase == "report":
                 if now - self.report_at >= config.REPORT_HOLD_S:
                     self.phase = "idle"
@@ -1144,7 +1396,29 @@ class Session:
                 "report": dict(self.report) if self.phase == "report" and self.report else None,
                 "watching": self._watching(now),
                 "last_intent": self.last_intent if now - self.last_intent_at < config.INTENT_SHOW_S else None,
+                "bargain": self._bargain_state(now),
+                "quit_deal": self._quit_deal_state(now),
             }
+
+    def _bargain_state(self, now: float) -> dict | None:
+        """asking -> (guilt) -> released. "released" shows on the report card when the bargain ended it."""
+        b = self.bargain
+        if self.phase == "bargain" and b:
+            left = _bargain_window() - (now - b["at"])
+            return {"step": b["step"], "reason": b["reason"] or b.get("heard"), "verdict": b["verdict"],
+                    "seconds_left": max(0, math.ceil(left)), "judging": bool(b.get("heard"))}
+        rep = self.report
+        if self.phase == "report" and rep and rep.get("quit_verdict"):
+            return {"step": "released", "reason": rep.get("quit_reason"), "verdict": rep.get("quit_verdict"),
+                    "seconds_left": 0, "judging": False}
+        return None
+
+    def _quit_deal_state(self, now: float) -> dict | None:
+        """The "five more minutes and I'll stop asking" deal: time left, or free (the next tap ends it)."""
+        d = self.quit_deal
+        if not d or self.phase in ("idle", "awaiting_task", "report"):
+            return None
+        return {"seconds_left": max(0, math.ceil(d["until"] - now)), "free": self.quit_free}
 
     def _watching(self, now: float) -> bool:
         """True while an off-task grace period is running: a slip is about to happen."""

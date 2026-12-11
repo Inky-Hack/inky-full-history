@@ -118,10 +118,8 @@ def get_config():
 
 @app.get("/state")
 def state():
-    try:
-        speaking = voice.playing()
-    except Exception:
-        speaking = None
+    # voice.playing() (lip-sync); _call never raises. `voice` was never imported here, so this was always None.
+    speaking = _call("server.voice", "playing", default=None)
     return {**session.state(), "demo": config.demo(), "speaking": speaking}
 
 

@@ -9,6 +9,8 @@ import types
 import pytest
 
 from server import config
+from server import lemonade as real_lemonade
+from server import prompts as real_prompts
 from server import session as session_mod
 from server.session import Session, parse_task
 
@@ -48,6 +50,10 @@ class Env:
         self.deferred: list = []
         self.broken = False
         self.judge_broken = False
+        self.quit_ctx: list[tuple] = []
+        self.quit_calls: list[dict] = []
+        self.quit_model = None             # None: the model is down. Else: (messages) -> raw JSON string
+        self.during_quit_judge = None      # called while the reason is being judged (race tests)
 
         def judge(task, device, app, title, minute):
             self.judge_calls += 1
@@ -75,6 +81,22 @@ class Env:
             self.line_ctx.append((kind, ctx))
             return f"LINE {kind}"
 
+        def quit_chat(model, messages, **kw):
+            self.quit_calls.append({"model": model, "messages": messages, **kw})
+            if self.quit_model is None:
+                raise RuntimeError("model down")
+            return self.quit_model(messages)
+
+        monkeypatch.setattr(real_lemonade, "chat", quit_chat)
+
+        def judge_quit_reason(ctx, reason):
+            if self.broken:
+                raise RuntimeError("model down")
+            self.quit_ctx.append((ctx, reason))
+            if self.during_quit_judge:
+                self.during_quit_judge()
+            return real_prompts.judge_quit_reason(ctx, reason)
+
         def minimise(expect_app=None, expect_title=None):
             self.minimised += 1
             self.min_calls.append((expect_app, expect_title))
@@ -82,7 +104,9 @@ class Env:
 
         mods = {
             "server.judge": {"judge": judge, "clear_cache": lambda: None},
-            "server.prompts": {"write_roast": write_roast, "talk_back": talk_back, "line": line},
+            "server.prompts": {"write_roast": write_roast, "talk_back": talk_back, "line": line,
+                               "judge_quit_reason": judge_quit_reason, "quit_precheck": real_prompts.quit_precheck,
+                               "asked_minutes": real_prompts.asked_minutes},
             "server.voice": {"speak": self.spoken.append, "transcribe": lambda wav: ""},
             "watcher.enforce": {"minimise_foreground": minimise},
         }
@@ -285,37 +309,6 @@ def test_phone_open_close_verdict_says_nothing(env):
 def test_phone_outside_focus_does_nothing(env):
     assert env.s.phone_open("TikTok") == {"wait": config.DEMO.phone_grace_s}
     assert env.s.phone_verdict("TikTok") == {"say": "", "action": "none"}
-
-
-def test_bargain_toggle_twice_reports(env):
-    env.start()
-    env.run(30)
-    left = env.s.state()["pomodoro"]["seconds_left"]
-    out = env.s.toggle()
-    assert out == {"focus": "on", "say": "LINE bargain"}
-    assert env.s.state()["phase"] == "bargain"
-    env.run(10)
-    assert env.s.state()["pomodoro"]["seconds_left"] == left   # the Pomodoro waits during the bargain
-    out = env.s.toggle()
-    assert out == {"focus": "off", "say": "LINE report"}
-    st = env.s.state()
-    assert st["phase"] == "report" and st["report"]["task"] == "Stats assignment"
-    assert env.tap()["focus"] == "on"                           # next tap starts a new session
-    assert env.s.state()["phase"] == "awaiting_task" and env.s.state()["report"] is None
-
-
-def test_bargain_timeout_and_deal_word_keep_focus(env):
-    env.start()
-    env.tap()
-    env.run(config.DEMO.bargain_s + 0.5)
-    assert env.s.state()["phase"] == "focus" and env.spoken[-1] == "LINE bargain_kept"
-    env.tap()
-    out = env.s.talk("okay fine")
-    assert out["intent"] == "bargain" and out["reply"] == "LINE bargain_kept"
-    assert env.s.state()["phase"] == "focus"
-    env.tap()
-    assert env.s.talk("no, I'm done")["reply"] == "LINE report"
-    assert env.s.state()["phase"] == "report"
 
 
 def test_toggle_from_idle_greets_and_awaiting_cancels(env):
@@ -828,57 +821,6 @@ def test_phone_closed_during_the_server_side_grace_says_nothing(env):
     assert env.s.state()["level"] == 0
 
 
-# --- bargain and toggle ------------------------------------------------------------------
-@pytest.mark.parametrize("said", ["No, I'll keep going", "I'm not done", "let me finish this",
-                                  "okay fine", "Fine. Five more minutes.", "I don't want to quit",
-                                  "no no, back to work"])
-def test_bargain_keep_phrases(env, said):
-    env.start()
-    env.tap()
-    out = env.s.talk(said)
-    assert out["intent"] == "bargain" and out["reply"] == "LINE bargain_kept"
-    assert env.s.state()["phase"] == "focus"
-
-
-@pytest.mark.parametrize("said", ["quit", "Stop.", "no, I'm done", "end it", "yes quit",
-                                  "End session", "okay, I quit"])
-def test_bargain_quit_phrases(env, said):
-    env.start()
-    env.tap()
-    assert env.s.talk(said)["reply"] == "LINE report"
-    assert env.s.state()["phase"] == "report"
-
-
-@pytest.mark.parametrize("said", ["yes", "no", "hmm, maybe"])
-def test_bargain_ambiguous_goes_to_talk_back(env, said):
-    env.start()
-    env.tap()
-    out = env.s.talk(said)
-    assert out["reply"] == "Sure." and env.s.state()["phase"] == "bargain"
-    env.run(config.DEMO.bargain_s)
-    assert env.s.state()["phase"] == "focus"               # the bargain still times out
-
-
-def test_deal_intent_during_bargain_keeps_going(env):
-    env.start()
-    env.tap()
-    env.talk = lambda ctx, said: {"reply": "Five minutes. Go.", "intent": "deal", "deal_minutes": 5}
-    out = env.s.talk("you got me")
-    assert out["intent"] == "deal" and out["reply"] == "Five minutes. Go."
-    assert env.s.state()["phase"] == "focus" and env.s.deal_until is None
-
-
-def test_toggle_double_fire_is_ignored(env):
-    """Finding 6: NFC fires twice; the second tap within 1.5 s does nothing."""
-    env.start()
-    env.run(5)
-    assert env.s.toggle()["say"] == "LINE bargain"
-    assert env.s.toggle() == {"focus": "on", "say": ""}
-    assert env.s.state()["phase"] == "bargain"
-    env.run(DEBOUNCE_S + 0.1)
-    assert env.s.toggle() == {"focus": "off", "say": "LINE report"}
-
-
 def test_repeated_identical_laptop_event_is_harmless(env):
     """The watcher can re-post the same window after a one-poll gap: no restart, no repeats."""
     env.start()
@@ -910,3 +852,363 @@ def test_session_started_from_inkys_page_does_not_roast_the_window_behind(env):
     env.ev(MRBEAST)                                              # back on the video
     env.run(config.DEMO.laptop_grace_s + 0.5)
     assert env.roasts() == ["ROAST Chrome L1"]
+
+
+# --- quitting early: ask for a reason, release or guilt-trip --------------------------------------
+REASON_S = session_mod.BARGAIN_REASON_S
+
+
+def _report(env):
+    st = env.s.state()
+    assert st["phase"] == "report", st["phase"]
+    return st["report"]
+
+
+def test_demo_close_tap_tap_reports(env):
+    """The PLAN's close: tap -> Inky asks why -> tap again (no reason) -> report card."""
+    env.start()
+    env.run(30)
+    assert env.tap() == {"focus": "on", "say": "LINE bargain_ask"}
+    left = env.s.state()["pomodoro"]["seconds_left"]
+    ask = [c for k, c in env.line_ctx if k == "bargain_ask"][-1]
+    assert ask["task"] == "Stats assignment" and ask["minute"] >= 1 and ask["minutes_left"] >= 1
+    st = env.s.state()
+    assert st["phase"] == "bargain"
+    assert st["bargain"] == {"step": "asking", "reason": None, "verdict": None,
+                             "seconds_left": int(REASON_S), "judging": False}
+    env.run(10)
+    assert env.s.state()["pomodoro"]["seconds_left"] == left    # the Pomodoro waits during the bargain
+    assert env.s.state()["bargain"]["seconds_left"] == int(REASON_S) - 10
+    out = env.s.toggle()                                         # 10 s later: well past the debounce
+    assert out == {"focus": "off", "say": "LINE quit_no_reason LINE report"}
+    assert env.spoken[-1] == "LINE quit_no_reason LINE report"  # one utterance: nothing gets dropped
+    rep = _report(env)
+    assert rep["task"] == "Stats assignment" and rep["quit_reason"] is None and rep["quit_verdict"] == "weak"
+    assert env.s.state()["last_intent"] == "bargain_quit"
+    assert env.s.state()["bargain"] == {"step": "released", "reason": None, "verdict": "weak",
+                                        "seconds_left": 0, "judging": False}
+    assert env.tap()["focus"] == "on"                            # next tap starts a new session
+    assert env.s.state()["phase"] == "awaiting_task" and env.s.state()["report"] is None
+    assert env.s.state()["bargain"] is None
+
+
+def test_toggle_double_fire_is_ignored(env):
+    """NFC fires twice; the second tap within 1.5 s does nothing (and doesn't end the bargain)."""
+    env.start()
+    env.run(5)
+    assert env.s.toggle()["say"] == "LINE bargain_ask"
+    assert env.s.toggle() == {"focus": "on", "say": ""}
+    assert env.s.state()["phase"] == "bargain"
+    env.run(DEBOUNCE_S + 0.1)
+    assert env.s.toggle() == {"focus": "off", "say": "LINE quit_no_reason LINE report"}
+
+
+def test_silence_times_out_back_to_focus(env):
+    env.start()
+    env.tap()
+    env.run(REASON_S - 1)
+    assert env.s.state()["phase"] == "bargain"
+    env.run(1.5)
+    st = env.s.state()
+    assert st["phase"] == "focus" and st["bargain"] is None
+    assert env.spoken[-1] == "LINE bargain_silence"
+
+
+def test_bargain_window_can_be_set_in_config(env, monkeypatch):
+    monkeypatch.setattr(config, "bargain_reason_s", 12, raising=False)
+    env.start()
+    env.tap()
+    assert env.s.state()["bargain"]["seconds_left"] == 12
+    env.run(12.25)
+    assert env.s.state()["phase"] == "focus"
+
+
+def test_fair_reason_releases_and_the_report_says_so(env):
+    env.start()
+    env.run(30)
+    env.tap()
+    out = env.s.talk("My mum needs me, she's at the hospital")
+    assert out["intent"] == "bargain_fair"
+    assert out["reply"].endswith("LINE report") and not out["reply"].startswith("LINE")   # the real release line
+    assert env.quit_calls == []                                  # a clear-cut reason never waits for the model
+    ctx, reason = env.quit_ctx[-1]
+    assert ctx["task"] == "Stats assignment" and ctx["minute"] >= 1 and reason.startswith("My mum")
+    rep = _report(env)
+    assert rep["quit_verdict"] == "fair" and rep["quit_reason"] == "My mum needs me, she's at the hospital"
+    st = env.s.state()
+    assert st["bargain"]["step"] == "released" and st["bargain"]["verdict"] == "fair"
+    assert st["last_intent"] == "bargain_fair"
+    assert ("report", rep) in env.line_ctx
+
+
+@pytest.mark.parametrize("said", ["I finished the assignment", "I've got a headache", "Lecture starts in 10 minutes",
+                                  "Dinner's ready"])
+def test_other_fair_reasons(env, said):
+    env.start()
+    env.tap()
+    assert env.s.talk(said)["intent"] == "bargain_fair"
+    assert _report(env)["quit_verdict"] == "fair"
+
+
+def test_weak_reason_guilt_trip_then_deal_back_to_focus(normal_env):
+    env = normal_env
+    env.start("Stats assignment")
+    env.ev(("TikTok", ""), device="phone")
+    env.run(12 * 60)
+    env.tap()
+    out = env.s.talk("I'm bored")
+    assert out["intent"] == "bargain_weak"
+    assert out["reply"].startswith("Bored.") and "stop asking" in out["reply"]     # guilt trip + the offer
+    assert "12" in out["reply"] or "13 minutes" in out["reply"] or "Stats" in out["reply"]
+    st = env.s.state()
+    assert st["phase"] == "bargain"
+    assert st["bargain"] == {"step": "guilt", "reason": "I'm bored", "verdict": "weak",
+                             "seconds_left": int(REASON_S), "judging": False}
+    out = env.s.talk("fine, five")
+    assert out == {"heard": "fine, five", "reply": "LINE quit_deal", "intent": "bargain_keep"}
+    assert ("quit_deal", {"task": "Stats assignment", "deal_minutes": 5}) in env.line_ctx
+    st = env.s.state()
+    assert st["phase"] == "focus" and st["bargain"] is None
+    assert st["quit_deal"] == {"seconds_left": 300, "free": False}
+    env.run(300.25)
+    assert "LINE quit_deal_done" in env.spoken                 # "deal kept, tap if you still want out"
+    assert env.s.state()["quit_deal"]["free"] is True
+    out = env.tap()                                            # no questions this time
+    assert out == {"focus": "off", "say": "LINE quit_free LINE report"}
+    rep = _report(env)
+    assert rep["quit_verdict"] == "deal" and rep["quit_reason"] == "I'm bored"
+
+
+def test_weak_reason_then_insisting_ends_it_with_the_guilt_line(env):
+    env.start()
+    env.tap()
+    assert env.s.talk("I want to watch Netflix")["intent"] == "bargain_weak"
+    out = env.s.talk("I'm still quitting")
+    assert out == {"heard": "I'm still quitting", "reply": "LINE quit_final LINE report", "intent": "bargain_quit"}
+    assert ("quit_final", {"reason": "I want to watch Netflix"}) in env.line_ctx
+    rep = _report(env)
+    assert rep["quit_verdict"] == "weak" and rep["quit_reason"] == "I want to watch Netflix"
+
+
+@pytest.mark.parametrize("said", ["quit anyway", "no", "end it", "nope, bye"])
+def test_insist_phrases_after_the_guilt_trip(env, said):
+    env.start()
+    env.tap()
+    env.s.talk("can't be bothered")
+    assert env.s.talk(said)["intent"] == "bargain_quit"
+    assert _report(env)["quit_verdict"] == "weak"
+
+
+def test_weak_reason_then_tap_ends_it_with_the_guilt_line(env):
+    env.start()
+    env.tap()
+    env.s.talk("bored")
+    env.run(3)
+    assert env.s.toggle() == {"focus": "off", "say": "LINE quit_final LINE report"}
+    assert _report(env)["quit_reason"] == "bored"
+
+
+def test_guilt_then_a_real_reason_still_releases(env):
+    env.start()
+    env.tap()
+    env.s.talk("I'm bored")
+    out = env.s.talk("actually my sister is calling, she needs help")
+    assert out["intent"] == "bargain_fair"
+    assert _report(env)["quit_verdict"] == "fair"
+
+
+def test_guilt_silence_goes_back_to_focus(env):
+    env.start()
+    env.tap()
+    env.s.talk("bored")
+    env.run(REASON_S + 0.5)
+    assert env.s.state()["phase"] == "focus" and env.spoken[-1] == "LINE bargain_silence"
+    assert env.s.state()["quit_deal"] is None                  # silence isn't a deal
+
+
+@pytest.mark.parametrize("said", ["No, I'll keep going", "I'm not done", "let me finish this", "okay fine",
+                                  "Fine. Five more minutes.", "I don't want to quit", "no no, back to work"])
+def test_bargain_keep_phrases(env, said):
+    env.start()
+    env.tap()
+    out = env.s.talk(said)
+    assert out["intent"] == "bargain_keep" and out["reply"] == "LINE bargain_kept"
+    assert env.s.state()["phase"] == "focus" and env.s.state()["bargain"] is None
+
+
+@pytest.mark.parametrize("said", ["quit", "Stop.", "no, I'm done", "end it", "yes quit", "End session",
+                                  "okay, I quit"])
+def test_bare_quit_words_end_it_without_a_reason(env, said):
+    env.start()
+    env.tap()
+    out = env.s.talk(said)
+    assert out["reply"] == "LINE quit_no_reason LINE report" and out["intent"] == "bargain_quit"
+    rep = _report(env)
+    assert rep["quit_reason"] is None and rep["quit_verdict"] == "weak"
+
+
+@pytest.mark.parametrize("said", ["yes", "no", "hmm, maybe", "dunno"])
+def test_shrugs_get_the_guilt_trip(env, said):
+    env.start()
+    env.tap()
+    out = env.s.talk(said)
+    assert out["intent"] == "bargain_weak" and "stop asking" in out["reply"]
+    assert env.s.state()["bargain"]["step"] == "guilt"
+    assert env.quit_calls == []
+
+
+def test_supportive_mode_every_reason_is_fair_and_kind(env):
+    env.start()
+    env.talk = lambda ctx, said: {"reply": "Gentle mode.", "intent": "rough_day", "deal_minutes": None}
+    env.s.talk("rough day")
+    env.tap()
+    assert [c for k, c in env.line_ctx if k == "bargain_ask"][-1]["supportive"] is True
+    out = env.s.talk("I'm bored")
+    assert out["intent"] == "bargain_fair" and "Five more" not in out["reply"]
+    rep = _report(env)
+    assert rep["quit_verdict"] == "fair" and rep["supportive"] is True
+
+
+def test_supportive_tap_tap_is_fair_too(env):
+    env.start()
+    env.talk = lambda ctx, said: {"reply": "Gentle mode.", "intent": "rough_day", "deal_minutes": None}
+    env.s.talk("rough day")
+    env.tap()
+    env.tap()
+    assert ("quit_no_reason", {"supportive": True}) in env.line_ctx
+    assert _report(env)["quit_verdict"] == "fair"
+
+
+def test_rough_day_reason_is_fair_and_the_report_is_gentle(env):
+    env.start()
+    env.tap()
+    assert env.s.talk("honestly I'm overwhelmed")["intent"] == "bargain_fair"
+    assert _report(env)["supportive"] is True
+
+
+def test_unclear_reason_goes_to_the_model(env):
+    import json as _json
+    env.quit_model = lambda messages: _json.dumps({"verdict": "fair", "reply": "Go on then. Mind the weights."})
+    env.start()
+    env.tap()
+    out = env.s.talk("I need to go to the gym")
+    assert out["intent"] == "bargain_fair" and out["reply"].startswith("Go on then. Mind the weights.")
+    call = env.quit_calls[-1]
+    assert call["response_format"] == {"type": "json_object"} and call["temperature"] == 0.5
+    assert call["timeout"] <= 6 and "I need to go to the gym" in call["messages"][-1]["content"]
+
+
+def test_model_failure_counts_as_weak_but_gentle(env):
+    env.start()
+    env.tap()
+    out = env.s.talk("I need to go to the gym")               # unclear; the model is down
+    assert out["intent"] == "bargain_weak"
+    assert any(out["reply"].startswith(u) for u in real_prompts.TEMPLATES["quit_unsure"])
+    assert "stop asking" in out["reply"]
+    assert env.s.state()["bargain"]["step"] == "guilt"
+
+
+def test_prompts_module_failure_still_bargains(env):
+    env.start()
+    env.tap()
+    env.broken = True                                          # every prompts call raises
+    out = env.s.talk("I need to go to the gym")
+    assert out["intent"] == "bargain_weak" and out["reply"] == session_mod.FALLBACK["quit_guilt"]
+    env.run(2)
+    assert env.s.toggle()["focus"] == "off"                     # and the tap still ends it
+    assert _report(env)["quit_verdict"] == "weak"
+
+
+def test_tap_while_the_reason_is_being_judged_wins(env):
+    env.start()
+    env.tap()
+    env.run(2)
+
+    def tap_now():
+        env.now += DEBOUNCE_S + 0.5
+        env.during_quit_judge = None
+        assert env.s.toggle() == {"focus": "off", "say": "LINE quit_final LINE report"}
+
+    env.during_quit_judge = tap_now
+    out = env.s.talk("I need to go to the gym")
+    assert out == {"heard": "I need to go to the gym", "reply": "", "intent": None}   # the late verdict is dropped
+    rep = _report(env)
+    assert rep["quit_reason"] == "I need to go to the gym" and rep["quit_verdict"] == "weak"
+
+
+def test_judging_shows_in_state_and_holds_the_window(env):
+    env.start()
+    env.tap()
+    seen = {}
+
+    def peek():
+        st = env.s.state()
+        seen.update(st["bargain"])
+        env.run(REASON_S + 1)                                    # a very slow model: the window doesn't close
+        seen["phase_after"] = env.s.state()["phase"]
+
+    env.during_quit_judge = peek
+    out = env.s.talk("I need to go to the gym")
+    assert seen["judging"] is True and seen["reason"] == "I need to go to the gym"
+    assert seen["phase_after"] == "bargain" and out["intent"] == "bargain_weak"
+
+
+def test_saying_i_want_to_stop_opens_the_bargain(env):
+    env.start()
+    out = env.s.talk("I want to stop")
+    assert out == {"heard": "I want to stop", "reply": "LINE bargain_ask", "intent": "bargain_ask"}
+    assert env.s.state()["bargain"]["step"] == "asking"
+    out = env.s.talk("I'm bored")
+    assert out["intent"] == "bargain_weak"
+
+
+def test_saying_i_want_to_stop_with_a_reason_is_judged_at_once(env):
+    env.start()
+    out = env.s.talk("I want to stop because my mum is calling")
+    assert out["intent"] == "bargain_fair"
+    assert _report(env)["quit_reason"] == "I want to stop because my mum is calling"
+
+
+def test_not_wanting_to_stop_is_just_talk(env):
+    env.start()
+    out = env.s.talk("I don't want to stop, I'm on a roll")
+    assert out["intent"] == "excuse" and env.s.state()["phase"] == "focus"
+
+
+def test_tapping_mid_deal_warns_once_then_ends(normal_env):
+    env = normal_env
+    env.start("Stats assignment")
+    env.tap()
+    env.s.talk("bored")
+    env.s.talk("okay")                                         # the deal
+    env.run(60)
+    assert env.tap() == {"focus": "on", "say": "LINE quit_deal_broken"}
+    assert [c for k, c in env.line_ctx if k == "quit_deal_broken"][-1]["deal_left"] == pytest.approx(4, abs=0.1)
+    assert env.s.state()["bargain"]["step"] == "guilt"
+    out = env.s.talk("okay okay")                                # backs down: the old deal stands, not a new one
+    assert out == {"heard": "okay okay", "reply": "LINE bargain_kept", "intent": "bargain_keep"}
+    assert 235 <= env.s.state()["quit_deal"]["seconds_left"] <= 240   # not reset to 300
+    env.tap()
+    assert env.tap() == {"focus": "off", "say": "LINE quit_final LINE report"}
+    assert _report(env)["quit_reason"] == "bored"
+
+
+def test_natural_end_has_no_quit_fields(env):
+    env.start()
+    env.run(config.DEMO.pomodoro_s + 1)
+    rep = _report(env)
+    assert rep["quit_reason"] is None and rep["quit_verdict"] is None
+    assert env.s.state()["bargain"] is None
+
+
+def test_bargain_from_a_break_returns_to_the_break(monkeypatch):
+    env = Env(monkeypatch)
+    try:
+        env.start("Stats assignment, two Pomodoros")
+        env.run(config.DEMO.pomodoro_s + 1)
+        assert env.s.state()["phase"] == "break"
+        env.tap()
+        assert env.s.talk("no, I'll keep going")["intent"] == "bargain_keep"
+        assert env.s.state()["phase"] == "break"
+    finally:
+        config.set_demo(False)
