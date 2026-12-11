@@ -232,6 +232,9 @@ def _vals(ctx: dict | None) -> dict:
         v["task"] = task_phrase(c["task"])
         v["Task"] = _cap(v["task"])
         v["Topic"] = _cap(task_topic(c["task"]))
+        said = re.split(r"\s*[:;(]\s*", str(c["task"]).strip())[0].strip(" .!?\"'")
+        if said and len(said.split()) <= 8:
+            v["Said"] = _cap(said)
     thing = c.get("thing") or (on_screen(c.get("app"), c.get("title"), c.get("device") or "laptop")
                                if c.get("app") else "")
     if thing and thing != "that":
@@ -243,6 +246,8 @@ def _vals(ctx: dict | None) -> dict:
     for k in ("minute", "index", "total", "slips", "focus_minutes"):
         if isinstance(c.get(k), (int, float)) and not isinstance(c.get(k), bool):
             v[k] = int(c[k])
+    if v.get("minute", 1) < 1:
+        del v["minute"]   # "Minute 0" sounds broken; templates that need it are skipped
     if isinstance(c.get("minutes_left"), (int, float)) and c["minutes_left"] > 0:
         v["left"] = _minutes(c["minutes_left"])
     if isinstance(c.get("over_minutes"), (int, float)) and c["over_minutes"] > 0:
@@ -266,11 +271,11 @@ GREETING = "What are we working on?"
 TEMPLATES: dict[str, list[str]] = {
     "greeting": [GREETING],
     "task_ack": [
-        "{Task}, {n} Pomodoro{s}. Right. I'll be watching, quietly.",
-        "{Task}. {N} Pomodoro{s}. Phone face down, if you don't mind.",
-        "Got it. {Task}, {n} round{s}. I'll keep the distractions honest.",
-        "{Task}, {n} Pomodoro{s}. Lovely. Off you go.",
-        "{Task}. Noted, in ink. Off you go.",
+        "{Said}, {n} Pomodoro{s}. Right. I'll be watching, quietly.",
+        "{Said}. {N} Pomodoro{s}. Phone face down, if you don't mind.",
+        "Got it. {Said}, {n} round{s}. I'll keep the distractions honest.",
+        "{Said}, {n} Pomodoro{s}. Lovely. Off you go.",
+        "{Said}. Noted, in ink. Off you go.",
         "Right. Let's begin. I'll be watching, quietly.",
     ],
     "praise": [

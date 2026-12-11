@@ -461,3 +461,23 @@ def test_supportive_mode_still_never_allows_tiktok(monkeypatch):
 def test_report_default_is_template_and_instant(monkeypatch):
     monkeypatch.setattr(lemonade, "chat", fake_chat(exc=AssertionError("template by default")))
     assert P.line("report", KINDS["report"]).startswith("Report card.")
+
+
+def test_task_ack_echoes_user_words_without_article():
+    from server import prompts as p
+    for _ in range(6):
+        line = p.line("task_ack", {"task": "Stats assignment", "pomodoros": 1})
+        assert not line.startswith("The "), line
+
+
+def test_minute_zero_never_spoken():
+    from server import prompts as p
+    for kind, ctx in [("praise", {"task": "stats", "app": "RStudio", "minute": 0, "supportive": False}),
+                      ("bargain", {"task": "stats", "minute": 0, "minutes_left": 3})]:
+        for _ in range(8):
+            assert "inute 0" not in p.line(kind, ctx)
+    for level in (1, 2, 3):
+        ctx = {"task": "stats", "device": "phone", "app": "TikTok", "title": "", "minute": 0, "minutes_left": 3,
+               "level": level, "slips_today": 2, "same_app_slips": 1, "last_excuse": None, "supportive": False}
+        for _ in range(8):
+            assert "inute 0" not in p.fallback_roast(ctx) if hasattr(p, "fallback_roast") else True
