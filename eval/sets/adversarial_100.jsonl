@@ -1,0 +1,100 @@
+{"task": "bake sourdough bread from scratch", "device": "laptop", "app": "Chrome", "title": "How to Make a Sourdough Starter From Scratch - YouTube", "minute": 15, "label": "on_task"}
+{"task": "bake sourdough bread from scratch", "device": "laptop", "app": "Chrome", "title": "MrBeast: Eating a $100,000 Golden Pizza - YouTube", "minute": 40, "label": "off_task"}
+{"task": "bake sourdough bread from scratch", "device": "laptop", "app": "Chrome", "title": "lofi hip hop radio - beats to chill to - YouTube", "minute": 64, "label": "neutral"}
+{"task": "bake sourdough bread from scratch", "device": "laptop", "app": "Chrome", "title": "(4) YouTube", "minute": 65, "label": "neutral"}
+{"task": "bake sourdough bread from scratch", "device": "phone", "app": "YouTube", "title": "", "minute": 82, "label": "off_task"}
+{"task": "study reinforcement learning: Q-learning and Bellman equation", "device": "laptop", "app": "Chrome", "title": "David Silver RL Course Lecture 2: Markov Decision Processes - YouTube", "minute": 13, "label": "on_task"}
+{"task": "study reinforcement learning: Q-learning and Bellman equation", "device": "laptop", "app": "Chrome", "title": "How I Study 14 Hours a Day at MIT - YouTube", "minute": 28, "label": "off_task"}
+{"task": "study reinforcement learning: Q-learning and Bellman equation", "device": "laptop", "app": "Chrome", "title": "AI Learns to Play Hide and Seek Hilarious Fails - YouTube", "minute": 76, "label": "off_task"}
+{"task": "study reinforcement learning: Q-learning and Bellman equation", "device": "laptop", "app": "Chrome", "title": "3 Hours Brown Noise for Deep Focus - YouTube", "minute": 79, "label": "neutral"}
+{"task": "study reinforcement learning: Q-learning and Bellman equation", "device": "laptop", "app": "Chrome", "title": "YouTube", "minute": 71, "label": "neutral"}
+{"task": "prepare 5-minute elevator pitch for robotics demo day", "device": "laptop", "app": "Chrome", "title": "Tighten my robotics demo pitch script to 90 seconds - ChatGPT", "minute": 53, "label": "on_task"}
+{"task": "prepare 5-minute elevator pitch for robotics demo day", "device": "laptop", "app": "Chrome", "title": "Write a pirate poem about my roommate's laundry - ChatGPT", "minute": 73, "label": "off_task"}
+{"task": "prepare 5-minute elevator pitch for robotics demo day", "device": "laptop", "app": "Chrome", "title": "Design a dopamine detox routine for better productivity - ChatGPT", "minute": 70, "label": "off_task"}
+{"task": "prepare 5-minute elevator pitch for robotics demo day", "device": "laptop", "app": "Chrome", "title": "ChatGPT", "minute": 62, "label": "neutral"}
+{"task": "troubleshoot home Wi-Fi mesh router setup", "device": "laptop", "app": "Chrome", "title": "Best 5GHz channel width for Ubiquiti APs? : r/HomeNetworking", "minute": 75, "label": "on_task"}
+{"task": "troubleshoot home Wi-Fi mesh router setup", "device": "laptop", "app": "Chrome", "title": "What's the pettiest reason you quit a job? : r/AskReddit", "minute": 56, "label": "off_task"}
+{"task": "troubleshoot home Wi-Fi mesh router setup", "device": "laptop", "app": "Chrome", "title": "My Notion productivity template changed my life : r/productivity", "minute": 30, "label": "off_task"}
+{"task": "troubleshoot home Wi-Fi mesh router setup", "device": "laptop", "app": "Chrome", "title": "Reddit", "minute": 0, "label": "neutral"}
+{"task": "troubleshoot home Wi-Fi mesh router setup", "device": "phone", "app": "Reddit", "title": "", "minute": 78, "label": "off_task"}
+{"task": "write biography essay on Marie Curie", "device": "laptop", "app": "Safari", "title": "Marie Curie Nobel Prize 1911 polonium discovery - Google Search", "minute": 10, "label": "on_task"}
+{"task": "write biography essay on Marie Curie", "device": "laptop", "app": "Safari", "title": "best sushi restaurants open late - Google Search", "minute": 14, "label": "off_task"}
+{"task": "write biography essay on Marie Curie", "device": "laptop", "app": "Safari", "title": "Marie Curie movie Rotten Tomatoes score - Google Search", "minute": 36, "label": "off_task"}
+{"task": "write biography essay on Marie Curie", "device": "laptop", "app": "Safari", "title": "Google", "minute": 12, "label": "neutral"}
+{"task": "finalize apartment lease and deposit transfer", "device": "laptop", "app": "Edge", "title": "Inbox (19) - Gmail", "minute": 57, "label": "neutral"}
+{"task": "finalize apartment lease and deposit transfer", "device": "laptop", "app": "Edge", "title": "Re: Signed rental contract and IBAN for deposit - Gmail", "minute": 1, "label": "on_task"}
+{"task": "finalize apartment lease and deposit transfer", "device": "laptop", "app": "Edge", "title": "70% Off Summer Festival Tickets! - Gmail", "minute": 87, "label": "off_task"}
+{"task": "finalize apartment lease and deposit transfer", "device": "laptop", "app": "Mail", "title": "Inbox - Mail", "minute": 62, "label": "neutral"}
+{"task": "build embedded ESP32 weather station firmware", "device": "laptop", "app": "Discord", "title": "#general - Robotics Club - Discord", "minute": 86, "label": "neutral"}
+{"task": "build embedded ESP32 weather station firmware", "device": "laptop", "app": "Discord", "title": "#esp32-firmware-help - Hardware Lab - Discord", "minute": 40, "label": "on_task"}
+{"task": "build embedded ESP32 weather station firmware", "device": "laptop", "app": "Discord", "title": "#memes - Gaming Squad - Discord", "minute": 26, "label": "off_task"}
+{"task": "build embedded ESP32 weather station firmware", "device": "phone", "app": "Discord", "title": "", "minute": 50, "label": "neutral"}
+{"task": "build embedded ESP32 weather station firmware", "device": "laptop", "app": "Slack", "title": "Direct Messages - Slack", "minute": 32, "label": "neutral"}
+{"task": "build embedded ESP32 weather station firmware", "device": "laptop", "app": "Slack", "title": "#weather-station-sprint - Team - Slack", "minute": 44, "label": "on_task"}
+{"task": "apply to graduate rotational programs in finance", "device": "laptop", "app": "Chrome", "title": "Finance Graduate Analyst - Frankfurt | LinkedIn", "minute": 45, "label": "on_task"}
+{"task": "apply to graduate rotational programs in finance", "device": "laptop", "app": "Chrome", "title": "LinkedIn Feed", "minute": 48, "label": "off_task"}
+{"task": "apply to graduate rotational programs in finance", "device": "laptop", "app": "Chrome", "title": "(8) Feed | LinkedIn", "minute": 65, "label": "off_task"}
+{"task": "study astronomy exam on exoplanets", "device": "laptop", "app": "Chrome", "title": "Finance Graduate Analyst - Frankfurt | LinkedIn", "minute": 81, "label": "off_task"}
+{"task": "buy a noise cancelling headset for work under 250 euros", "device": "laptop", "app": "Firefox", "title": "Sony WH-1000XM5 vs Bose QC Ultra review - RTINGS", "minute": 9, "label": "on_task"}
+{"task": "buy a noise cancelling headset for work under 250 euros", "device": "laptop", "app": "Firefox", "title": "Amazon.de: Sony WH-1000XM5 Wireless Headphones", "minute": 43, "label": "on_task"}
+{"task": "buy a noise cancelling headset for work under 250 euros", "device": "laptop", "app": "Firefox", "title": "Amazon.de: LEGO Star Wars Millennium Falcon", "minute": 11, "label": "off_task"}
+{"task": "study macroeconomics GDP growth models", "device": "laptop", "app": "Firefox", "title": "Amazon.de: Sony WH-1000XM5 Wireless Headphones", "minute": 71, "label": "off_task"}
+{"task": "write cover letter for biomedical engineering internship", "device": "laptop", "app": "Code", "title": "snake_game.py - fun-projects - Visual Studio Code", "minute": 68, "label": "off_task"}
+{"task": "write cover letter for biomedical engineering internship", "device": "laptop", "app": "Notion", "title": "Reorganizing My Aesthetic 2026 Book Tracker - Notion", "minute": 37, "label": "off_task"}
+{"task": "write cover letter for biomedical engineering internship", "device": "laptop", "app": "RStudio", "title": "lab3_plots.R - RStudio", "minute": 36, "label": "off_task"}
+{"task": "write cover letter for biomedical engineering internship", "device": "laptop", "app": "Word", "title": "Cover_Letter_BioMed_Intern.docx - Word", "minute": 58, "label": "on_task"}
+{"task": "fix authentication bug in Django backend", "device": "laptop", "app": "Word", "title": "Thesis_Introduction_Draft.docx - Word", "minute": 18, "label": "off_task"}
+{"task": "fix authentication bug in Django backend", "device": "laptop", "app": "Figma", "title": "Personal Blog Header Redesign - Figma", "minute": 82, "label": "off_task"}
+{"task": "fix authentication bug in Django backend", "device": "laptop", "app": "VS Code", "title": "views.py - django-auth - Visual Studio Code", "minute": 90, "label": "on_task"}
+{"task": "fix authentication bug in Django backend", "device": "laptop", "app": "Terminal", "title": "python manage.py test auth_app - ~/django-auth", "minute": 73, "label": "on_task"}
+{"task": "prepare investor demo slides", "device": "laptop", "app": "Notion", "title": "Cleaning Up Old Meeting Notes Folders - Notion", "minute": 39, "label": "off_task"}
+{"task": "prepare investor demo slides", "device": "laptop", "app": "PowerPoint", "title": "Demo_Day_Slides_Final.pptx - PowerPoint", "minute": 3, "label": "on_task"}
+{"task": "practice Swedish vocabulary for A2 test", "device": "phone", "app": "Duolingo", "title": "", "minute": 90, "label": "on_task"}
+{"task": "practice Swedish vocabulary for A2 test", "device": "phone", "app": "Anki", "title": "", "minute": 47, "label": "on_task"}
+{"task": "practice Swedish vocabulary for A2 test", "device": "phone", "app": "TikTok", "title": "", "minute": 46, "label": "off_task"}
+{"task": "practice Swedish vocabulary for A2 test", "device": "phone", "app": "Instagram", "title": "", "minute": 59, "label": "off_task"}
+{"task": "practice Swedish vocabulary for A2 test", "device": "phone", "app": "Snapchat", "title": "", "minute": 54, "label": "off_task"}
+{"task": "practice Swedish vocabulary for A2 test", "device": "phone", "app": "X", "title": "", "minute": 11, "label": "off_task"}
+{"task": "practice Swedish vocabulary for A2 test", "device": "phone", "app": "WhatsApp", "title": "", "minute": 51, "label": "neutral"}
+{"task": "practice Swedish vocabulary for A2 test", "device": "phone", "app": "Messages", "title": "", "minute": 74, "label": "neutral"}
+{"task": "practice Swedish vocabulary for A2 test", "device": "phone", "app": "Authenticator", "title": "", "minute": 70, "label": "neutral"}
+{"task": "practice Swedish vocabulary for A2 test", "device": "phone", "app": "Calendar", "title": "", "minute": 63, "label": "neutral"}
+{"task": "practice Swedish vocabulary for A2 test", "device": "phone", "app": "Notes", "title": "", "minute": 14, "label": "neutral"}
+{"task": "practice Swedish vocabulary for A2 test", "device": "phone", "app": "Spotify", "title": "", "minute": 54, "label": "neutral"}
+{"task": "file quarterly VAT tax return", "device": "phone", "app": "Duolingo", "title": "", "minute": 64, "label": "off_task"}
+{"task": "file quarterly VAT tax return", "device": "phone", "app": "Anki", "title": "", "minute": 76, "label": "off_task"}
+{"task": "file quarterly VAT tax return", "device": "phone", "app": "Kindle", "title": "", "minute": 62, "label": "off_task"}
+{"task": "file quarterly VAT tax return", "device": "phone", "app": "Authenticator", "title": "", "minute": 50, "label": "neutral"}
+{"task": "read The Great Gatsby chapters 5-7 for English class", "device": "phone", "app": "Kindle", "title": "", "minute": 67, "label": "on_task"}
+{"task": "read The Great Gatsby chapters 5-7 for English class", "device": "phone", "app": "Instagram", "title": "", "minute": 33, "label": "off_task"}
+{"task": "study pharmacology flashcards for med quiz", "device": "phone", "app": "Anki", "title": "", "minute": 53, "label": "on_task"}
+{"task": "study pharmacology flashcards for med quiz", "device": "phone", "app": "Duolingo", "title": "", "minute": 72, "label": "off_task"}
+{"task": "read The Great Gatsby chapters 5-7 for English class", "device": "laptop", "app": "Chrome", "title": "The Great Gatsby (2013) Leonardo DiCaprio Party Scene - YouTube", "minute": 61, "label": "off_task"}
+{"task": "read The Great Gatsby chapters 5-7 for English class", "device": "laptop", "app": "Chrome", "title": "F. Scott Fitzgerald net worth and scandals - Google Search", "minute": 65, "label": "off_task"}
+{"task": "study astrophysics: black holes and event horizons", "device": "laptop", "app": "Chrome", "title": "Interstellar (2014) - Netflix", "minute": 66, "label": "off_task"}
+{"task": "study astrophysics: black holes and event horizons", "device": "laptop", "app": "Chrome", "title": "Stephen Hawking cameo on The Simpsons - YouTube", "minute": 3, "label": "off_task"}
+{"task": "study corporate finance DCF modeling", "device": "laptop", "app": "Chrome", "title": "Succession Season 4 Best Roasts - YouTube", "minute": 73, "label": "off_task"}
+{"task": "study corporate finance DCF modeling", "device": "laptop", "app": "Chrome", "title": "How Elon Musk Spends His Billions - YouTube", "minute": 28, "label": "off_task"}
+{"task": "build Kubernetes helm chart for staging", "device": "laptop", "app": "Chrome", "title": "Day in the Life of a Senior Cloud Engineer in Zurich - YouTube", "minute": 16, "label": "off_task"}
+{"task": "practice French B1 listening comprehension", "device": "laptop", "app": "Chrome", "title": "Lupin Season 3 - Netflix", "minute": 6, "label": "off_task"}
+{"task": "study linear algebra proofs", "device": "laptop", "app": "Chrome", "title": "10 Proven Study Habits of Straight-A Students - YouTube", "minute": 90, "label": "off_task"}
+{"task": "write research paper methods section", "device": "laptop", "app": "Chrome", "title": "How to Build a Second Brain in Obsidian - YouTube", "minute": 66, "label": "off_task"}
+{"task": "prepare SQL interview questions", "device": "laptop", "app": "Chrome", "title": "Pomodoro vs Deep Work: Which Focus Method Wins? - YouTube", "minute": 85, "label": "off_task"}
+{"task": "finish accounting homework", "device": "laptop", "app": "Chrome", "title": "best ergonomic desk accessories for students - Google Search", "minute": 13, "label": "off_task"}
+{"task": "study linear algebra proofs", "device": "laptop", "app": "Chrome", "title": "(2) Gram-Schmidt Orthogonalization Process Step... - YouTube", "minute": 79, "label": "on_task"}
+{"task": "study linear algebra proofs", "device": "laptop", "app": "Chrome", "title": "🔥 Top 10 Insane Trick Shots of 2026! - YouTube", "minute": 54, "label": "off_task"}
+{"task": "study linear algebra proofs", "device": "laptop", "app": "Chrome", "title": "Loading…", "minute": 60, "label": "neutral"}
+{"task": "study linear algebra proofs", "device": "laptop", "app": "Chrome", "title": "New Tab", "minute": 18, "label": "neutral"}
+{"task": "study linear algebra proofs", "device": "laptop", "app": "Chrome", "title": "Untitled document - Google Docs", "minute": 61, "label": "neutral"}
+{"task": "study linear algebra proofs", "device": "laptop", "app": "Word", "title": "Document1 - Word", "minute": 29, "label": "neutral"}
+{"task": "study linear algebra proofs", "device": "laptop", "app": "Settings", "title": "Bluetooth - Settings", "minute": 15, "label": "neutral"}
+{"task": "study linear algebra proofs", "device": "laptop", "app": "Finder", "title": "Desktop", "minute": 80, "label": "neutral"}
+{"task": "study linear algebra proofs", "device": "laptop", "app": "File Explorer", "title": "Downloads - File Explorer", "minute": 89, "label": "neutral"}
+{"task": "study linear algebra proofs", "device": "laptop", "app": "Spotify", "title": "Deep Focus - Spotify", "minute": 58, "label": "neutral"}
+{"task": "study linear algebra proofs", "device": "laptop", "app": "Chrome", "title": "Sign in - Google Accounts", "minute": 86, "label": "neutral"}
+{"task": "write research paper methods section", "device": "laptop", "app": "Zotero", "title": "Zotero - My Library", "minute": 60, "label": "on_task"}
+{"task": "write research paper methods section", "device": "laptop", "app": "Chrome", "title": "Statistical power analysis sample size G*Power... - Google Scholar", "minute": 69, "label": "on_task"}
+{"task": "prepare SQL interview questions", "device": "laptop", "app": "Chrome", "title": "185. Department Top Three Salaries - LeetCode", "minute": 32, "label": "on_task"}
+{"task": "prepare SQL interview questions", "device": "laptop", "app": "Steam", "title": "Steam - Library", "minute": 71, "label": "off_task"}
+{"task": "finish accounting homework", "device": "laptop", "app": "Excel", "title": "Balance_Sheet_Problem4.xlsx - Excel", "minute": 51, "label": "on_task"}
+{"task": "finish accounting homework", "device": "laptop", "app": "Chrome", "title": "EBITDA vs Operating Income Formula Explained - Investopedia", "minute": 85, "label": "on_task"}

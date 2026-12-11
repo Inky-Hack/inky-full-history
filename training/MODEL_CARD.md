@@ -44,11 +44,11 @@ All scores below were measured live through `llama-server` (`/v1/chat/completion
 
 | Metric | Target | Unseen Val (317) | Adversarial (100) | Gold Seeds (43) | `heldout_eval.jsonl` (Demo M2) |
 |---|---|---:|---:|---:|---|
-| **Accuracy** | ≥ 90% | **99.05%** (314/317) | **99.00%** (99/100) | **100.00%** (43/43) | *run `eval/run_eval.py` on M2* |
+| **Accuracy** | ≥ 90% | **99.05%** (314/317) | **99.00%** (99/100) | **100.00%** (43/43) | **97.56%** (40/41), AMD Lemonade on M2 |
 | **False accusations** (`on_task`/`neutral` → `off_task`) | ≤ 5% | **1.05%** (2/190) | **1.89%** (1/53) | **0.00%** (0/25) | *run `eval/run_eval.py` on M2* |
 | **Missed slips** (`off_task` → other) | ≤ 15% | **0.79%** (1/127) | **0.00%** (0/47) | **0.00%** (0/18) | *run `eval/run_eval.py` on M2* |
 | **Valid output** (exact raw label) | 100% | **100.00%** | **100.00%** | **100.00%** | *run `eval/run_eval.py` on M2* |
-| **Minute invariance** (4 minutes/row, 1,840 calls) | 100% | **100.00%** (317/317) | **100.00%** (100/100) | **100.00%** (43/43) | *run `eval/run_eval.py` on M2* |
+| **Minute invariance** (4 minutes/row, 1,840 calls) | 100% | **100.00%** (317/317) | **100.00%** (100/100) | **100.00%** (43/43) | **100.00%** (41/41), AMD Lemonade on M2 |
 | **No-flag safety** (`enable_thinking` omitted) | — | **20/20** | **20/20** | **20/20** | *verified* |
 | **Median decision time** (`llama-server`, KV cached) | ≤ 150 ms | **40.3 ms** (L4 GPU) | **41.1 ms** (L4 GPU) | **43.4 ms** (L4 GPU) | *measure on M2 Lemonade* |
 | **Quantized file size** | ≤ 1 GB | **509.9 MB** | — | — | **509.9 MB** |
@@ -65,3 +65,7 @@ We trained and benchmarked 10+ candidates across Distil Labs (`Qwen3.5-0.8B`, `Q
 - **English only** (per `OBJECTIVE.md`).
 - Judged strictly from `task`, `device`, `app`, `title`, and `minute` — no page content, screenshots, or audio.
 - On-device latency above (`40.3 ms`) was measured on Modal L4 GPU via `llama-server`; run `eval/run_eval.py` on the M2 demo laptop with Lemonade (`Metal`) to record final on-laptop latency and `heldout_eval.jsonl` numbers for the README table.
+
+## Re-measured in AMD Lemonade on the demo MacBook Air M2
+
+All four sets were re-run inside AMD Lemonade 2026.50.10 (llama.cpp on the M2 GPU) through Inky's own judge code: unseen tasks 99.37% (315/317, 0/127 slips missed), adversarial 99.00% (0/47 missed), gold seeds 100%, held-out 97.56% (40/41, 0/15 missed); 85 ms median, 1,284 MB peak memory. Full table and how to reproduce: [`eval/lemonade_bench.md`](../eval/lemonade_bench.md).

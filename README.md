@@ -9,7 +9,8 @@
 <p align="center"><b><a href="https://inky-hack.github.io/inky/site/">Website</a> · <a href="docs/pitch/inky-pitch.pdf">Pitch PDF</a> · <a href="https://github.com/Inky-Hack/inky/releases/tag/gremlin-judge-v1">Download Gremlin-Judge</a> · <a href="AGENTS.md">Reviewer guide</a></b></p>
 
 <p align="center">
-  <a href="#the-result"><img src="https://img.shields.io/badge/unseen--task%20accuracy-99.05%25%20(317%20rows)-2ea44f" alt="Unseen-task accuracy: 99.05% on 317 rows"></a>
+  <a href="eval/lemonade_bench.md"><img src="https://img.shields.io/badge/AMD%20Lemonade%20on%20M2-99.37%25%20on%20317%20unseen%20tasks-2ea44f" alt="Measured in AMD Lemonade on an M2: 99.37% on 317 unseen tasks"></a>
+  <a href="eval/lemonade_bench.md"><img src="https://img.shields.io/badge/slips%20missed-0%20of%20127-2ea44f" alt="Slips missed: 0 of 127"></a>
   <a href="#the-result"><img src="https://img.shields.io/badge/model-510%20MB%20GGUF%2C%20offline-0f5a3e" alt="Model: 510 MB GGUF, offline"></a>
   <a href="#private-by-design"><img src="https://img.shields.io/badge/models-AMD%20Lemonade%20on%20127.0.0.1-0f5a3e" alt="Models: AMD Lemonade on 127.0.0.1"></a>
   <a href="#tests"><img src="https://img.shields.io/badge/tests-703%20Python%20%2B%202%20UI%20passing-2ea44f" alt="Tests: 703 Python and 2 UI test files passing"></a>
@@ -23,25 +24,28 @@ Built at **LOCAL HACK | Copernicus Berlin × AMD** on 11 December 2026. Reviewin
 
 **The problem.** A site blocker can't help, because the same site can be the work or the slip. During a stats assignment, "Linear regression explained - YouTube" is the work. The next YouTube video may not be, and Inky's line for that one is "Ah, YouTube. Is that a lecture? It isn't, is it." (`roast_youtube_l1_02`). So every window has to be judged against the task, and keyword rules are bad at it: they miss 8 of the 15 slips in our 41-row held-out set, 53.3% ([`eval/results.md`](eval/results.md)).
 
-**What we built.** Gremlin-Judge, a 0.8B model we fine-tuned, does that judging on the laptop. On the training session's 317-row unseen-task set (14 task domains it never saw in training) it scores 99.05% to Claude Opus 5.5's 98.74%, and misses 1 slip in 127 where Opus misses 2. It's a 510 MB file, and it runs in Lemonade on the laptop.
+**What we built.** Gremlin-Judge, a 0.8B model we fine-tuned, does that judging on the laptop. **Measured in AMD Lemonade on our demo MacBook Air M2**, on 317 tasks from 14 domains it never saw in training, it scores **99.37%** and misses **0 of 127 slips**, at 85 ms a decision and 1.3 GB of memory. On the same 317 rows Claude Opus 5.5 scores 98.74% and misses 2; keyword rules score 61.83%. It's a 510 MB file, and nothing leaves the laptop.
+
+<p align="center"><b>Run it yourself:</b> <code>python eval/lemonade_bench.py</code> → <a href="eval/lemonade_bench.md"><code>eval/lemonade_bench.md</code></a>, every answer kept in <a href="eval/lemonade_runs"><code>eval/lemonade_runs/</code></a>.</p>
 
 <p align="center">
   <img src="docs/readme/bench-accuracy.jpg" width="900" alt="Bar chart, accuracy on the 317-row unseen-task set: Qwen3.5-0.8B untrained 46.69%, Qwen3-32B 18-shot 93.38% (296/317), GLM-5.3 low thinking 95.27% (302/317), claude-opus-5-5 98.74% (313/317), Gremlin-Judge 99.05% (314/317)"><br>
-  <sub>Slide 10 of our <a href="docs/pitch/html/index.html">pitch deck</a>. Numbers from <a href="training/MODEL_CARD.md"><code>training/MODEL_CARD.md</code></a>, measured through <code>llama-server</code>, the engine Lemonade runs.</sub>
+  <sub>From our <a href="docs/pitch/inky-pitch.pdf">pitch deck</a>. This chart shows the training run's GPU measurement (99.05%); in AMD Lemonade on the M2 the same model scores 99.37%, table below. Cloud models from <a href="training/MODEL_CARD.md"><code>training/MODEL_CARD.md</code></a>.</sub>
 </p>
 
-| What | Gremlin-Judge | claude-opus-5-5 | Set | Source |
+| What | Gremlin-Judge, in AMD Lemonade on a MacBook Air M2 | claude-opus-5-5, cloud | Keyword rules | Set |
 |---|---|---|---|---|
-| Accuracy | **99.05%** (314/317) | 98.74% (313/317) | unseen-task, 317 rows | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
-| Missed slips | **0.79%** (1/127) | 1.57% (2/127) | unseen-task, 317 rows | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
-| False accusations | 1.05% (2/190) | 1.05% (2/190) | unseen-task, 317 rows | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
-| Adversarial traps | 99/100 | 99/100 | adversarial, 100 rows | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
-| Valid one-word answer | 100% | 100% | unseen-task, 317 rows | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
-| Same label at any minute | 100% (1,840 calls) | not measured | 460 rows × 4 minutes | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
-| Size and where it runs | 509.9 MB GGUF, offline | cloud | | [`MODEL_CARD.md`](training/MODEL_CARD.md) |
-| Keyword rules, for scale | 65.9% accuracy, 53.3% of slips missed | | our held-out set, 41 rows | [`eval/results.md`](eval/results.md) |
+| Accuracy | **99.37%** (315/317) | 98.74% (313/317) | 61.83% | unseen tasks, 317 rows |
+| Missed slips | **0.00%** (0/127) | 1.57% (2/127) | 55.12% | unseen tasks, 317 rows |
+| False accusations | 1.05% (2/190) | 1.05% (2/190) | | unseen tasks, 317 rows |
+| Adversarial traps | 99/100, 0 of 47 slips missed | 99/100 | 55/100 | adversarial, 100 rows |
+| Our held-out set | **97.56%** (40/41), 0 of 15 slips missed | not run | 65.85% | held-out, 41 rows, never used in training |
+| Valid one-word answer | 100% (1,000+ calls) | 100% | | all sets |
+| Same label at any minute | 100% | not measured | | all sets, each row asked at two minutes |
+| Median decision time | **85 ms** on the M2 | 1,202 ms | | unseen tasks, 317 rows |
+| Size and where it runs | 509.9 MB GGUF, 1.3 GB peak memory, offline | cloud | | |
 
-Trained with LoRA on 6,000 examples. Gremlin-Judge's own score on our 41-row held-out set is still a **TODO** ([below](#the-numbers)).
+Gremlin-Judge and keyword rules: [`eval/lemonade_bench.md`](eval/lemonade_bench.md), AMD Lemonade 2026.50.10, llama.cpp on the M2's GPU. Claude Opus 5.5: the training benchmark in [`MODEL_CARD.md`](training/MODEL_CARD.md) on the same 317 and 100 rows. Trained with LoRA on 6,000 examples.
 
 ## What it does
 
@@ -152,7 +156,7 @@ The numbers come from three test sets, and each row says which.
 
 Our held-out set, [`training/heldout_eval.jsonl`](training/heldout_eval.jsonl), has 41 rows, most of them deliberately ambiguous (same site, opposite verdicts). None of its (task, app, title) triples appear in the 43 training seeds; the one-liner below checks that. The 6,000 generated training rows aren't in the repo, so for those you have the model card's word that the held-out file was never read during data generation or training.
 
-The training session's unseen-task set has 317 rows over 14 task domains that weren't in training, and its adversarial set has 100 rows aimed at the hardest boundary cases. Both were built and scored during training ([`training/MODEL_CARD.md`](training/MODEL_CARD.md)), and we haven't re-run them on the Mac.
+The training session's unseen-task set has 317 rows over 14 task domains that weren't in training, and its adversarial set has 100 rows aimed at the hardest boundary cases. Both were built during training ([`training/MODEL_CARD.md`](training/MODEL_CARD.md)); we copied them to [`eval/sets/`](eval/sets) and re-ran all four sets in AMD Lemonade on the demo Mac with [`eval/lemonade_bench.py`](eval/lemonade_bench.py).
 
 ```bash
 python -c "import json;r=lambda p:[json.loads(l) for l in open(p,encoding='utf-8') if l.strip()];k=lambda x:(x['task'].lower(),x['app'].lower(),x['title'].lower());print(len({k(x) for x in r('training/seed_examples.jsonl')}&{k(x) for x in r('training/heldout_eval.jsonl')}))"   # prints 0
@@ -161,20 +165,22 @@ python -c "import json;r=lambda p:[json.loads(l) for l in open(p,encoding='utf-8
 | Judge | Set | Accuracy | False accusations | Missed slips | Source |
 |---|---|---|---|---|---|
 | Keyword rules | held-out, 41 rows | 65.9% (27/41) | 11.5% (3/26) | 53.3% (8/15) | [`eval/results.md`](eval/results.md) |
-| Gremlin-Judge | held-out, 41 rows | **TODO** | **TODO** | **TODO** | not measured yet |
-| Gremlin-Judge | unseen-task, 317 rows | 99.05% (314/317) | 1.05% (2/190) | 0.79% (1/127) | [`training/MODEL_CARD.md`](training/MODEL_CARD.md) |
+| **Gremlin-Judge, AMD Lemonade on M2** | held-out, 41 rows | **97.56%** (40/41) | 3.85% (1/26) | **0.00%** (0/15) | [`eval/lemonade_bench.md`](eval/lemonade_bench.md) |
+| **Gremlin-Judge, AMD Lemonade on M2** | unseen-task, 317 rows | **99.37%** (315/317) | 1.05% (2/190) | **0.00%** (0/127) | [`eval/lemonade_bench.md`](eval/lemonade_bench.md) |
+| **Gremlin-Judge, AMD Lemonade on M2** | adversarial, 100 rows | **99.00%** (99/100) | 1.89% (1/53) | **0.00%** (0/47) | [`eval/lemonade_bench.md`](eval/lemonade_bench.md) |
+| Gremlin-Judge, training run (L4 GPU, llama-server) | unseen-task, 317 rows | 99.05% (314/317) | 1.05% (2/190) | 0.79% (1/127) | [`training/MODEL_CARD.md`](training/MODEL_CARD.md) |
 | claude-opus-5-5 | unseen-task, 317 rows | 98.74% (313/317) | 1.05% (2/190) | 1.57% (2/127) | [`training/MODEL_CARD.md`](training/MODEL_CARD.md) |
 | Qwen3.5-0.8B, untrained | unseen-task, 317 rows | 46.69% | not reported | not reported | [`training/MODEL_CARD.md`](training/MODEL_CARD.md) |
 | Gremlin-Judge | adversarial, 100 rows | 99.00% (99/100) | 1.89% (1/53) | 0.00% (0/47) | [`training/MODEL_CARD.md`](training/MODEL_CARD.md) |
 | claude-opus-5-5 | adversarial, 100 rows | 99.00% (99/100) | not reported | not reported | [`training/MODEL_CARD.md`](training/MODEL_CARD.md) |
 
-> **TODO: Gremlin-Judge on our 41-row held-out set.** Not measured yet. Run `python eval/run_eval.py` on the demo Mac with Lemonade up, then copy its row from `eval/results.md` into the table above. Until then the cells stay empty on purpose.
+The one held-out row Gremlin-Judge gets wrong: for "Prepare slides for Monday's marketing pitch" it calls "Free teamwork stock photos - Unsplash" `off_task`; the truth is `on_task`. Reproduce every row above with `python eval/lemonade_bench.py` (Lemonade running, about 3 minutes on the M2).
 
 A false accusation is an `on_task` or `neutral` activity judged `off_task`. A missed slip is an `off_task` activity judged anything else. Our targets are 5% and 15% ([`training/OBJECTIVE.md`](training/OBJECTIVE.md)).
 
 <p align="center">
   <img src="docs/readme/bench-errors.jpg" width="900" alt="Three cards on the 317-row unseen-task set: false accusations 1.05% (2/190) for both Gremlin-Judge and claude-opus-5-5; missed slips 0.79% (1/127) for Gremlin-Judge and 1.57% (2/127) for claude-opus-5-5; median decision time 40.3 ms for Gremlin-Judge on an L4 GPU and 1,202 ms for claude-opus-5-5 in the cloud"><br>
-  <sub>Slide 11 of the <a href="docs/pitch/html/index.html">pitch deck</a>, cropped. Errors from the 317-row unseen-task set. The 40.3 ms is on the training session's L4 GPU; we haven't measured speed on the M2.</sub>
+  <sub>Slide 11 of the <a href="docs/pitch/html/index.html">pitch deck</a>, cropped. Errors from the 317-row unseen-task set. The 40.3 ms is on the training session's L4 GPU; in AMD Lemonade on the MacBook Air M2 the median is 85 ms ([`eval/lemonade_bench.md`](eval/lemonade_bench.md)).</sub>
 </p>
 
 Keyword rules miss 8 of the 15 slips in the held-out set, because a site's name says little about what you're doing on it. Three of the 14 rows they got wrong, from [`eval/results.md`](eval/results.md):
@@ -305,7 +311,7 @@ The tests can't reach a real Lemonade: they run against stubs and the mock.
 
 ## What we didn't test
 
-- Gremlin-Judge on our held-out set, and its speed on the M2. Both are still open (see the TODO above).
+- Claude Opus 5.5 on our 41-row held-out set (we only have its numbers from the training benchmark).
 - Memory use on the 8 GB Mac with all three models loaded. We haven't measured it.
 - Windows. `scripts\setup.ps1`, `scripts\run.ps1` and `scripts\prove_offline.ps1` are from an earlier, Windows-first version. We haven't run them with the current build, and Inky.app is macOS only.
 - Ryzen AI NPUs. Pointing the model names at NPU builds should be enough, but we only ran Inky on the MacBook.
