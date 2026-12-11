@@ -26,6 +26,50 @@ public struct StateSnapshot: Equatable, Sendable {
     public var pomodoroTotal: Int = 0
     public var hasReport = false
     public var supportive = false
+    public var lastIntent: String?
+    public var bargain: Bargain?
+    public var report: Report?
+    public var quitDeal: QuitDeal?
+
+    /// state.bargain: quitting early is a conversation (asking -> guilt -> released).
+    public struct Bargain: Equatable, Sendable {
+        public var step: String = "asking"
+        public var reason: String?
+        public var verdict: String?
+        public var secondsLeft: Int = 0
+        public var judging = false
+        public init(step: String = "asking", reason: String? = nil, verdict: String? = nil, secondsLeft: Int = 0,
+                    judging: Bool = false) {
+            self.step = step; self.reason = reason; self.verdict = verdict
+            self.secondsLeft = secondsLeft; self.judging = judging
+        }
+    }
+
+    /// state.report: the end-of-session card.
+    public struct Report: Equatable, Sendable {
+        public var task: String = ""
+        public var focusMinutes: Int = 0
+        public var slips: Int = 0
+        public var worstApp: String?
+        public var bestExcuse: String?
+        public var quitReason: String?
+        public var quitVerdict: String?
+        public var supportive = false
+        public init(task: String = "", focusMinutes: Int = 0, slips: Int = 0, worstApp: String? = nil,
+                    bestExcuse: String? = nil, quitReason: String? = nil, quitVerdict: String? = nil,
+                    supportive: Bool = false) {
+            self.task = task; self.focusMinutes = focusMinutes; self.slips = slips; self.worstApp = worstApp
+            self.bestExcuse = bestExcuse; self.quitReason = quitReason; self.quitVerdict = quitVerdict
+            self.supportive = supportive
+        }
+    }
+
+    /// state.quit_deal: "five more minutes and I'll stop asking".
+    public struct QuitDeal: Equatable, Sendable {
+        public var secondsLeft: Int = 0
+        public var free = false
+        public init(secondsLeft: Int = 0, free: Bool = false) { self.secondsLeft = secondsLeft; self.free = free }
+    }
 
     public init() {}
 
@@ -53,6 +97,24 @@ public struct StateSnapshot: Equatable, Sendable {
         }
         s.hasReport = o["report"] is [String: Any]
         s.supportive = (o["supportive"] as? NSNumber)?.boolValue ?? false
+        if let i = o["last_intent"] as? String, !i.isEmpty { s.lastIntent = i }
+        if let b = o["bargain"] as? [String: Any] {
+            s.bargain = Bargain(step: b["step"] as? String ?? "asking", reason: b["reason"] as? String,
+                                verdict: b["verdict"] as? String,
+                                secondsLeft: (b["seconds_left"] as? NSNumber)?.intValue ?? 0,
+                                judging: (b["judging"] as? NSNumber)?.boolValue ?? false)
+        }
+        if let r = o["report"] as? [String: Any] {
+            s.report = Report(task: r["task"] as? String ?? "", focusMinutes: (r["focus_minutes"] as? NSNumber)?.intValue ?? 0,
+                              slips: (r["slips"] as? NSNumber)?.intValue ?? 0, worstApp: r["worst_app"] as? String,
+                              bestExcuse: r["best_excuse"] as? String, quitReason: r["quit_reason"] as? String,
+                              quitVerdict: r["quit_verdict"] as? String,
+                              supportive: (r["supportive"] as? NSNumber)?.boolValue ?? false)
+        }
+        if let q = o["quit_deal"] as? [String: Any] {
+            s.quitDeal = QuitDeal(secondsLeft: (q["seconds_left"] as? NSNumber)?.intValue ?? 0,
+                                  free: (q["free"] as? NSNumber)?.boolValue ?? false)
+        }
         return s
     }
 

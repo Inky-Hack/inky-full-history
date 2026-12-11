@@ -57,6 +57,13 @@ final class HotKey {
 final class SampleSink: @unchecked Sendable {
     private let lock = NSLock()
     private var samples: [Float] = []
+    private var rms: Float = 0
+
+    /// Loudness of the latest buffer, 0...1 (for the notch's waveform).
+    var level: Double {
+        lock.lock(); defer { lock.unlock() }
+        return Double(min(1, max(0, (20 * log10(max(rms, 1e-5)) + 50) / 40)))   // -50 dB...-10 dB
+    }
 
     func append(_ buf: AVAudioPCMBuffer) {
         guard let ch = buf.floatChannelData else { return }
@@ -67,7 +74,10 @@ final class SampleSink: @unchecked Sendable {
             for i in 0..<n { mono[i] += p[i] }
         }
         if channels > 1 { for i in 0..<n { mono[i] /= Float(channels) } }
-        lock.lock(); samples.append(contentsOf: mono); lock.unlock()
+        var sum: Float = 0
+        for v in mono { sum += v * v }
+        let r = n > 0 ? (sum / Float(n)).squareRoot() : 0
+        lock.lock(); samples.append(contentsOf: mono); rms = r; lock.unlock()
     }
 
     func take() -> [Float] {
@@ -98,6 +108,8 @@ final class PushToTalk {
     var onState: ((State) -> Void)?
     var onResult: ((_ heard: String, _ reply: String) -> Void)?
     private(set) var lastHeard = ""
+    /// Live input level while listening, 0...1.
+    var micLevel: Double { state == .listening ? sink.level : 0 }
 
     init(baseURL: URL) { talkURL = baseURL.appendingPathComponent("talk") }
 

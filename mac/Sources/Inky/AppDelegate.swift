@@ -3,7 +3,11 @@ import InkyCore
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    /// `Inky --showcase [variant]`: play the scripted notch preview and quit. No server, watcher or polling.
+    nonisolated(unsafe) static var showcaseOnly: NotchVariant?
+
     let settings: InkySettings
+    private let notch: NotchController
     private let server: ServerManager
     private let watcher: Watcher
     private let enforce: EnforceServer
@@ -30,7 +34,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let toggleItem = NSMenuItem(title: "Start session", action: #selector(toggleSession), keyEquivalent: "")
     private let demoItem = NSMenuItem(title: "Demo timings", action: #selector(toggleDemo), keyEquivalent: "")
     private let openItem = NSMenuItem(title: "Open Inky window", action: #selector(openFull), keyEquivalent: "o")
-    private let overlayItem = NSMenuItem(title: "Show Inky on screen", action: #selector(toggleOverlay), keyEquivalent: "")
+    private let overlayItem = NSMenuItem(title: "Floating Inky (classic)", action: #selector(toggleOverlay), keyEquivalent: "")
+    private let notchItem = NSMenuItem(title: "Show Inky in the notch", action: #selector(toggleNotch), keyEquivalent: "")
+    private let styleItem = NSMenuItem(title: "Notch style", action: nil, keyEquivalent: "")
+    private let previewItem = NSMenuItem(title: "Preview states", action: nil, keyEquivalent: "")
     private let muteItem = NSMenuItem(title: "Mute voice", action: nil, keyEquivalent: "")
     private let pttItem = NSMenuItem(title: "Hold ⌥Space to talk", action: nil, keyEquivalent: "")
     private let accessItem = NSMenuItem(title: "Grant Accessibility…", action: #selector(openAccessibility), keyEquivalent: "")
@@ -46,8 +53,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         server = ServerManager(settings: settings)
         watcher = Watcher(settings: settings)
         enforce = EnforceServer(port: settings.enforcePort)
-        let overlayOn = !settings.headless && (UserDefaults.standard.object(forKey: "OverlayEnabled") as? Bool ?? true)
+        let showcase = Self.showcaseOnly != nil
+        // the notch is Inky's home now; the floating overlay is still there, off unless chosen
+        let overlayOn = !settings.headless && !showcase
+            && (UserDefaults.standard.object(forKey: "OverlayEnabled") as? Bool ?? false)
         overlay = OverlayController(baseURL: settings.baseURL, enabled: overlayOn)
+        NotchType.registerFonts(repo: settings.repo)
+        let notchOn = !settings.headless && (showcase || (UserDefaults.standard.object(forKey: "NotchEnabled") as? Bool ?? true))
+        notch = NotchController(variant: Self.showcaseOnly ?? NotchController.savedVariant(), enabled: notchOn)
         ptt = PushToTalk(baseURL: settings.baseURL)
         full = FullWindow(url: settings.baseURL)
         super.init()
@@ -60,7 +73,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                  + "pid \(getpid()), repo \(settings.repo?.path ?? "not found"), server :\(settings.serverPort), "
                  + "enforce :\(settings.enforcePort)\(settings.headless ? ", headless" : "")")
         installSignalHandlers()
+        if Self.showcaseOnly != nil {
+            notch.onShowcaseEnd = { NSApp.terminate(nil) }
+            notch.startShowcase()
+            return
+        }
         if !settings.headless { buildStatusItem() }
+        notch.micSource = { [weak self] in self?.ptt.micLevel ?? 0 }
+        notch.onClick = { [weak self] mode in
+            if mode == .report || mode == .bargain { self?.full.show() }
+        }
+        notch.onShowcaseEnd = { [weak self] in self?.refreshMenu() }
 
         server.onChange = { [weak self] in self?.serverChanged() }
         Task { await server.start() }
@@ -90,6 +113,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        notch.teardown()
+        if Self.showcaseOnly != nil { Log.info("Inky.app showcase done"); return }
         pollTimer?.invalidate()
         watcher.stop()
         enforce.stop()
@@ -137,9 +162,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let changed = snap != state
         state = snap
         overlay.update(state: snap, frontWindowAX: watcher.lastRealFrameAX)
+        notch.update(state: snap, serverDown: failures >= 4, listening: ptt.state == .listening,
+                     frontWindowAX: watcher.lastRealFrameAX)
         updateIcon()
         if changed { refreshMenu() }
-        if let s = snap, s.phase == "report", s.hasReport {
+        // with the notch on, the report shows as a card there first; a click opens the full window
+        if let s = snap, s.phase == "report", s.hasReport, !notch.enabled {
             let key = s.task + "|" + s.lastLine
             if reportOpenedFor != key && !settings.headless {
                 reportOpenedFor = key
@@ -166,8 +194,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(item)
         }
         menu.addItem(.separator())
-        for (item, symbol) in [(openItem, "macwindow"), (overlayItem, "drop"), (muteItem, "speaker.slash"),
-                               (pttItem, "mic")] {
+        for (item, symbol) in [(openItem, "macwindow"), (notchItem, "rectangle.topthird.inset.filled")] {
+            item.target = self
+            item.image = symbolImage(symbol)
+            menu.addItem(item)
+        }
+        let styles = NSMenu()
+        let previews = NSMenu()
+        for v in NotchVariant.allCases {
+            let s = NSMenuItem(title: v.title, action: #selector(pickStyle(_:)), keyEquivalent: "")
+            s.target = self
+            s.representedObject = v.rawValue
+            styles.addItem(s)
+            let p = NSMenuItem(title: v.title, action: #selector(preview(_:)), keyEquivalent: "")
+            p.target = self
+            p.representedObject = v.rawValue
+            previews.addItem(p)
+        }
+        previews.addItem(.separator())
+        let stop = NSMenuItem(title: "Stop preview", action: #selector(stopPreview), keyEquivalent: "")
+        stop.target = self
+        previews.addItem(stop)
+        styleItem.submenu = styles
+        styleItem.image = symbolImage("paintpalette")
+        previewItem.submenu = previews
+        previewItem.image = symbolImage("play.rectangle")
+        menu.addItem(styleItem)
+        menu.addItem(previewItem)
+        for (item, symbol) in [(overlayItem, "drop"), (muteItem, "speaker.slash"), (pttItem, "mic")] {
             item.target = self
             item.image = symbolImage(symbol)
             menu.addItem(item)
@@ -245,6 +299,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         demoItem.state = state?.demo == true ? .on : .off
         demoItem.isEnabled = state != nil
         overlayItem.state = overlay.enabled ? .on : .off
+        notchItem.state = notch.enabled ? .on : .off
+        for i in styleItem.submenu?.items ?? [] {
+            i.state = (i.representedObject as? String) == notch.variant.rawValue ? .on : .off
+        }
+        for i in previewItem.submenu?.items ?? [] where i.representedObject != nil {
+            i.state = notch.showcaseRunning && (i.representedObject as? String) == notch.variant.rawValue ? .on : .off
+        }
+        previewItem.submenu?.items.last?.isEnabled = notch.showcaseRunning
         if let muted = state?.muted {
             muteItem.isEnabled = true
             muteItem.action = #selector(toggleMute)
@@ -354,6 +416,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         UserDefaults.standard.set(on, forKey: "OverlayEnabled")
         overlay.setEnabled(on)
         if on { overlay.update(state: state, frontWindowAX: watcher.lastRealFrameAX) }
+        refreshMenu()
+    }
+
+    @objc private func toggleNotch() {
+        let on = !notch.enabled
+        UserDefaults.standard.set(on, forKey: "NotchEnabled")
+        notch.setEnabled(on)
+        if on {
+            notch.update(state: state, serverDown: failures >= 4, listening: ptt.state == .listening,
+                         frontWindowAX: watcher.lastRealFrameAX)
+        }
+        refreshMenu()
+    }
+
+    @objc private func pickStyle(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let v = NotchVariant(rawValue: raw) else { return }
+        notch.variant = v
+        refreshMenu()
+    }
+
+    /// Runs the scripted tour of every state (no server needed) in the chosen style.
+    @objc private func preview(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let v = NotchVariant(rawValue: raw) else { return }
+        notch.variant = v
+        notch.startShowcase()
+        refreshMenu()
+    }
+
+    @objc private func stopPreview() {
+        notch.stopShowcase()
         refreshMenu()
     }
 

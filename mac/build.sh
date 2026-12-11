@@ -34,6 +34,10 @@ rm -rf "$ICONSET"
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/Inky.icns"
 rm -rf "$ICONSET"
 
+echo "==> notch font (Source Serif 4, from ui/assets/fonts)"
+FONT="$REPO/ui/assets/fonts/source-serif-4-latin.woff2"
+if [ -f "$FONT" ]; then cp "$FONT" "$APP/Contents/Resources/"; else echo "  (missing: the notch falls back to the system serif)"; fi
+
 SIGN_ID="${INKY_SIGN_ID:--}"
 echo "==> codesign (${SIGN_ID/#-/ad-hoc})"
 codesign --force --deep -s "$SIGN_ID" "$APP"
