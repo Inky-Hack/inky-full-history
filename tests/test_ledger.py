@@ -68,10 +68,12 @@ def test_lemonade_calls_are_recorded(fresh, monkeypatch):
     assert by[(config.STT_MODEL, "stt")]["errors"] == 1
 
 
-def test_proof_endpoint(fresh):
+def test_proof_endpoint(fresh, monkeypatch):
+    import server.main
     from server.main import app
+    monkeypatch.setattr(server.main, "_warmup", lambda: None)   # the lifespan must not load real models
     ledger.record("Qwen3.5-4B-GGUF", "chat", 90, tokens=7)
-    with TestClient(app) as c:   # runs the lifespan; warmup failures stay in its own thread
+    with TestClient(app) as c:   # runs the lifespan (warm-up stubbed above)
         body = c.get("/proof").json()
     assert body["calls"] >= 1
     assert body["stack"]["roast"] == config.ROAST_MODEL
