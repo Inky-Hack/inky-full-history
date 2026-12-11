@@ -88,6 +88,8 @@ class Env:
             return self.quit_model(messages)
 
         monkeypatch.setattr(real_lemonade, "chat", quit_chat)
+        # The state machine with fake lines ("LINE kind"); library mode is covered in tests/test_library.py.
+        monkeypatch.setattr(config, "VOICE_SOURCE", "tts")
 
         def judge_quit_reason(ctx, reason):
             if self.broken:
@@ -389,7 +391,7 @@ def test_break_judges_nothing_then_next_pomodoro(monkeypatch):
         st = e.s.state()
         assert st["phase"] == "break" and st["mood"] == "proud"      # clean Pomodoro
         assert "LINE break_start" in e.spoken
-        assert ("break_start", {"index": 1, "total": 2}) in e.line_ctx
+        assert ("break_start", {"index": 1, "total": 2, "clean": True}) in e.line_ctx
         assert e.ev(MRBEAST) == "off_task"                           # labelled for the chip...
         e.run(30)
         assert e.roasts() == [] and e.s.state()["level"] == 0       # ...never acted on

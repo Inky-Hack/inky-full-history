@@ -10,7 +10,13 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from server import lemonade, prompts as P  # noqa: E402
+from server import config, lemonade, prompts as P  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _tts_voice(monkeypatch):
+    """This file tests the model-written + TTS path; the pre-recorded library has tests/test_library.py."""
+    monkeypatch.setattr(config, "VOICE_SOURCE", "tts")
 
 TASK = "Statistics assignment: linear regression"
 ROAST_CTX = {

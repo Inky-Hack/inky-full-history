@@ -31,6 +31,19 @@ VOICE_SPEED = 1.1
 ELEVEN_VOICE_ID = os.environ.get("INKY_ELEVEN_VOICE_ID", "NXaTw4ifg0LAguvKuIwZ")   # Posh Josh
 ELEVEN_MODEL = os.environ.get("INKY_ELEVEN_MODEL", "eleven_v4")
 
+# Where Inky's spoken lines come from (read at call time, so tests and scripts can switch it):
+#   "library": the pre-rendered Posh Josh clips (server/library.py picks one, voice.py plays the mp3).
+#              Every subtitle is exactly a clip's text; a line with no mp3 on disk is shown silently.
+#   "tts":     the old path: the roast model writes the line, Kokoro speaks it.
+# Never both at once: one voice per session.
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VOICE_SOURCE = os.environ.get("INKY_VOICE_SOURCE", os.environ.get("GREMLIN_VOICE_SOURCE", "library")).strip().lower()
+VOICE_LIBRARY_DIR = os.environ.get("INKY_VOICE_DIR", os.path.join(_ROOT, "assets", "voice", "posh_josh"))
+VOICE_LINES = os.environ.get("INKY_VOICE_LINES", os.path.join(_ROOT, "tools", "voice_library", "lines.json"))
+# Focus minutes and slip counts are on the report card and in the subtitle; by default they are not
+# spoken (the report's audio is intro, worst offender, excuse, verdict, sign-off). 1 = speak them too.
+REPORT_NUMBERS_AUDIO = os.environ.get("INKY_REPORT_NUMBERS_AUDIO", "0") == "1"
+
 # --- Judge --------------------------------------------------------------------
 # "prompted" (Qwen3.5-4B in Lemonade) | "gremlin" (our trained model) | "rules" (keyword baseline)
 JUDGE = os.environ.get("GREMLIN_JUDGE", "gremlin")   # trained Gremlin-Judge; "prompted" = Qwen3.5-4B fallback

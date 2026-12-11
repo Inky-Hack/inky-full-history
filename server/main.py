@@ -135,7 +135,9 @@ def proof():
                   "judge_model": {"prompted": config.PROMPTED_JUDGE_MODEL,
                                   "gremlin": config.GREMLIN_JUDGE_MODEL}.get(config.JUDGE),
                   "roast": config.ROAST_MODEL,
-                  "stt": config.STT_MODEL, "tts": config.TTS_MODEL},
+                  "stt": config.STT_MODEL,
+                  "tts": config.TTS_MODEL if getattr(config, "VOICE_SOURCE", "tts") == "tts"
+                  else "pre-recorded library (assets/voice/posh_josh, played offline)"},
     }
 
 

@@ -12,6 +12,12 @@ Everything here is safe to call from the state machine: no function raises.
                         the model (JSON, validated); weak on any failure, gently. A weak reply ends on the offer.
 - FIXED_LINES           exact strings worth pre-rendering at startup
 - session_lines(task)   task-specific lines worth pre-rendering once the task is known
+
+Voice library (config.VOICE_SOURCE == "library", the default): every line above comes from the
+pre-recorded Posh Josh clips instead (server/library.py), so the subtitle is always exactly what the clip
+says. The models still decide what matters: Gremlin-Judge the slip, the roast model the talk-back intent,
+the deal minutes and whether a quit reason is fair. Only the words are pre-written. "tts" keeps the old
+path: the model writes the line and Kokoro speaks it.
 """
 from __future__ import annotations
 
@@ -25,6 +31,7 @@ import time
 import unicodedata
 
 from server import config, lemonade
+from server import library
 
 # --- knobs (C lane) ----------------------------------------------------------------
 ROAST_TIMEOUT = 8.0          # s; the roast is written during the grace period
@@ -49,6 +56,11 @@ NICE_TRY = {"reply": "Nice try.", "intent": "chat", "deal_minutes": None}
 
 def _log(msg: str) -> None:
     print(f"PROMPTS: {msg}", file=sys.stderr, flush=True)
+
+
+def _library() -> bool:
+    """Pre-recorded voice: lines come from the clip library, not from templates or the model."""
+    return getattr(config, "VOICE_SOURCE", "tts") == "library"
 
 
 # =====================================================================================
@@ -682,6 +694,13 @@ def _roast_fallback(ctx: dict) -> str:
 def write_roast(ctx: dict) -> str:
     """One spoken line for a slip. Never raises."""
     ctx = dict(ctx or {})
+    if _library():
+        try:
+            text = library.roast(ctx)
+            if text:
+                return text
+        except Exception as e:  # noqa: BLE001
+            _log(f"library roast failed: {e}")
     try:
         raw = lemonade.chat(
             config.ROAST_MODEL,
@@ -780,7 +799,30 @@ def _as_minutes(v) -> int | None:
 
 def talk_back(ctx: dict, said: str) -> dict:
     """-> {"reply": str, "intent": "excuse"|"allow"|"deal"|"rough_day"|"chat", "deal_minutes": int|None}.
-    Never raises."""
+    Never raises. In library mode the model still settles the intent; the reply is the matching clip."""
+    res = _talk_back(ctx, said)
+    if not _library():
+        return res
+    try:
+        said = " ".join(str(said or "").split())
+        intent = res.get("intent")
+        if not said or res.get("reply") == DIDNT_CATCH:
+            kind = "didnt_catch"
+        elif res.get("reply") == NICE_TRY["reply"] and intent == "chat":
+            kind = "nice_try"                   # the model was down or talked nonsense
+        else:
+            kind = intent
+        capped = intent == "deal" and ((asked_minutes(said) or 0) > DEAL_MAX
+                                       or str(res.get("reply", "")).startswith(f"{_cap(_spoken_minutes(DEAL_MAX))}. Not "))
+        text = library.talk(kind, ctx, said, res.get("deal_minutes"), capped=capped)
+        if text:
+            return {**res, "reply": text}
+    except Exception as e:  # noqa: BLE001
+        _log(f"library talk failed: {e}")
+    return res
+
+
+def _talk_back(ctx: dict, said: str) -> dict:
     ctx = dict(ctx or {})
     said = " ".join(str(said or "").split())
     if not said:
@@ -1151,6 +1193,8 @@ def judge_quit_reason(ctx: dict, reason: str) -> dict:
     A weak reply is a guilt trip plus the five-minute offer. Never raises."""
     ctx = dict(ctx or {})
     reason = " ".join(str(reason or "").split())
+    if _library():
+        return _judge_quit_library(ctx, reason)
     try:
         if ctx.get("supportive"):            # supportive mode: every reason is a fair reason
             return {"verdict": "fair", "category": "rough", "source": "rule",
@@ -1174,6 +1218,36 @@ def judge_quit_reason(ctx: dict, reason: str) -> dict:
         _log(f"judge_quit_reason failed: {e}")
         data = None
     return validate_quit(data, ctx, reason)
+
+
+def _judge_quit_library(ctx: dict, reason: str) -> dict:
+    """Same verdict as judge_quit_reason (supportive, rules, then the model); the reply is a library clip."""
+    verdict, category, source = "weak", "unsure", "fallback"
+    try:
+        if ctx.get("supportive"):
+            verdict, category, source = "fair", "rough", "rule"
+        else:
+            pre = quit_precheck(reason)
+            if pre:
+                verdict, category, source = pre["verdict"], pre["category"], "rule"
+            else:
+                raw = lemonade.chat(
+                    config.ROAST_MODEL,
+                    [{"role": "system", "content": QUIT_SYSTEM},
+                     {"role": "user", "content": quit_brief(ctx, reason)}],
+                    temperature=0.5, max_tokens=80, response_format={"type": "json_object"}, timeout=QUIT_TIMEOUT,
+                )
+                data = _parse_json(raw)
+                v = data.get("verdict") if isinstance(data, dict) else None
+                v = v.strip().lower() if isinstance(v, str) else v
+                if v in ("fair", "weak"):
+                    verdict, category, source = v, "model", "model"
+    except Exception as e:  # noqa: BLE001
+        _log(f"judge_quit_reason (library) failed: {e}")
+    reply = library.quit_reply(verdict, category, _quit_ctx(ctx, reason, category), reason)
+    if not reply:   # an empty catalogue: the old template rather than nothing
+        reply = line("quit_fair" if verdict == "fair" else "quit_guilt", _quit_ctx(ctx, reason, category))
+    return {"verdict": verdict, "category": category, "source": source, "reply": reply}
 
 
 def validate_quit(data, ctx: dict, reason: str) -> dict:
@@ -1287,6 +1361,13 @@ def _report(ctx: dict, use_model: bool | None = None) -> str:
 def line(kind: str, ctx: dict | None = None) -> str:
     """Short spoken lines. Never raises; unknown kinds return ""."""
     ctx = dict(ctx or {})
+    if _library():
+        try:
+            text = library.line(kind, ctx)
+            if text:
+                return text
+        except Exception as e:  # noqa: BLE001
+            _log(f"library line({kind}) failed: {e}")
     try:
         if kind == "report":
             return _report(ctx)

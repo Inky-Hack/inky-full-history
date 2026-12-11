@@ -76,6 +76,7 @@ TOGGLE_DEBOUNCE_S = 1.5   # NFC tags double-fire: a second /toggle within this w
 BARGAIN_REASON_S = 30.0
 BARGAIN_JUDGE_GRACE_S = 15.0   # a reason still being judged holds the window open this much longer
 QUIT_DEAL_MINUTES = 5          # "Five more minutes and I'll stop asking" (an asked-for number, at most this)
+LAST_SLIP_TALK_S = 90.0        # talk-back may name the app you slipped to this long after (you closed it since)
 
 FALLBACK = {
     "greeting": "What are we working on?",
@@ -153,7 +154,7 @@ def _roast(ctx: dict) -> str:
     text = _call("server.prompts", "write_roast", ctx, default="")
     if isinstance(text, str) and text.strip():
         return text.strip()
-    return _fmt(FALLBACK["roast"], ctx)
+    return _quick_roast(ctx)
 
 
 def _talk_back(ctx: dict, said: str) -> dict:
@@ -174,7 +175,7 @@ def _judge_quit(ctx: dict, reason: str) -> dict:
     res = _call("server.prompts", "judge_quit_reason", ctx, reason, default=None)
     if (not isinstance(res, dict) or res.get("verdict") not in ("fair", "weak")
             or not isinstance(res.get("reply"), str) or not res["reply"].strip()):
-        return {"verdict": "weak", "reply": FALLBACK["quit_guilt"], "category": "unsure"}
+        return {"verdict": "weak", "reply": _fixed("quit_guilt"), "category": "unsure"}
     return {"verdict": res["verdict"], "reply": res["reply"].strip(), "category": res.get("category")}
 
 
@@ -186,6 +187,43 @@ def _quit_precheck(said: str) -> dict | None:
 def _speak(text: str) -> None:
     if text:
         _call("server.voice", "speak", text)
+
+
+# --- the pre-recorded voice (config.VOICE_SOURCE == "library") ----------------------
+# prompts.line / write_roast / talk_back / judge_quit_reason already answer with clip texts in library
+# mode; these cover the few lines the session writes itself, so no line ever falls outside the library.
+_LIB_KIND = {"no_task": "ask_task", "quit_guilt": "quit_unsure"}
+
+
+def _library() -> bool:
+    return getattr(config, "VOICE_SOURCE", "tts") == "library"
+
+
+def _fixed(kind: str, ctx: dict | None = None) -> str:
+    """A session-written fixed line: the library clip in library mode, else the FALLBACK template."""
+    ctx = dict(ctx or {})
+    if _library():
+        text = _call("server.library", "line", _LIB_KIND.get(kind, kind), ctx, default="")
+        if isinstance(text, str) and text.strip():
+            return text.strip()
+    return _fmt(FALLBACK.get(kind, ""), ctx)
+
+
+def _quick_roast(act: dict | None) -> str:
+    """"{app}? Really?": the instant line when the written roast isn't ready."""
+    act = act or {}
+    if _library():
+        text = _call("server.library", "quick_roast", act.get("app", ""), act.get("title", ""),
+                     act.get("device") or LAPTOP, default="")
+        if isinstance(text, str) and text.strip():
+            return text.strip()
+    return _fmt(FALLBACK["roast"], {"app": act.get("app", "")})
+
+
+def _voice_new_session() -> None:
+    """A new session: the library may use every clip again (no repeats within one session)."""
+    if _library():
+        _call("server.library", "new_session")
 
 
 def _minimise(app: str, title: str) -> bool:
@@ -425,6 +463,7 @@ class Session:
         self.overrun_since: float | None = None
         self.last_intent: str | None = None
         self.last_intent_at = 0.0
+        self.last_slip: dict | None = None     # {device, app, title, at}: what a "but it's for research" defends
         for d in self.devs.values():
             d.end_episode()
             d.verdict = None
@@ -608,6 +647,7 @@ class Session:
         if d.key is not None:
             d.slipped_keys.add(d.key)
         self.clean_s = 0.0
+        self.last_slip = {"device": d.name, "app": app, "title": (d.activity or {}).get("title", ""), "at": now}
         log.info("slip %s %s -> level %d", d.name, app, self.level)
         return self.level
 
@@ -621,7 +661,7 @@ class Session:
             r["wanted"] = True
             r["deadline"] = now + config.ROAST_WAIT_S
         else:
-            self._commit(_fmt(FALLBACK["roast"], {"app": (d.activity or {}).get("app", "")}), post)
+            self._commit(_quick_roast(d.activity), post)
         if level >= 2:
             self._enforce(d, post)
 
@@ -672,7 +712,7 @@ class Session:
         r = d.roast
         if r and r["gen"] == d.gen and r["wanted"] and not r["spoken"]:
             r["spoken"] = True   # the slip's line is still due: say it now, with the minimise
-            self._commit(r["text"] or _fmt(FALLBACK["roast"], {"app": app}), post)
+            self._commit(r["text"] or _quick_roast(a), post)
         d.hold = "minimised"
         d.enforced_gen = d.gen
         d.end_episode()
@@ -818,11 +858,12 @@ class Session:
                 self._reset_session()
                 self.report = None
                 self.phase = "awaiting_task"
+                _voice_new_session()
                 post.append(lambda: self.spawn(_warmup))
                 kind, ctx = "greeting", {}
             elif phase == "awaiting_task":
                 self.phase = "idle"
-                self._commit(FALLBACK["cancelled"], post)
+                self._commit(_fixed("cancelled"), post)
                 kind = None
             elif phase == "bargain":
                 parts = self._quit_by_tap(now)
@@ -1072,12 +1113,13 @@ class Session:
                 if not task:
                     if phase != "awaiting_task":
                         return {"heard": said, "reply": "", "intent": None}
-                    self._commit(FALLBACK["no_task"], post)
-                    reply = FALLBACK["no_task"]
+                    reply = _fixed("no_task")
+                    self._commit(reply, post)
                     kind = None
                 else:
                     if phase != "awaiting_task":
                         post.append(lambda: self.spawn(_warmup))
+                        _voice_new_session()
                     self._start_session(task, count, now, post)
                     post.append(lambda t=task: self.spawn(lambda: _prerender_task(t)))
                     kind, ctx = "task_ack", {"task": task, "pomodoros": count,
@@ -1106,6 +1148,9 @@ class Session:
                     "minutes_left": self._minutes_left(),
                     "last_deal": dict(self.last_deal) if self.last_deal else None,
                     "supportive": self.supportive,
+                    # The slip they were just roasted for, even if it's closed now (the clip names it).
+                    "last_slip": ({k: self.last_slip[k] for k in ("device", "app", "title")}
+                                  if self.last_slip and now - self.last_slip["at"] <= LAST_SLIP_TALK_S else None),
                 }
         self._run(post)
         post = []
@@ -1140,7 +1185,7 @@ class Session:
                 self._keep_going(now, post)        # "fine, five more minutes" = the bargain's deal
             elif in_session and intent == "deal" and self.phase == "focus":
                 if self.deal_pomo:
-                    reply = _fmt(FALLBACK["deal_refused"], {**self.deal_pomo, "task": self.task})
+                    reply = _fixed("deal_refused", {**self.deal_pomo, "task": self.task})
                     intent = self.last_intent = "excuse"   # refused: it was just an excuse
                 else:
                     mins = res["deal_minutes"] or config.DEAL_DEFAULT_MINUTES
@@ -1247,7 +1292,7 @@ class Session:
                 return none
             level = self._count_slip(d, now)
             r = d.roast
-            text = r["text"] if r and r["gen"] == d.gen and r["text"] else _fmt(FALLBACK["roast"], {"app": d.activity["app"]})
+            text = r["text"] if r and r["gen"] == d.gen and r["text"] else _quick_roast(d.activity)
             if r:
                 r["spoken"] = True
             action = "bounce" if level >= 2 else "none"
@@ -1326,7 +1371,7 @@ class Session:
             if (r and r["wanted"] and not r["spoken"] and r["deadline"] is not None and now >= r["deadline"]
                     and r["gen"] == d.gen and d.label == "off_task"):
                 r["spoken"] = True
-                self._commit(_fmt(FALLBACK["roast"], {"app": (d.activity or {}).get("app", "")}), post)
+                self._commit(_quick_roast(d.activity), post)
             if deal or d.name == PHONE or d.label != "off_task" or d.key is None:
                 continue
             if d.key not in d.slipped_keys and d.grace_s >= t.laptop_grace_s:
@@ -1361,7 +1406,7 @@ class Session:
                 d.key = None
                 d.roast = None
                 d.gen += 1
-            self._line_later("break_start", {"index": self.index, "total": self.total}, post)
+            self._line_later("break_start", {"index": self.index, "total": self.total, "clean": clean}, post)
             log.info("break after %d/%d (clean=%s)", self.index, self.total, clean)
         else:
             report = self._end_session(now)   # counts this finished Pomodoro

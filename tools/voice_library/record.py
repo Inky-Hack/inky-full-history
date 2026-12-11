@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import ssl
 import subprocess
 import sys
 import time
@@ -42,11 +44,17 @@ def afinfo_duration(path: Path) -> float | None:
     return None
 
 
+def _ssl_context() -> ssl.SSLContext:
+    """The venv's Python may ship without CA roots (CERTIFICATE_VERIFY_FAILED); use the system's."""
+    cafile = os.environ.get("SSL_CERT_FILE") or ("/etc/ssl/cert.pem" if os.path.exists("/etc/ssl/cert.pem") else None)
+    return ssl.create_default_context(cafile=cafile)
+
+
 def download(url: str, dest: Path) -> tuple[bool, str]:
     tmp = dest.with_suffix(".part")
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "inky-voice-library"})
-        with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
+        with urllib.request.urlopen(req, timeout=60, context=_ssl_context()) as r, open(tmp, "wb") as f:
             f.write(r.read())
     except Exception as e:  # noqa: BLE001
         tmp.unlink(missing_ok=True)

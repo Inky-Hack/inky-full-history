@@ -11,7 +11,13 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from server import lemonade, voice as V  # noqa: E402
+from server import config, lemonade, voice as V  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _tts_voice(monkeypatch):
+    """This file tests the Kokoro (TTS) path; library playback is in tests/test_library.py."""
+    monkeypatch.setattr(config, "VOICE_SOURCE", "tts")
 
 
 def wav_for(text: str) -> bytes:
