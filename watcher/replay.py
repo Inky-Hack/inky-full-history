@@ -1,6 +1,6 @@
 """Scripted event player: rehearse Inky without touching real windows or a phone.
 
-    python watcher/replay.py m1                  # the 13:00 checkpoint: lecture quiet, MrBeast roasted, praise
+    python watcher/replay.py m1                  # the 13:00 checkpoint: lecture quiet, Netflix roasted, praise
     python watcher/replay.py demo                # every beat of the 3-minute demo script
     python watcher/replay.py phone TikTok        # exactly what the iPhone "Is Opened" Shortcut does
     python watcher/replay.py phone TikTok --close-early     # closed inside the grace: expect silence
@@ -31,7 +31,7 @@ except ImportError:  # run from inside watcher/
 # 127.0.0.1, not localhost: on Windows localhost tries ::1 first and pays 1-2 s per new connection.
 DEFAULT_SERVER = os.environ.get("GREMLIN_SERVER", "http://127.0.0.1:8000")
 LECTURE = "Linear regression explained in 10 minutes - YouTube"
-MRBEAST = "MrBeast: I Survived 7 Days In An Abandoned City - YouTube"
+SLIP = "Stranger Things | Netflix"
 REDDIT = "What's a smell you'll never forget? : r/AskReddit"
 NETFLIX = "Moneyball (2011) - Netflix"
 
@@ -186,11 +186,11 @@ def run_m1(g: Gremlin, demo: bool) -> int:
     st = g.watch(gr + 2)
     g.check("no roast for the lecture", st.get("level", 0) == 0 and st.get("last_line") == line0)
 
-    beat("M1: MrBeast gets roasted")
+    beat("M1: Netflix gets roasted")
     line1 = st.get("last_line")
     t = time.monotonic()
-    label = g.event("Chrome", MRBEAST)
-    g.check("MrBeast judged off_task", label == "off_task")
+    label = g.event("Chrome", SLIP)
+    g.check("Netflix judged off_task", label == "off_task")
     st = g.watch(gr + 8, until=lambda s: (s.get("level") or 0) >= 1 and s.get("last_line") != line1)
     landed = (st.get("level") or 0) >= 1 and st.get("last_line") != line1
     g.check(f"roast within ~10 s (took {time.monotonic() - t:.1f} s, grace {gr:.0f} s)",
@@ -209,13 +209,13 @@ def run_demo(g: Gremlin, demo: bool) -> int:
     g.fresh_session("Stats assignment, one Pomodoro.", demo)
     gr = grace(g)
 
-    beat("0:35 Context: lecture quiet, MrBeast roasted")
+    beat("0:35 Context: lecture quiet, Netflix roasted")
     g.event("Chrome", LECTURE)
     st = g.watch(gr + 1)
     line = st.get("last_line")
-    g.event("Chrome", MRBEAST)
+    g.event("Chrome", SLIP)
     st = g.watch(gr + 8, until=lambda s: s.get("last_line") != line)
-    g.check("MrBeast roasted", st.get("last_line") != line)
+    g.check("Netflix roasted", st.get("last_line") != line)
     g.event("Code", "regression_hw.R - RStudio")
     g.watch(2)
 

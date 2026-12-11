@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inky: the focus coach that lives in your notch</title>
+<meta name="description" content="Inky watches your laptop and phone, judges every switch against your task, and talks you back to work. Every model runs on the laptop in AMD Lemonade.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C16 3 6 15 6 21a10 10 0 0 0 20 0C26 15 16 3 16 3z' fill='%230b0b0f' stroke='%237fcfa4' stroke-width='2'/%3E%3Ccircle cx='12.5' cy='21' r='1.8' fill='%23fafafa'/%3E%3Ccircle cx='19.5' cy='21' r='1.8' fill='%23fafafa'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="Inky, back to top"><span class="drop" aria-hidden="true"></span>Inky</a>
+  <nav aria-label="Sections">
+    <a href="#problem">Problem</a>
+    <a href="#meet">Meet Inky</a>
+    <a href="#voice">Voice</a>
+    <a href="#numbers">Numbers</a>
+    <a href="#private">Privacy</a>
+    <a href="#built">How it's built</a>
+    <a class="gh" href="https://github.com/Inky-Hack/inky">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- 1. HERO -->
+<section class="hero">
+  <div class="hero-grid wrap">
+  <figure class="notch-frame">
+    <div class="screen">
+    <video class="hero-video" autoplay muted playsinline preload="auto" poster="assets/img/hero-poster.jpg"
+      data-playlist="assets/video/ink-2-slip-speak-collapse.mp4 assets/video/ink-3-level3-drop-recover.mp4 assets/video/ink-1-wake-calm-suspicious.mp4"
+      aria-label="Inky in the MacBook notch: Netflix opens, ink spills out and he says: Netflix. During a Pomodoro. Daring. Then the level 3 drop splashes across the screen">
+      <source src="assets/video/ink-2-slip-speak-collapse.mp4" type="video/mp4">
+    </video>
+    </div>
+    <figcaption>Rendered by Inky.app itself, Ink spill style.</figcaption>
+  </figure>
+  <div class="hero-copy">
+    <p class="eyebrow">LOCAL HACK | Copernicus Berlin × AMD · 11 Dec 2026</p>
+    <h1><span class="ink-word">Inky.</span> The focus coach that lives in your notch.</h1>
+    <p class="lede">Watches your laptop and phone, judges every switch against your task, and talks you back to work. Every model runs on the laptop.</p>
+    <div class="hero-facts">
+      <span><b>509.9 MB</b> trained judge</span>
+      <span><b>99.05%</b> on 317 unseen-task rows</span>
+      <span><b>649</b> recorded lines</span>
+      <span><b>127.0.0.1</b> only</span>
+    </div>
+    <div class="cta">
+      <a class="btn" href="#numbers">See the benchmarks</a>
+      <a class="btn ghost" href="https://github.com/Inky-Hack/inky">Read the code</a>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- 2. PROBLEM -->
+<section id="problem" class="sec" data-ink>
+  <div class="wrap">
+    <p class="kicker"><span>01</span> The problem</p>
+    <h2>YouTube can be the lecture. It can also be the slip.</h2>
+    <p class="body">Blockers judge the app, and the app tells you almost nothing. Same task, same site, opposite verdicts:</p>
+
+    <div class="task-pill">Task: <b>stats assignment</b></div>
+    <div class="verdicts">
+      <article class="win">
+        <div class="win-bar"><i></i><i></i><i></i><span>Chrome · YouTube</span></div>
+        <p class="win-title">Linear regression explained - YouTube</p>
+        <div class="verdict-row"><span class="v-label">Verdict</span><span class="tag good">on_task</span></div>
+        <div class="verdict-row quiet"><span class="v-label">Inky</span><span class="v-say">stays quiet</span></div>
+      </article>
+      <article class="win">
+        <div class="win-bar"><i></i><i></i><i></i><span>Chrome · YouTube</span></div>
+        <p class="win-title">Dune: Part Two | Official Trailer - YouTube</p>
+        <div class="verdict-row"><span class="v-label">Verdict</span><span class="tag good-off">off_task</span></div>
+        <div class="verdict-row"><span class="v-label">Inky</span><q class="v-say">Ah, YouTube. Is that a lecture? It isn't, is it.</q></div>
+      </article>
+    </div>
+    <p class="source">An illustration; the line is real (<code>roast_youtube_l1_02</code>). Our held-out set has the same trap: for "biology exam revision", keyword rules flagged <q>The Krebs Cycle Rap (mnemonic) - YouTube</q> as off task. It was the revision.</p>
+
+    <div class="big-stat">
+      <div class="big-num"><span class="count" data-to="53.3" data-dec="1">53.3</span><small>%</small></div>
+      <div class="big-text">
+        <p class="statement">of slips get past keyword rules.</p>
+        <ul class="mini">
+          <li><b>8 of 15</b> slips missed</li>
+          <li><b>65.9%</b> accuracy (27/41)</li>
+          <li><b>11.5%</b> false accusations (3/26)</li>
+        </ul>
+        <p class="source">Keyword rules (<code>eval/rules.py</code>) on our 41-row held-out set, which was never used for training. Source: <code>eval/results.md</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. MEET INKY -->
+<section id="meet" class="sec" data-ink>
+  <div class="wrap">
+    <p class="kicker"><span>02</span> Meet Inky</p>
+    <h2>A drop of ink in the MacBook notch. He gets crosser.</h2>
+    <p class="body">Tap an NFC tag and tell him your task. He follows the front window on the Mac and the apps you open on your iPhone. When a switch doesn't fit the task, he says so out loud, and each slip pushes him up a level.</p>
+
+    <div class="ramp">
+      <figure class="lvl">
+        <img src="assets/img/ink-calm.webp" alt="Calm: two white eyes peek out under the MacBook notch" loading="lazy" width="1400" height="675">
+        <figcaption><span class="lvl-n">0 · watching</span><p>Two eyes under the notch and a green timer line. Until the grace period runs out, he only looks.</p></figcaption>
+      </figure>
+      <figure class="lvl">
+        <div class="bubble-stage" aria-hidden="true"><div class="notch"></div><div class="bubble lv1">Netflix. During a Pomodoro. Daring.</div></div>
+        <figcaption><span class="lvl-n">1 · the nudge</span><q>Netflix. During a Pomodoro. Daring.</q><p>8 seconds off task on the laptop (10 on the phone) and the ink spills. <code>roast_netflix_l1_01</code></p></figcaption>
+      </figure>
+      <figure class="lvl">
+        <div class="bubble-stage" aria-hidden="true"><div class="notch"></div><div class="bubble lv2">Netflix again. Are you still watching? Yes. Sadly.</div></div>
+        <figcaption><span class="lvl-n">2 · personal</span><q>Netflix again. Are you still watching? Yes. Sadly.</q><p>Still off task after 60 seconds, or a second slip. The window gets minimised. <code>roast_netflix_l2_01</code></p></figcaption>
+      </figure>
+      <figure class="lvl">
+        <video class="lvl-video" muted loop playsinline preload="none" poster="assets/img/l3-poster.jpg" aria-label="Level 3 in the notch: a drop falls and ink splashes across the screen">
+          <source src="assets/video/ink-3-level3-drop-recover.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="lvl-n">3 · nuclear</span><q>Enough Netflix. Roll the credits. Now.</q><p>A third slip, or 3 minutes in one off-task stretch on the laptop. A drop falls, ink splashes across the screen, and he minimises every new attempt. <code>roast_netflix_l3_03</code></p></figcaption>
+      </figure>
+    </div>
+
+    <div class="trio">
+      <article class="card">
+        <div class="phone" aria-hidden="true"><div class="phone-body"><div class="phone-eyes"><i></i><i></i></div><p class="phone-line">TikTok? Already? Nope.</p></div></div>
+        <h3>The phone bounces</h3>
+        <q>TikTok? Already? Nope.</q>
+        <p>Two iPhone Shortcuts report when a watched app opens. The laptop says the line out loud, and from level 2 the phone jumps to Inky's page. The phone runs neither an app of ours nor a model.</p>
+        <code>roast_tiktok_phone_l12_02</code>
+      </article>
+      <article class="card">
+        <figure class="card-img"><img src="assets/img/ink-bargain.webp" alt="Inky in the notch asking for a reason to quit" loading="lazy" width="1400" height="675"></figure>
+        <h3>Quitting needs a reason</h3>
+        <q>Quitting already? Give me one good reason.</q>
+        <p>"I have to pick up my sister" gets you out. "I'm bored" gets a guilt trip and five more minutes. Qwen3.5-4B decides which reasons are fair.</p>
+        <code>bargain_ask_01 · quit_fair_people_01</code>
+      </article>
+      <article class="card">
+        <figure class="card-img"><img src="assets/img/ink-report.webp" alt="Inky in the notch reading the report card" loading="lazy" width="1400" height="675"></figure>
+        <h3>The report card</h3>
+        <q>Worst offender: TikTok.</q>
+        <p>At the end he reads it out: focus minutes, slips, worst app and your best excuse, then a sign-off: "Respectable. I'll allow it."</p>
+        <code>report_worst_tiktok_01 · report_signoff_few_01</code>
+      </article>
+    </div>
+    <p class="source">Notch stills and the level 3 loop are rendered by Inky.app's built-in preview with scripted text. Levels 1 and 2 show the spoken line set in type. Every quoted line is a real clip id from <code>tools/voice_library/lines.json</code>.</p>
+  </div>
+</section>
+
+<!-- 4. VOICE -->
+<section id="voice" class="sec" data-ink>
+  <div class="wrap">
+    <p class="kicker"><span>03</span> The voice</p>
+    <div class="voice-head">
+      <div class="big-num small"><span class="count" data-to="649" data-dec="0">649</span></div>
+      <div>
+        <h2>pre-recorded lines, one British voice.</h2>
+        <p class="body">We generated Inky's lines once in ElevenLabs ("Posh Josh"), before the event, from our own script. At runtime <code>server/library.py</code> picks a clip by moment, anger level, app and task, avoids repeats, and plays it from disk. The models still make every call; only the words are pre-written.</p>
+      </div>
+    </div>
+
+    <ul class="players">
+      <li class="player" data-src="audio/roast_netflix_l1_01.mp3">
+        <button class="play" type="button" aria-label="Play: Netflix. During a Pomodoro. Daring."><span class="ico" aria-hidden="true"></span></button>
+        <div class="p-body">
+          <p class="p-line">“Netflix. During a Pomodoro. Daring.”</p>
+          <p class="p-meta"><span>Level 1, the first slip</span><code>roast_netflix_l1_01</code></p>
+          <div class="p-track"><div class="p-fill"></div></div>
+        </div>
+        <audio preload="none" src="audio/roast_netflix_l1_01.mp3"></audio>
+      </li>
+      <li class="player" data-src="audio/roast_youtube_l1_02.mp3">
+        <button class="play" type="button" aria-label="Play: Ah, YouTube. Is that a lecture? It isn't, is it."><span class="ico" aria-hidden="true"></span></button>
+        <div class="p-body">
+          <p class="p-line">“Ah, YouTube. Is that a lecture? It isn't, is it.”</p>
+          <p class="p-meta"><span>Level 1, a video that isn't the lecture</span><code>roast_youtube_l1_02</code></p>
+          <div class="p-track"><div class="p-fill"></div></div>
+        </div>
+        <audio preload="none" src="audio/roast_youtube_l1_02.mp3"></audio>
+      </li>
+      <li class="player" data-src="audio/roast_moneyball_l3_01.mp3">
+        <button class="play" type="button" aria-label="Play: Moneyball. Brad Pitt is not doing your statistics. Close it."><span class="ico" aria-hidden="true"></span></button>
+        <div class="p-body">
+          <p class="p-line">“Moneyball. Brad Pitt is not doing your statistics. Close it.”</p>
+          <p class="p-meta"><span>Level 3, a film during a stats assignment</span><code>roast_moneyball_l3_01</code></p>
+          <div class="p-track"><div class="p-fill"></div></div>
+        </div>
+        <audio preload="none" src="audio/roast_moneyball_l3_01.mp3"></audio>
+      </li>
+      <li class="player" data-src="audio/talk_excuse_research_01.mp3">
+        <button class="play" type="button" aria-label="Play: Research. Sure."><span class="ico" aria-hidden="true"></span></button>
+        <div class="p-body">
+          <p class="p-line">“Research. Sure.”</p>
+          <p class="p-meta"><span>You hold ⌥Space and say it's research</span><code>talk_excuse_research_01</code></p>
+          <div class="p-track"><div class="p-fill"></div></div>
+        </div>
+        <audio preload="none" src="audio/talk_excuse_research_01.mp3"></audio>
+      </li>
+      <li class="player" data-src="audio/quit_guilt_bored_01.mp3">
+        <button class="play" type="button" aria-label="Play: Bored. That's what work feels like at this bit."><span class="ico" aria-hidden="true"></span></button>
+        <div class="p-body">
+          <p class="p-line">“Bored. That's what work feels like at this bit.”</p>
+          <p class="p-meta"><span>The guilt trip, when you try to quit early</span><code>quit_guilt_bored_01</code></p>
+          <div class="p-track"><div class="p-fill"></div></div>
+        </div>
+        <audio preload="none" src="audio/quit_guilt_bored_01.mp3"></audio>
+      </li>
+      <li class="player" data-src="audio/praise_stats_01.mp3">
+        <button class="play" type="button" aria-label="Play: Look at that. Actual statistics. I'm almost moved."><span class="ico" aria-hidden="true"></span></button>
+        <div class="p-body">
+          <p class="p-line">“Look at that. Actual statistics. I'm almost moved.”</p>
+          <p class="p-meta"><span>Praise, when you go back to work</span><code>praise_stats_01</code></p>
+          <div class="p-track"><div class="p-fill"></div></div>
+        </div>
+        <audio preload="none" src="audio/praise_stats_01.mp3"></audio>
+      </li>
+    </ul>
+    <p class="source">Clips copied unchanged from <code>assets/voice/posh_josh/</code>. Subtitles are the <code>text</code> field of each id in <code>tools/voice_library/lines.json</code>.</p>
+  </div>
+</section>
+
+<!-- 5. BENCHMARKS -->
+<section id="numbers" class="sec bench" data-ink>
+  <div class="wrap">
+    <p class="kicker"><span>04</span> The numbers</p>
+    <h2>A 510 MB model, level with the frontier.</h2>
+    <p class="body">Keyword rules can't read intent, so we trained a judge. Gremlin-Judge is Qwen3.5-0.8B, fine-tuned with LoRA on 6,000 balanced examples and quantised to a GGUF (Q4_K_M). It answers one word: <code>on_task</code>, <code>off_task</code> or <code>neutral</code>.</p>
+
+    <div class="chart" role="figure" aria-labelledby="chart-cap">
+      <p class="chart-title" id="chart-cap">Accuracy on the <b>unseen-task set, 317 rows</b> (14 task domains never seen in training)</p>
+      <div class="bars">
+        <div class="bar-row">
+          <div class="b-name">Qwen3.5-0.8B, untrained<small>510 MB · offline · base model</small></div>
+          <div class="b-track"><div class="b-fill" style="--v:46.69"></div></div>
+          <div class="b-val">46.69%</div>
+        </div>
+        <div class="bar-row">
+          <div class="b-name">Qwen3-32B, 18-shot<small>64 GB · H100 · cloud</small></div>
+          <div class="b-track"><div class="b-fill" style="--v:93.38"></div></div>
+          <div class="b-val">93.38%<small>296/317</small></div>
+        </div>
+        <div class="bar-row">
+          <div class="b-name">GLM-5.3, low thinking<small>frontier · cloud</small></div>
+          <div class="b-track"><div class="b-fill" style="--v:95.27"></div></div>
+          <div class="b-val">95.27%<small>302/317</small></div>
+        </div>
+        <div class="bar-row">
+          <div class="b-name">claude-opus-5-5<small>frontier · cloud</small></div>
+          <div class="b-track"><div class="b-fill" style="--v:98.74"></div></div>
+          <div class="b-val">98.74%<small>313/317</small></div>
+        </div>
+        <div class="bar-row ours">
+          <div class="b-name">Gremlin-Judge<small>509.9 MB · offline GGUF</small></div>
+          <div class="b-track"><div class="b-fill" style="--v:99.05"></div></div>
+          <div class="b-val">99.05%<small>314/317</small></div>
+        </div>
+      </div>
+      <div class="axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+      <p class="source">Training session's unseen-task validation set, measured through <code>llama-server</code> (the engine Lemonade runs). Source: <code>training/MODEL_CARD.md</code>. We haven't re-run this set on the Mac.</p>
+    </div>
+
+    <div class="stats">
+      <article class="stat">
+        <p class="s-label">Missed slips</p>
+        <p class="s-num">0.79%</p>
+        <p class="s-cmp">Gremlin-Judge · 1/127<br>claude-opus-5-5: 1.57% · 2/127</p>
+        <p class="s-set">unseen-task set, 317 rows</p>
+      </article>
+      <article class="stat">
+        <p class="s-label">False accusations</p>
+        <p class="s-num">1.05%</p>
+        <p class="s-cmp">Gremlin-Judge · 2/190<br>claude-opus-5-5: 1.05% · 2/190 (equal)</p>
+        <p class="s-set">unseen-task set, 317 rows</p>
+      </article>
+      <article class="stat">
+        <p class="s-label">Adversarial traps</p>
+        <p class="s-num">99/100</p>
+        <p class="s-cmp">Gremlin-Judge · 99.00%<br>claude-opus-5-5: 99/100</p>
+        <p class="s-set">adversarial stress test, 100 rows</p>
+      </article>
+      <article class="stat">
+        <p class="s-label">On disk</p>
+        <p class="s-num">509.9 MB</p>
+        <p class="s-cmp">GGUF, Q4_K_M<br>runs offline in Lemonade</p>
+        <p class="s-set">model file size</p>
+      </article>
+      <article class="stat">
+        <p class="s-label">Median decision time</p>
+        <p class="s-num">40.3 ms</p>
+        <p class="s-cmp">Gremlin-Judge on an NVIDIA L4 GPU<br>claude-opus-5-5: 1,202 ms, over the network</p>
+        <p class="s-set">model card comparison (317 unseen-task + 100 adversarial rows) · not yet measured on the M2</p>
+      </article>
+      <article class="stat">
+        <p class="s-label">Valid output</p>
+        <p class="s-num">100%</p>
+        <p class="s-cmp">valid labels, every call<br>100% minute invariance (same answer at 4 different minutes)</p>
+        <p class="s-set">unseen-task set, 317 rows</p>
+      </article>
+    </div>
+
+    <div class="heldout">
+      <div>
+        <p class="s-label">Gremlin-Judge on our own 41-row held-out set</p>
+        <p class="heldout-num"><span id="heldout-score" class="pending" data-status="pending">pending</span></p>
+      </div>
+      <p class="source">Not measured yet. It runs with <code>python eval/run_eval.py</code> on the demo M2 with Lemonade up, and lands in <code>eval/results.md</code>. Until then this stays empty on purpose. Keyword rules on the same set: 65.9%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. PRIVATE -->
+<section id="private" class="sec" data-ink>
+  <div class="wrap">
+    <p class="kicker"><span>05</span> Private by design</p>
+    <h2>App names and window titles are a diary of your day. They stay on the desk.</h2>
+    <div class="priv">
+      <ul class="checks">
+        <li><b>127.0.0.1 only.</b> <code>server/lemonade.py</code> is the only model client, pointed at Lemonade on <code>127.0.0.1:13305</code>. Check: <code>grep -l 'httpx.Client' server/*.py</code> prints one file.</li>
+        <li><b>No screen, no camera.</b> Inky reads the front app's name and window title. The phone sends an app name. <code>GET /state</code> shows exactly what he sees.</li>
+        <li><b>The proof panel.</b> <code>GET /proof</code> counts every model call (judge, talk-back, speech to text) with tokens and median time, and sorts every live connection into loopback, local network or internet. The page shows it live.</li>
+        <li><b>Check it yourself.</b> <code>scripts/prove_offline.sh</code> uses the system's own <code>lsof</code> and prints <code>PASS</code> or <code>FAIL</code>.</li>
+        <li><b>The voice is files.</b> 649 mp3 clips played with <code>afplay</code>. Switch the Wi-Fi off and start a session.</li>
+      </ul>
+      <figure class="shot">
+        <img src="assets/img/inky-ui.webp" alt="The Inky web page mid-roast with the proof panel on the right showing 0 internet connections" loading="lazy" width="1280" height="800">
+        <figcaption>The Inky web page and its proof panel. This screenshot uses sample numbers; the live panel counts real calls.</figcaption>
+      </figure>
+    </div>
+    <div class="term" aria-label="Terminal">
+      <div class="t-bar"><i></i><i></i><i></i></div>
+<pre><span class="p">$</span> scripts/prove_offline.sh --watch
+<span class="c"># lists every socket Inky's processes hold, sorts each into
+# loopback / local network / internet, and ends with PASS or FAIL</span></pre>
+    </div>
+    <p class="source">One thing used the cloud, once, while building: generating the 649 voice lines in ElevenLabs. That step only saw our script.</p>
+  </div>
+</section>
+
+<!-- 7. HOW IT'S BUILT -->
+<section id="built" class="sec" data-ink>
+  <div class="wrap">
+    <p class="kicker"><span>06</span> How it's built</p>
+    <h2>The small model runs all the time. The bigger one wakes up when you argue.</h2>
+    <div class="diagram">
+      <svg class="dg-desk" viewBox="0 0 1000 520" role="img" aria-labelledby="dg-t dg-d">
+        <title id="dg-t">Inky architecture</title>
+        <desc id="dg-d">The Mac watcher and the iPhone Shortcuts with an NFC tag send app switches to the Inky server. The server calls AMD Lemonade on 127.0.0.1, which runs Gremlin-Judge, Qwen3.5-4B and Whisper. The line picker chooses one of 649 clips, which plays in the notch and on the speaker.</desc>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7fcfa4"/></marker>
+        </defs>
+        <g class="dg-edges" fill="none" stroke="#7fcfa4" stroke-width="1.6" marker-end="url(#ah)">
+          <path d="M210 130 C 270 130, 270 230, 330 238"/>
+          <path d="M210 370 C 270 370, 270 290, 330 282"/>
+          <path d="M520 260 L 588 260"/>
+          <path d="M470 316 C 470 420, 560 450, 640 452"/>
+          <path d="M800 452 L 836 452"/>
+        </g>
+        <g class="dg-lbl" font-family="Geist Mono, monospace" font-size="12" fill="#8b8b95">
+          <text x="20" y="204">sends app + title, ⌥Space audio</text>
+          <text x="20" y="308">sends app opened / closed</text>
+        </g>
+        <!-- inputs -->
+        <g class="node">
+          <rect x="20" y="80" width="190" height="100" rx="14"/>
+          <text x="40" y="115" class="n-t">Inky.app</text>
+          <text x="40" y="140" class="n-s">front window watcher</text>
+          <text x="40" y="160" class="n-s">notch, minimiser</text>
+        </g>
+        <g class="node">
+          <rect x="20" y="320" width="190" height="100" rx="14"/>
+          <text x="40" y="355" class="n-t">iPhone</text>
+          <text x="40" y="380" class="n-s">Shortcuts + NFC tag</text>
+          <text x="40" y="400" class="n-s">no app, no model</text>
+        </g>
+        <!-- server -->
+        <g class="node core">
+          <rect x="330" y="200" width="190" height="116" rx="14"/>
+          <text x="350" y="236" class="n-t">Inky server</text>
+          <text x="350" y="261" class="n-s">FastAPI · :8000</text>
+          <text x="350" y="281" class="n-s">session, anger level</text>
+          <text x="350" y="301" class="n-s">GET /proof</text>
+        </g>
+        <!-- lemonade -->
+        <g class="lem">
+          <rect x="590" y="40" width="390" height="330" rx="18"/>
+          <text x="612" y="72" class="n-k">AMD LEMONADE · 127.0.0.1:13305</text>
+          <g class="node m"><rect x="612" y="92" width="346" height="76" rx="12"/>
+            <text x="630" y="124" class="n-t">Gremlin-Judge 0.8B</text><text x="630" y="148" class="n-s">every switch · on_task / off_task / neutral</text></g>
+            <g class="node m"><rect x="612" y="180" width="346" height="76" rx="12"/>
+            <text x="630" y="212" class="n-t">Qwen3.5-4B</text><text x="630" y="236" class="n-s">talk-back, deals, quit reasons</text></g>
+          <g class="node m"><rect x="612" y="268" width="346" height="76" rx="12"/>
+            <text x="630" y="300" class="n-t">Whisper-Base</text><text x="630" y="324" class="n-s">speech to text, on ⌥Space release</text></g>
+        </g>
+        <!-- picker and outputs -->
+        <g class="node">
+          <rect x="640" y="410" width="160" height="84" rx="14"/>
+          <text x="658" y="444" class="n-t">Line picker</text>
+          <text x="658" y="468" class="n-s">1 of 649 clips</text>
+        </g>
+        <g class="node out">
+          <rect x="840" y="410" width="140" height="84" rx="14"/>
+          <text x="858" y="444" class="n-t">Notch + voice</text>
+          <text x="858" y="468" class="n-s">ink, speaker</text>
+        </g>
+      </svg>
+      <svg class="dg-mobile" viewBox="0 0 340 700" role="img" aria-label="Inky architecture, stacked: Mac and iPhone send switches to the Inky server, which calls Gremlin-Judge, Qwen3.5-4B and Whisper in AMD Lemonade on 127.0.0.1, then the line picker plays one of 649 clips in the notch and on the speaker.">
+        <defs><marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7fcfa4"/></marker></defs>
+        <g class="dg-edges" fill="none" stroke="#7fcfa4" stroke-width="1.6" marker-end="url(#ahm)">
+          <path d="M85 92 L 150 148"/><path d="M255 92 L 190 148"/>
+          <path d="M170 236 L 170 268"/><path d="M170 590 L 170 616"/>
+        </g>
+        <g class="node"><rect x="4" y="10" width="158" height="82" rx="12"/><text x="20" y="40" class="n-t">Inky.app</text><text x="20" y="62" class="n-s">front window</text><text x="20" y="80" class="n-s">notch, minimiser</text></g>
+        <g class="node"><rect x="178" y="10" width="158" height="82" rx="12"/><text x="194" y="40" class="n-t">iPhone</text><text x="194" y="62" class="n-s">Shortcuts + NFC</text><text x="194" y="80" class="n-s">no app, no model</text></g>
+        <g class="node core"><rect x="70" y="150" width="200" height="86" rx="12"/><text x="88" y="180" class="n-t">Inky server</text><text x="88" y="202" class="n-s">FastAPI · :8000</text><text x="88" y="222" class="n-s">session, anger level</text></g>
+        <g class="lem"><rect x="4" y="272" width="332" height="318" rx="16"/><text x="20" y="300" class="n-k">AMD LEMONADE · 127.0.0.1</text>
+          <g class="node m"><rect x="20" y="314" width="300" height="76" rx="10"/><text x="36" y="344" class="n-t">Gremlin-Judge 0.8B</text><text x="36" y="368" class="n-s">every switch</text></g>
+          <g class="node m"><rect x="20" y="400" width="300" height="76" rx="10"/><text x="36" y="430" class="n-t">Qwen3.5-4B</text><text x="36" y="454" class="n-s">talk-back, quit reasons</text></g>
+          <g class="node m"><rect x="20" y="486" width="300" height="88" rx="10"/><text x="36" y="516" class="n-t">Whisper-Base</text><text x="36" y="540" class="n-s">speech to text</text></g></g>
+        <g class="node out"><rect x="40" y="620" width="260" height="74" rx="12"/><text x="58" y="650" class="n-t">Line picker → notch</text><text x="58" y="674" class="n-s">1 of 649 clips, speaker</text></g>
+      </svg>
+    </div>
+    <p class="source">Model names are environment variables in <code>server/config.py</code>, and Inky only speaks Lemonade's OpenAI-compatible API. A Ryzen AI laptop could point them at NPU builds; we haven't tested that. Our demo machine is a MacBook Air M2 with 8 GB of RAM.</p>
+  </div>
+</section>
+
+<!-- 8. TIMELINE -->
+<section id="day" class="sec" data-ink>
+  <div class="wrap">
+    <p class="kicker"><span>07</span> Built in one day</p>
+    <h2>11 December, from the git log.</h2>
+    <ol class="timeline">
+      <li><time>02:39</time><p>Initial commit</p></li>
+      <li><time>10:55</time><p>Pitch README, build plan and the Gremlin-Judge training objective</p></li>
+      <li><time>12:42</time><p>Stubs for every shared contract, config with demo mode, mock Lemonade</p></li>
+      <li><time>12:50</time><p>Judge (prompted, gremlin, rules) with cache, and the held-out eval</p></li>
+      <li><time>12:54</time><p>Session state machine: grace, slips, escalation, phone verdicts, talk-back, bargain, report</p></li>
+      <li><time>13:08</time><p>Inky web UI: 13 emotions, anger ramp, timer, push-to-talk, report card</p></li>
+      <li><time>13:58</time><p>Quitting is hard: Inky asks why, releases fair reasons, guilt-trips weak ones</p></li>
+      <li><time>14:00</time><p>Inky.app: native macOS menu-bar app with the floating overlay</p></li>
+      <li><time>14:00</time><p>Proof panel, offline proof, reviewer guide <span class="who">youssef-110</span></p></li>
+      <li><time>14:07</time><p>Security: no wildcard CORS, only laptop and phone devices <span class="who">youssef-110</span></p></li>
+      <li><time>14:49</time><p>Wire in the trained Gremlin-Judge; Inky in the notch: Island, Ink spill and Peek</p></li>
+      <li><time>15:39</time><p>Gremlin-Judge GGUF fix, so Lemonade's llama.cpp loads our model</p></li>
+      <li><time>15:45</time><p>Inky speaks in Posh Josh: 649 pre-recorded lines for every moment</p></li>
+      <li><time>16:05</time><p>HTML pitch deck: 15 offline slides with the ink notch</p></li>
+    </ol>
+    <p class="source">Commit times and messages from <code>git log --date=format:%H:%M --reverse</code>, shortened.</p>
+  </div>
+</section>
+
+<!-- 9. TEAM -->
+<section id="team" class="sec" data-ink>
+  <div class="wrap">
+    <p class="kicker"><span>08</span> Team and code</p>
+    <h2>Three people, one notch.</h2>
+    <div class="team">
+      <article class="person">
+        <p class="p-name">Ansor Juraev</p>
+        <p class="p-role">Founder</p>
+      </article>
+      <article class="person">
+        <p class="p-name">Alan</p>
+        <a class="p-gh" href="https://github.com/Lumberj3ck">@Lumberj3ck</a>
+      </article>
+      <article class="person">
+        <p class="p-name">Youssef</p>
+        <a class="p-gh" href="https://github.com/youssef-110">@youssef-110</a>
+        <p class="p-role">Commits: proof panel, offline proof, security fixes</p>
+      </article>
+    </div>
+    <div class="repo">
+      <a class="btn" href="https://github.com/Inky-Hack/inky">github.com/Inky-Hack/inky</a>
+      <p class="source">Start with <code>AGENTS.md</code>: it maps every claim on this page to the file behind it and a way to check it.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><span class="drop" aria-hidden="true"></span> Inky · LOCAL HACK | Copernicus Berlin × AMD · 11 December 2026</p>
+    <p class="source">This page loads nothing from other sites, so it works offline too.</p>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
