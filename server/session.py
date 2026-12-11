@@ -758,7 +758,9 @@ class Session:
 
     # --- endpoints --------------------------------------------------------------
     def on_event(self, ev: dict) -> str:
-        device = (ev.get("device") or LAPTOP).lower()
+        device = str(ev.get("device") or LAPTOP).lower()
+        if device not in (LAPTOP, PHONE):   # never create devices from request data
+            return "neutral"
         app = str(ev.get("app") or "")
         title = str(ev.get("title") or "")
         if ev.get("away"):

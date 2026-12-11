@@ -11,13 +11,13 @@ import logging
 import threading
 import time
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, File, Form, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from server import config
+from server import config, ledger
 from server.session import _call, _warmup, session
 
 UI_DIR = Path(__file__).resolve().parent.parent / "ui"
@@ -46,11 +46,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Inky", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+# No CORS middleware on purpose: the page and the phone UI are served from this server (same origin)
+# and Inky.app is native, so none of them need it. A wildcard would let any website open in the
+# browser read /state (the window titles Inky judges) and /proof.
 
 
 class Event(BaseModel):
-    device: str = "laptop"
+    device: Literal["laptop", "phone"] = "laptop"
     app: str
     title: str = ""
     ts: str | None = None
@@ -121,6 +123,20 @@ def state():
     # voice.playing() (lip-sync); _call never raises. `voice` was never imported here, so this was always None.
     speaking = _call("server.voice", "playing", default=None)
     return {**session.state(), "demo": config.demo(), "speaking": speaking}
+
+
+@app.get("/proof")
+def proof():
+    """Every model call Lemonade served on this laptop, and where Inky's live connections go."""
+    return {
+        **ledger.snapshot(),
+        "lemonade": config.LEMONADE_URL,
+        "stack": {"judge": config.JUDGE,
+                  "judge_model": {"prompted": config.PROMPTED_JUDGE_MODEL,
+                                  "gremlin": config.GREMLIN_JUDGE_MODEL}.get(config.JUDGE),
+                  "roast": config.ROAST_MODEL,
+                  "stt": config.STT_MODEL, "tts": config.TTS_MODEL},
+    }
 
 
 if UI_DIR.exists():

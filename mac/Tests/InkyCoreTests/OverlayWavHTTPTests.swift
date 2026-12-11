@@ -86,6 +86,20 @@ private func ascii(_ d: Data, _ at: Int) -> String { String(decoding: d.subdata(
     #expect(s.hasPrefix("HTTP/1.1 200 OK\r\n"))
     #expect(s.contains("Content-Length: 18\r\n"))
     #expect(s.hasSuffix("\r\n\r\n{\"minimised\":true}"))
+    #expect(!s.contains("Access-Control-Allow-Origin"))   // web pages must not read /frontmost
+}
+
+@Test func httpRefusesWebPages() {
+    func refusal(_ head: String) -> String? {
+        guard case .request(let r) = HTTP.parse(Data((head + "\r\n\r\n").utf8)) else {
+            Issue.record("not parsed"); return "not parsed"
+        }
+        return HTTP.refusal(r)
+    }
+    #expect(refusal("POST /minimise HTTP/1.1\r\nHost: 127.0.0.1:8765") == nil)   // watcher/enforce.py
+    #expect(refusal("GET /ping HTTP/1.1\r\nHost: localhost:8765") == nil)
+    #expect(refusal("POST /minimise HTTP/1.1\r\nHost: 127.0.0.1:8765\r\nOrigin: https://evil.example") != nil)
+    #expect(refusal("GET /frontmost HTTP/1.1\r\nHost: evil.example:8765") != nil)   // DNS rebinding
 }
 
 // --- /state -------------------------------------------------------------------------------
