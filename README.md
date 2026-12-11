@@ -78,7 +78,7 @@ Gremlin has one personality and speaks English: sarcastic, chaotic and always on
 | **Privacy** | Gremlin sees app names and window titles from two devices, all day. That's a diary. It stays on the laptop: no camera, no screenshots, no page content, no network calls outside your own desk. |
 | **Cost** | An agent that judges every app switch all day would cost real money in cloud tokens. On an AMD AI PC you pay once for the laptop. That's AMD's "agent computer" idea ([AMD](https://www.amd.com/en/blogs/2026/agent-computers-pay-once-for-cloud-grade-intelligence.html)). |
 | **Latency** | The roast has to land while the phone is still in your hand. A small local judge decides in milliseconds. |
-| **Offline** | It works in a library with bad Wi-Fi, on a train, or on stage with Wi-Fi switched off. The phone talks to the laptop over the local network or the laptop's hotspot. |
+| **Offline** | It works in a library with bad Wi-Fi, on a train, or on stage with the internet switched off. The phone talks to the laptop over the local network or a hotspot. |
 
 ## Architecture
 
@@ -147,6 +147,8 @@ stateDiagram-v2
 | `POST /talk` | Push-to-talk (UI) | Audio in; Gremlin replies, makes a deal or allows something |
 | `GET /state` | Web UI | Timer, mood, current activity, escalation level, report card |
 
+The full contract (every endpoint, the state JSON and the internal functions) is in [`docs/PLAN.md`](docs/PLAN.md#shared-contracts).
+
 Internal event, from either device:
 
 ```json
@@ -183,7 +185,7 @@ The full objective, label policy and success targets are in [`training/OBJECTIVE
 ## Privacy and responsible design
 
 - **Data minimisation.** Gremlin only ever sees app names, window titles and timings. Never page content, never pixels, never audio except when you hold push-to-talk.
-- **Nothing leaves the desk.** All models run in Lemonade on the laptop. The phone only talks to the laptop. The demo runs with Wi-Fi off.
+- **Nothing leaves the desk.** All models run in Lemonade on the laptop. The phone only talks to the laptop. The demo runs with the internet off.
 - **You stay in control.** You choose which phone apps are watched. You can allow anything by voice. You end a session with the tag.
 - **Session-only memory.** Excuses and deals live for the session and are wiped at the end; only the report card is kept, locally.
 - **Kind by design.** Gremlin roasts behaviour, never identity; it has a supportive mode; it never shames a slip, it just calls it.
@@ -194,7 +196,7 @@ The full objective, label policy and success targets are in [`training/OBJECTIVE
 |---|---|
 | **Innovation** | The insight (relevance, not blocklists); one brain, two devices, no phone app; enforcement by voice and action |
 | **Technical depth** | Gremlin-Judge and its held-out evaluation; the two-model split; the cross-device event contract; the session state machine |
-| **Use of AMD tech** | Every model served locally by AMD Lemonade; the laptop as a private AI server; Wi-Fi-off demo |
+| **Use of AMD tech** | Every model served locally by AMD Lemonade; the laptop as a private AI server; an internet-off demo |
 | **Impact** | ADHD and procrastination; the 1,963-upvote request for exactly this; privacy-first design |
 | **Execution** | The live demo: a phone that talks back and jumps away from TikTok; the scope we cut on purpose ([`docs/PLAN.md`](docs/PLAN.md)) |
 
@@ -202,7 +204,7 @@ The full objective, label policy and success targets are in [`training/OBJECTIVE
 
 ```
 README.md                 this page
-docs/PLAN.md              build plan, roles, milestones, demo script, risks, judge Q&A
+docs/PLAN.md              build plan: setup, contracts, workstreams, timeline, demo, risks
 training/OBJECTIVE.md     what Gremlin-Judge must learn, label policy, success targets
 training/seed_examples.jsonl   gold examples given to training
 training/heldout_eval.jsonl    test set the model never sees
