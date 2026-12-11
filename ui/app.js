@@ -2,7 +2,9 @@
  *
  * URL params (for rehearsal and review, never needed on stage):
  *   ?mock=<scene>   fake /state locally: idle, awaiting, focus, watching, l1, l2, l3, break,
- *                   bargain, report, supportive, proud, deal, excuse, down, cycle
+ *                   bargain (old shape, no state.bargain), bargain-ask, bargain-judging,
+ *                   bargain-guilt, quit-deal, report, report-weak, report-fair, report-deal,
+ *                   supportive, proud, deal, excuse, down, cycle
  *   ?sheet=1        every emotion side by side, animating, for review (?sheet=furious: one, big)
  *   ?theme=dark     dark canvas (the default is paper, which projects best and suits black ink)
  *   ?overlay=1      only Inky and his caption bubble on a transparent page, for the macOS panel
@@ -14,6 +16,11 @@
  * Lip-sync: state.speaking is the line whose audio is playing right now (null when quiet). The
  * mouth moves exactly while it is set, shaped by the line's letters. Without the field, the old
  * estimate (about 60 ms a character) stands in.
+ *
+ * Quitting early (the bargain): state.bargain = {step: asking|guilt|released, reason, verdict,
+ * seconds_left, judging} drives the countdown and the offer; state.quit_deal = {seconds_left, free}
+ * is the "five more minutes" deal, shown under the timer. Without state.bargain the countdown
+ * falls back to a local 30 s estimate from when the bargain phase began.
  */
 (() => {
   'use strict';
@@ -27,7 +34,7 @@
   if (params.get('theme') === 'dark') document.body.classList.add('theme-dark');
 
   const POLL_MS = 500;
-  const BARGAIN_S = 20;
+  const BARGAIN_S = 30;          // the server's answer window (BARGAIN_REASON_S); only a fallback
   const INTENT_HOLD_MS = 9000;
   const TALK_MS_PER_CHAR = 60;
   const MIN_PTT_MS = 300;
@@ -274,7 +281,7 @@
     ['smug', 'Smug', 'Won a deal or an argument'],
     ['skeptical', 'Skeptical', 'Replying to an excuse'],
     ['relaxed', 'Relaxed', 'Break'],
-    ['pleading', 'Pleading', 'Bargain, you tapped to quit'],
+    ['pleading', 'Pleading', 'Bargain: you tapped to quit, he asks why'],
     ['caring', 'Caring', 'Supportive mode after a rough day'],
   ];
 
@@ -290,10 +297,15 @@
     if (!intent) return null;
     const age = Date.now() - intent.at;
     if (age > INTENT_HOLD_MS) return null;
-    // An excuse gets a skeptical reply, then he settles into having won.
-    if (intent.kind === 'excuse') return age < 3800 ? 'skeptical' : 'smug';
-    return intent.kind;
+    // An excuse (or a weak reason to quit) gets a skeptical reply, then he settles into having won.
+    if (intent.kind === 'excuse' || intent.kind === 'bargain_weak') return age < 3800 ? 'skeptical' : 'smug';
+    return INTENT_EMO[intent.kind] || intent.kind;
   }
+  // The bargain's intents, as the face they put on him.
+  const INTENT_EMO = {
+    bargain_ask: 'pleading', bargain: 'pleading',
+    bargain_fair: 'caring', bargain_keep: 'proud', bargain_quit: 'pleading',
+  };
 
   function isOffNow(s) {
     if (s.watching === true) return true;
@@ -305,15 +317,30 @@
     const p = s.phase;
     if (p === 'idle') return 'sleepy';
     if (p === 'awaiting_task') return 'listening';
-    if (p === 'bargain') return s.supportive ? 'caring' : 'pleading';
-    if (p === 'report') return (s.report && (s.report.slips || 0) <= 1) ? 'proud' : 'smug';
+    const it = currentIntent();
+    if (p === 'bargain') {
+      const bg = s.bargain || {};
+      if (bg.judging) return 'skeptical';                 // weighing your reason
+      if (bg.step === 'guilt') return it === 'skeptical' ? 'skeptical' : 'smug';
+      if (s.supportive) return 'caring';
+      // Asking. He reads along, one eyebrow up, while you type your reason.
+      return el && el.input && el.input.value.trim() ? 'skeptical' : 'pleading';
+    }
+    if (p === 'report') {
+      const r = s.report || {};
+      if (it === 'pleading' || it === 'caring') return it;   // the moment you leave
+      if (r.quit_verdict === 'fair') return 'caring';
+      if (r.quit_verdict === 'weak') return r.supportive ? 'caring' : 'smug';
+      return (r.slips || 0) <= 1 ? 'proud' : 'smug';
+    }
     if (p === 'break') return s.supportive ? 'caring' : 'relaxed';
     if (s.mood === 'proud') return 'proud';
     if (s.supportive) return 'caring';
     const level = s.level || 0;
-    const it = currentIntent();
     if (it === 'allow') return 'content';
-    if (it === 'rough_day') return 'caring';
+    if (it === 'rough_day' || it === 'caring') return 'caring';
+    if (it === 'proud' && level < 2) return 'proud';     // took the deal, stayed: good
+    if (it === 'pleading' && !isOffNow(s)) return 'pleading';
     if (it && level < 3) {
       if (it === 'deal' || it === 'smug') return 'smug';
       if (it === 'skeptical') return 'skeptical';
@@ -384,7 +411,7 @@
   function buildPreview() {
     const SCENE_BTNS = [['calm', 'Calm'], ['suspicious', 'Suspicious'], ['l1', 'Level 1'], ['l2', 'Level 2'],
       ['l3', 'Level 3'], ['proud', 'Proud'], ['phone', 'Phone slip'], ['excuse', 'Excuse'], ['long', 'Longest line'],
-      ['break', 'Break'], ['bargain', 'Bargain'], ['idle', 'Asleep'], ['down', 'Server down']];
+      ['break', 'Break'], ['bargain-ask', 'Bargain'], ['bargain-guilt', 'Guilt trip'], ['idle', 'Asleep'], ['down', 'Server down']];
     const BGS = [['wallpaper', 'Wallpaper'], ['light', 'Light window'], ['dark', 'Dark window'], ['checker', 'Checker']];
     const SLOTS = [
       ['corner', 140, 170, 'Corner', 'calm, bottom-right'],
@@ -560,6 +587,8 @@
     offline: $('offline'), offlineText: $('offline-text'),
     phase: $('phase'), time: $('time'), pomo: $('pomo'),
     bargain: $('bargain'), bargainN: $('bargain-n'), ring: $('ring'),
+    bargainK: $('bargain-k'), bargainT: $('bargain-t'), bargainAct: $('bargain-act'),
+    bargainDeal: $('bargain-deal'), bargainQuit: $('bargain-quit'), deal: $('deal'), dealT: $('deal-t'),
     line: $('line'), said: $('said'), saidV: $('said-v'),
     chip: $('chip'), chipDev: $('chip-dev'), chipApp: $('chip-app'), chipDevice: $('chip-device'),
     chipTitle: $('chip-title'), pill: $('pill'), meterN: $('meter-n'), gentle: $('gentle'),
@@ -580,10 +609,16 @@
     awaiting_task: 'Your task, e.g. Stats, two Pomodoros',
     focus: "Make your case: it's for the lecture",
     break: 'Talk to Inky',
-    bargain: 'Two more minutes?',
+    bargain: 'Give Inky one good reason…',
     report: 'Start a new session to talk to Inky',
   };
-  const PLACEHOLDER_SHORT = { idle: 'Press Start first', awaiting_task: 'Your task, e.g. Stats', focus: 'Make your case', bargain: 'Two more minutes?', report: 'Start a new session' };
+  const PLACEHOLDER_SHORT = { idle: 'Press Start first', awaiting_task: 'Your task, e.g. Stats', focus: 'Make your case', bargain: 'One good reason…', report: 'Start a new session' };
+  // The bargain's steps get their own prompts in the text box: [laptop, phone].
+  const BARGAIN_PH = {
+    asking: ['Give Inky one good reason…', 'One good reason…'],
+    judging: ['Inky is thinking…', 'Inky is thinking…'],
+    guilt: ['Argue, or take the deal', 'Argue, or take the deal'],
+  };
   const narrow = () => matchMedia('(max-width: 820px)').matches;
   const LEVEL_NAME = ['Level 0', 'Level 1 · Nudge', 'Level 2 · Personal', 'Level 3 · Nuclear'];
 
@@ -596,7 +631,9 @@
   let prevLabel = null;
   let prevLevel = 0;
   let prevIntent = undefined;
-  let bargainStart = 0;
+  let bargainStart = 0;         // fallback only: when the bargain phase began (no state.bargain)
+  // The countdown, from state.bargain.seconds_left, run smoothly between polls.
+  const bgc = { server: false, left: 0, at: 0, total: BARGAIN_S, step: '' };
   let down = false;
   let busy = false;
 
@@ -676,7 +713,10 @@
     el.toggle.textContent = T[0];
     el.toggle.classList.toggle('danger', T[1]);
     if (document.activeElement !== el.demo) el.demo.checked = !!s.demo;
-    const ph = (narrow() ? PLACEHOLDER_SHORT[phase] : null) || PLACEHOLDER[phase] || PLACEHOLDER.focus;
+    const B = phase === 'bargain' && s.bargain && typeof s.bargain === 'object' ? s.bargain : null;
+    const bstep = B ? (B.judging ? 'judging' : B.step === 'guilt' ? 'guilt' : 'asking') : '';
+    const bph = BARGAIN_PH[bstep];
+    const ph = (bph && bph[narrow() ? 1 : 0]) || (narrow() ? PLACEHOLDER_SHORT[phase] : null) || PLACEHOLDER[phase] || PLACEHOLDER.focus;
     if (el.input.placeholder !== ph) el.input.placeholder = ph;
 
     // timer
@@ -693,14 +733,29 @@
       el.pomo.textContent = phase === 'awaiting_task' ? 'Say or type your task' : 'No session';
     }
 
-    // bargain countdown (client side: the window is 20 s from when the bargain began)
+    // bargain: asking -> (thinking) -> guilt, with the countdown from the server
     if (phase === 'bargain') {
       if (!bargainStart) bargainStart = Date.now();
       el.bargain.hidden = false;
+      renderBargain(B, bstep);
       tickBargain();
     } else {
       bargainStart = 0;
+      bgc.server = false;
+      bgc.step = '';
       el.bargain.hidden = true;
+    }
+
+    // the "five more minutes" deal, under the timer
+    const qd = s.quit_deal && typeof s.quit_deal === 'object' ? s.quit_deal : null;
+    if (qd && (running || phase === 'bargain')) {
+      el.deal.hidden = false;
+      el.deal.classList.toggle('free', !!qd.free);
+      const sec = Math.max(0, Math.ceil(qd.seconds_left || 0));
+      el.dealT.textContent = qd.free ? 'Deal kept. Next tap ends it, no questions.'
+        : `Deal: ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} left`;
+    } else {
+      el.deal.hidden = true;
     }
 
     // activity chip
@@ -805,11 +860,66 @@
     setTimeout(() => { svg.style.removeProperty('--gx'); svg.style.removeProperty('--gy'); }, 1300);
   }
 
+  // The bargain block: what Inky asks, what he's weighing, what he offers.
+  const clip = (t, n) => { t = String(t || '').trim(); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function renderBargain(B, step) {
+    const box = el.bargain;
+    if (!B) {                                   // an older server: the plain tap-again countdown
+      box.dataset.step = 'asking';
+      box.classList.remove('judging');
+      setText(el.bargainK, 'Quitting?');
+      setHTML(el.bargainT, 'Press the tag or <b>Quit for real</b> again to end. Otherwise Inky keeps you here.');
+      el.bargainAct.hidden = true;
+      bgc.server = false;
+      return;
+    }
+    // seconds_left is whole seconds (rounded up); run it down locally and only correct when the
+    // server leaves the band it could be in, so the ring never jitters back and forth.
+    const v = Math.max(0, Number(B.seconds_left) || 0);
+    const now = Date.now();
+    const est = bgc.server ? bgc.left - (now - bgc.at) / 1000 : null;
+    if (est === null || step !== bgc.step || v > est + 1.5) {
+      bgc.left = v; bgc.at = now; bgc.total = Math.max(BARGAIN_S, v);
+    } else if (est > v) { bgc.left = v; bgc.at = now; }
+    else if (est < v - 1) { bgc.left = v - 1; bgc.at = now; }
+    bgc.server = true;
+    const first = bgc.step === '';
+    bgc.step = step;
+    box.dataset.step = step === 'judging' ? 'asking' : step;
+    box.classList.toggle('judging', step === 'judging');
+    const reason = clip(B.reason, 90);
+    if (step === 'judging') {
+      setText(el.bargainK, 'Inky is thinking…');
+      setHTML(el.bargainT, reason ? `<q>${esc(reason)}</q>` : 'Weighing it up.');
+      el.bargainAct.hidden = true;
+    } else if (step === 'guilt') {
+      setText(el.bargainK, 'Five more minutes?');
+      setHTML(el.bargainT, reason ? `<q>${esc(reason)}</q> didn't convince him. Take the deal and he stops asking.`
+        : "That didn't convince him. Take the deal and he stops asking.");
+      el.bargainAct.hidden = false;
+    } else {
+      setText(el.bargainK, 'Why are you quitting?');
+      setHTML(el.bargainT, 'One good reason and you can go. Say it or type it. Silence means you stay.');
+      el.bargainAct.hidden = true;
+      // On a laptop the reason goes straight into the text box. Not on a phone (no surprise keyboard).
+      if (first && !narrow() && !ov && !typing()) el.input.focus({ preventScroll: true });
+    }
+  }
+  function setText(n, t) { if (n.textContent !== t) n.textContent = t; }
+  function setHTML(n, h) { if (n.dataset.h !== h) { n.dataset.h = h; n.innerHTML = h; } }
+
+  function bargainLeft() {
+    if (bgc.server) return Math.max(0, bgc.left - (Date.now() - bgc.at) / 1000);
+    if (!bargainStart) return null;
+    return Math.max(0, BARGAIN_S - (Date.now() - bargainStart) / 1000);
+  }
   function tickBargain() {
-    if (!bargainStart) return;
-    const left = Math.max(0, BARGAIN_S - (Date.now() - bargainStart) / 1000);
+    const left = bargainLeft();
+    if (left === null) return;
+    const total = bgc.server ? bgc.total : BARGAIN_S;
     el.bargainN.textContent = Math.ceil(left);
-    el.ring.style.strokeDashoffset = String(326.7 * (1 - left / BARGAIN_S));
+    el.ring.style.strokeDashoffset = String(326.7 * (1 - Math.min(1, left / total)));
   }
   setInterval(tickBargain, 200);
 
@@ -828,10 +938,29 @@
     if (r.best_excuse) { ex.textContent = r.best_excuse; ex.classList.remove('none'); }
     else { ex.textContent = 'None. Suspicious.'; ex.classList.add('none'); }
     const slips = r.slips || 0;
-    $('stamp-t').textContent = slips === 0 ? 'Clean run' : slips <= 2 ? 'Survived' : 'Messy, but done';
+    // Why it ended early, when the bargain ended it.
+    const q = $('r-quit'), qLine = $('r-quit-line'), qNote = $('r-quit-note');
+    const verdict = r.quit_verdict;
+    const why = clip(String(r.quit_reason || '').replace(/^["“'\s]+|["”'.!?…\s]+$/g, ''), 90);
+    q.hidden = !verdict;
+    q.dataset.verdict = verdict || '';
+    qNote.hidden = true;
+    if (verdict === 'fair') {
+      qLine.innerHTML = why ? `Left early: <em>${esc(why)}</em>. Fair.` : 'Left early. Fair.';
+    } else if (verdict === 'weak') {
+      qLine.innerHTML = why ? `Quit because: <em>${esc(why)}</em>.` : 'Quit without a reason.';
+      qNote.textContent = r.supportive ? 'Rough day. Tomorrow counts too.' : 'Inky will remember this.';
+      qNote.hidden = false;
+    } else if (verdict === 'deal') {
+      qLine.textContent = 'Kept the deal, then left.';
+    }
+    const stamp = $('stamp');
+    stamp.classList.toggle('danger', verdict === 'weak' && !r.supportive);
+    $('stamp-t').textContent = verdict === 'weak' ? 'Quit early' : verdict === 'fair' ? 'Excused'
+      : verdict === 'deal' ? 'Deal kept' : slips === 0 ? 'Clean run' : slips <= 2 ? 'Survived' : 'Messy, but done';
     // replay the stamp and the counters
     el.report.hidden = false;
-    el.report.querySelectorAll('.card, .stamp, .stat dd').forEach((n) => {
+    el.report.querySelectorAll('.card, .stamp, .stat dd, .quit-line, .quit-note').forEach((n) => {
       n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
     });
   }
@@ -890,12 +1019,24 @@
   }
 
   // ---------- controls
-  el.toggle.addEventListener('click', async () => {
+  async function toggle(btn) {
     if (MOCK) return mockToggle();
-    el.toggle.disabled = true;
+    btn.disabled = true;
     try { await post('/toggle'); } catch { flashError('Start/Stop did not reach the server.'); }
-    finally { el.toggle.disabled = false; }
+    finally { btn.disabled = false; }
+  }
+  el.toggle.addEventListener('click', () => toggle(el.toggle));
+  // The offer after a weak reason: take the five minutes (said as if out loud), or quit anyway.
+  el.bargainDeal.addEventListener('click', async () => {
+    if (busy) return;
+    const fd = new FormData();
+    fd.append('text', 'fine, five more');
+    el.bargainAct.hidden = true;
+    await talk(fd, 'fine, five more');
   });
+  el.bargainQuit.addEventListener('click', () => toggle(el.bargainQuit));
+  // Typing a reason: he reads along, skeptical.
+  el.input.addEventListener('input', () => { if (S && S.phase === 'bargain') inky.setEmo(deriveEmo(S)); });
   // Closing the card only hides it; the session itself is already over.
   let reportDismissed = null;
   el.reportClose.addEventListener('click', () => { reportDismissed = reportShownFor; el.report.hidden = true; });
@@ -1059,10 +1200,13 @@
   el.ptt.addEventListener('pointercancel', pttUp);
   el.ptt.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  const typing = () => {
+  // An empty text box doesn't swallow Space: it's focused for the bargain's reason, and holding
+  // Space to say the reason out loud must still work.
+  function typing() {
     const a = document.activeElement;
+    if (a === el.input && !el.input.value) return false;
     return a && (a.tagName === 'INPUT' && a.type !== 'checkbox' || a.tagName === 'TEXTAREA' || a.isContentEditable);
-  };
+  }
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'Space' || !micOk || typing()) return;
     e.preventDefault();
@@ -1111,8 +1255,34 @@
     supportive: { phase: 'focus', level: 2, mood: 'grumpy', supportive: true, activity: ACT.off, last_line: "Rough day. Okay. Let's do one small thing, together." },
     break: { phase: 'break', level: 0, mood: 'calm', activity: ACT.neutral, last_line: 'Five minutes. Stretch. I am timing you.' },
     bargain: { phase: 'bargain', level: 0, mood: 'grumpy', activity: ACT.on, last_line: "Quitting at minute 12? Five more minutes and I'll shut up." },
+    'bargain-ask': { phase: 'bargain', level: 0, mood: 'calm', activity: ACT.on, last_intent: 'bargain_ask',
+      bargain: { step: 'asking', reason: null, verdict: null, seconds_left: 30, judging: false },
+      last_line: 'Quitting at minute 12? Give me one good reason.' },
+    'bargain-judging': { phase: 'bargain', level: 0, mood: 'calm', activity: ACT.on, last_intent: 'bargain_ask',
+      bargain: { step: 'asking', reason: "I'm just really tired", verdict: null, seconds_left: 27, judging: true },
+      last_line: 'Quitting at minute 12? Give me one good reason.' },
+    'bargain-guilt': { phase: 'bargain', level: 0, mood: 'calm', activity: ACT.on, last_intent: 'bargain_weak',
+      bargain: { step: 'guilt', reason: "I'm bored", verdict: 'weak', seconds_left: 30, judging: false },
+      last_line: "Bored isn't a reason, it's a mood. Five more minutes and I'll stop asking." },
+    'quit-deal': { phase: 'focus', level: 0, mood: 'calm', activity: ACT.on, last_intent: 'bargain_keep',
+      quit_deal: { seconds_left: 192, free: false }, last_line: "Deal. Five minutes, then I'll stop asking." },
     report: { phase: 'report', level: 0, mood: 'proud', activity: null, last_line: 'Fifty-one minutes. Three slips. TikTok, we need to talk.',
       report: { task: 'Statistics assignment', focus_minutes: 51, slips: 3, worst_app: 'TikTok', best_excuse: "It's for research", pomodoros_done: 2 } },
+    'report-weak': { phase: 'report', level: 0, mood: 'calm', activity: null, last_intent: 'bargain_quit',
+      last_line: "Noted. I'll remember this.",
+      bargain: { step: 'released', reason: "I'm bored", verdict: 'weak', seconds_left: 0, judging: false },
+      report: { task: 'Statistics assignment', focus_minutes: 12, slips: 1, worst_app: 'YouTube', best_excuse: null, pomodoros_done: 0,
+        supportive: false, quit_reason: "I'm bored", quit_verdict: 'weak' } },
+    'report-fair': { phase: 'report', level: 0, mood: 'calm', activity: null, last_intent: 'bargain_fair',
+      last_line: "Fair enough. Go. I'll keep your seat warm.",
+      bargain: { step: 'released', reason: 'My sister is locked out', verdict: 'fair', seconds_left: 0, judging: false },
+      report: { task: 'Statistics assignment', focus_minutes: 18, slips: 0, worst_app: null, best_excuse: null, pomodoros_done: 0,
+        supportive: false, quit_reason: 'My sister is locked out and I have the only key', quit_verdict: 'fair' } },
+    'report-deal': { phase: 'report', level: 0, mood: 'calm', activity: null, last_intent: 'bargain_quit',
+      last_line: "You kept your end. Go on, then.",
+      bargain: { step: 'released', reason: "I'm bored", verdict: 'deal', seconds_left: 0, judging: false },
+      report: { task: 'Statistics assignment', focus_minutes: 22, slips: 1, worst_app: 'TikTok', best_excuse: "It's for research", pomodoros_done: 0,
+        supportive: false, quit_reason: "I'm bored", quit_verdict: 'deal' } },
     phone: { phase: 'focus', level: 1, mood: 'grumpy', activity: ACT.tiktok, last_line: 'Phone down. TikTok will still be there at the break.' },
     long: { phase: 'focus', level: 2, mood: 'grumpy', activity: ACT.off,
       last_line: 'Third MrBeast video this Pomodoro. Statistics is due Friday, and you are watching a stranger survive seven days in an abandoned city.' },
@@ -1120,7 +1290,8 @@
   };
   SCENES.calm = SCENES.focus;
   SCENES.suspicious = SCENES.watching;
-  const CYCLE = ['idle', 'awaiting', 'focus', 'watching', 'l1', 'l2', 'l3', 'proud', 'excuse', 'deal', 'supportive', 'break', 'bargain', 'report'];
+  const CYCLE = ['idle', 'awaiting', 'focus', 'watching', 'l1', 'l2', 'l3', 'proud', 'excuse', 'deal', 'supportive', 'break',
+    'bargain-ask', 'bargain-judging', 'bargain-guilt', 'quit-deal', 'report-weak', 'report-fair', 'report'];
 
   const MOCK_HOLD = params.get('hold') === '1';
   const MOCK_ESTIMATE = params.get('lips') === 'estimate';
@@ -1141,23 +1312,61 @@
     const sc = SCENES[name];
     if (sc === null) return null;
     const age = (Date.now() - mock.t0) / 1000;
+    const sceneAge = (Date.now() - mock.sceneT0) / 1000;
     const speaking = MOCK_ESTIMATE ? {} : { speaking: mockSpeaking(sc.last_line, Date.now()) };
+    // The bargain and the deal count down from when the scene began (and loop, for review).
+    const ticking = (from) => Math.ceil(from - (sceneAge % from));
+    const extra = {};
+    if (sc.bargain) {
+      const b = { ...sc.bargain, reason: mock.reason || sc.bargain.reason };
+      if (b.step !== 'released') b.seconds_left = ticking(b.seconds_left);
+      extra.bargain = b;
+    }
+    if (sc.quit_deal) extra.quit_deal = { ...sc.quit_deal, seconds_left: ticking(sc.quit_deal.seconds_left) };
+    if (sc.report && sc.report.quit_verdict && mock.reason) extra.report = { ...sc.report, quit_reason: mock.reason };
     return {
       task: 'Statistics assignment', supportive: false, report: null, watching: false, last_intent: null,
+      bargain: null, quit_deal: null,
       pomodoro: { index: 1, total: 2, seconds_left: sc.phase === 'break' ? Math.max(0, 60 - age) : Math.max(0, 134 - age) },
       ...sc,
+      ...extra,
       ...(sc.phase === 'idle' || sc.phase === 'awaiting_task' ? { task: '', pomodoro: { index: 0, total: 0, seconds_left: 0 } } : {}),
       demo: mock.demo,
       ...speaking,
     };
   }
   function mockToggle() {
-    const order = { idle: 'awaiting', awaiting: 'focus', focus: 'bargain', watching: 'bargain', l1: 'bargain', l2: 'bargain', l3: 'bargain', break: 'bargain', bargain: 'report', report: 'idle' };
+    const order = { idle: 'awaiting', awaiting: 'focus', focus: 'bargain-ask', watching: 'bargain-ask', l1: 'bargain-ask', l2: 'bargain-ask',
+      l3: 'bargain-ask', break: 'bargain-ask', bargain: 'report', 'bargain-ask': 'report-weak', 'bargain-judging': 'report-weak',
+      'bargain-guilt': 'report-weak', 'quit-deal': 'bargain-guilt', report: 'idle', 'report-weak': 'idle', 'report-fair': 'idle', 'report-deal': 'idle' };
     mock.scene = order[mock.scene] || 'idle';
+    if (mock.scene === 'idle') mock.reason = null;
     bargainStart = 0;
   }
+  // The bargain, played out without a server: a reason is "judged" for 1.6 s, then released or guilt-tripped.
+  let mockJudge = 0;
   function mockTalk(said) {
     const low = (said || '').toLowerCase();
+    const sc = mock.scene;
+    if (sc === 'bargain-ask' || sc === 'bargain-guilt') {
+      if (/\b(fine|ok(ay)?|deal|five more|keep going)\b/.test(low)) {
+        mock.scene = sc === 'bargain-ask' ? 'focus' : 'quit-deal';
+        return { heard: said, reply: sc === 'bargain-ask' ? 'Good call. Back to Statistics.' : "Deal. Five minutes, then I'll stop asking.", intent: 'bargain_keep' };
+      }
+      if (sc === 'bargain-guilt') {
+        mock.scene = 'report-weak';
+        return { heard: said, reply: "Noted. I'll remember this.", intent: 'bargain_quit' };
+      }
+      mock.reason = said;
+      mock.scene = 'bargain-judging';
+      clearTimeout(mockJudge);
+      const fair = /\b(sick|ill|doctor|hospital|sister|brother|mum|mom|dad|emergency|locked out|exam|shift)\b/.test(low);
+      mockJudge = setTimeout(() => {
+        mock.scene = fair ? 'report-fair' : 'bargain-guilt';
+        noteIntent(fair ? 'bargain_fair' : 'bargain_weak');
+      }, 1600);
+      return { heard: said, reply: '', intent: null };
+    }
     if (low.includes('lecture')) return { heard: said, reply: "Fine, that video's allowed. If I catch Shorts, we're done.", intent: 'allow' };
     if (low.includes('more minute')) return { heard: said, reply: 'Deal: two minutes, then back.', intent: 'deal' };
     if (low.includes('rough day')) return { heard: said, reply: 'Okay. Gentle mode. One small step, together.', intent: 'rough_day' };

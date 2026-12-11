@@ -45,13 +45,24 @@ if (/[?&]overlay=1(&|$)/.test(location.search) && !/[?&]sheet=/.test(location.se
     <div class="phase" id="phase">Asleep</div>
     <div class="time" id="time">25:00</div>
     <div class="pomo" id="pomo">No session</div>
-    <div class="bargain" id="bargain" hidden>
-      <svg viewBox="0 0 120 120" class="bargain-ring" aria-hidden="true">
-        <circle cx="60" cy="60" r="52" class="ring-bg"/>
-        <circle cx="60" cy="60" r="52" class="ring-fg" id="ring"/>
-      </svg>
-      <div class="bargain-n" id="bargain-n">20</div>
-      <div class="bargain-t">Press the tag or <b>Quit for real</b> again to end. Otherwise Inky keeps you here.</div>
+    <div class="deal" id="deal" hidden><span class="deal-dot" aria-hidden="true"></span><span id="deal-t">Deal: 5:00 left</span></div>
+    <div class="bargain" id="bargain" hidden data-step="asking">
+      <div class="bargain-dial">
+        <svg viewBox="0 0 120 120" class="bargain-ring" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" class="ring-bg"/>
+          <circle cx="60" cy="60" r="52" class="ring-fg" id="ring"/>
+        </svg>
+        <div class="bargain-n" id="bargain-n">30</div>
+        <div class="bargain-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+      <div class="bargain-body" aria-live="polite">
+        <div class="bargain-k" id="bargain-k">Why are you quitting?</div>
+        <div class="bargain-t" id="bargain-t">Press the tag or <b>Quit for real</b> again to end. Otherwise Inky keeps you here.</div>
+      </div>
+      <div class="bargain-act" id="bargain-act" hidden>
+        <button class="btn btn-primary" type="button" id="bargain-deal">Fine, five more</button>
+        <button class="btn btn-line-danger" type="button" id="bargain-quit">Quit anyway</button>
+      </div>
     </div>
   </section>
 
@@ -119,6 +130,10 @@ if (/[?&]overlay=1(&|$)/.test(location.search) && !/[?&]sheet=/.test(location.se
       <div class="stat"><dt>Slips</dt><dd id="r-slips">0</dd></div>
       <div class="stat stat-wide"><dt>Worst app</dt><dd id="r-worst">None</dd></div>
     </dl>
+    <div class="quit" id="r-quit" hidden>
+      <p class="quit-line" id="r-quit-line"></p>
+      <p class="quit-note" id="r-quit-note" hidden></p>
+    </div>
     <figure class="excuse">
       <figcaption>Best excuse</figcaption>
       <blockquote id="r-excuse">None. Suspicious.</blockquote>
