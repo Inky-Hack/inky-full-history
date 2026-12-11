@@ -1,6 +1,6 @@
-# Gremlin: build plan
+# Inky: build plan
 
-**Goal at 17:15:** a live demo where a teammate opens TikTok, the phone in their hand talks back and jumps away, the laptop Gremlin roasts a YouTube tab while leaving the lecture video alone, and a table proves our own model judges distraction better than keyword rules and faster than a general model. Every model runs in AMD Lemonade on one laptop, with the internet off.
+**Goal at 17:15:** a live demo where a teammate opens TikTok, the phone in their hand talks back and jumps away, the laptop Inky roasts a YouTube tab while leaving the lecture video alone, and a table proves our own model judges distraction better than keyword rules and faster than a general model. Every model runs in AMD Lemonade on one laptop, with the internet off.
 
 This is the how. The what-and-why is in the [README](../README.md). The model's objective is separate, in [`training/OBJECTIVE.md`](../training/OBJECTIVE.md).
 
@@ -47,7 +47,7 @@ This is the how. The what-and-why is in the [README](../README.md). The model's 
 
 ### If time (only after the 15:00 freeze passes)
 
-- Gremlin's face changes with mood (calm, grumpy, furious, proud).
+- Inky's face changes with mood (calm, grumpy, furious, proud).
 - Break-unlock quiz: one spoken question about the task before the break starts.
 
 ### Cut on purpose
@@ -61,7 +61,7 @@ Apple Watch, messages to an accountability friend, extra personalities, language
 | Role | Owns | Name |
 |---|---|---|
 | **A. Watchers + enforcement** | Laptop watcher, window minimiser, iPhone Shortcuts, NFC tag, Focus mode, the phone network link | |
-| **B. Brain** | Gremlin server, state machine, judge, escalation, memory, allowlist, evaluation, swapping in Gremlin-Judge | |
+| **B. Brain** | Inky server, state machine, judge, escalation, memory, allowlist, evaluation, swapping in Gremlin-Judge | |
 | **C. Voice** | Speech to text, text to speech, the roast and talk-back prompts, latency | |
 | **D. UI + pitch** | Web UI (laptop and phone), push-to-talk button, comparison slide, demo script, backup video, the pitch | |
 
@@ -109,9 +109,9 @@ pip install fastapi "uvicorn[standard]" httpx pywin32 psutil python-multipart
 
 The phone must reach `http://<laptop-ip>:8000`.
 
-1. Open the Windows firewall for the Gremlin port (admin PowerShell):
+1. Open the Windows firewall for the Inky port (admin PowerShell):
    ```powershell
-   New-NetFirewallRule -DisplayName "Gremlin" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow
+   New-NetFirewallRule -DisplayName "Inky" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow
    ```
 2. Try the networks in this order and keep the first that works:
    - **Laptop hotspot** (Settings → Network & internet → Mobile hotspot). The laptop is usually `192.168.137.1`.
@@ -133,7 +133,7 @@ The phone must reach `http://<laptop-ip>:8000`.
 server/
   main.py         FastAPI app: endpoints, serves ui/, background tick        (B)
   session.py      state machine, timers, escalation, allowlist, memory       (B)
-  judge.py        judge(): rules | prompted | gremlin, with cache            (B)
+  judge.py        judge(): rules | prompted | inky, with cache            (B)
   config.py       timings, model names, demo mode                            (B)
   lemonade.py     thin httpx client: chat(), transcribe(), speech()          (C)
   voice.py        speak() on the laptop, transcribe() for push-to-talk       (C)
@@ -142,7 +142,7 @@ watcher/
   laptop.py       foreground-window watcher, posts /event                    (A)
   enforce.py      minimise_foreground()                                      (A)
 ui/
-  index.html      Gremlin page for laptop and phone                          (D)
+  index.html      Inky page for laptop and phone                          (D)
   app.js          polling, push-to-talk, WAV encoding                        (D)
 phone/
   SHORTCUTS.md    exact Shortcuts and automations, step by step              (A)
@@ -229,7 +229,7 @@ All of these live in `server/config.py`. **Demo mode** swaps in the right-hand c
 | Setting | Normal | Demo |
 |---|---|---|
 | Pomodoro / break | 25 / 5 min | 3 / 1 min |
-| Laptop grace (off_task before Gremlin reacts) | 8 s | 4 s |
+| Laptop grace (off_task before Inky reacts) | 8 s | 4 s |
 | Phone grace (the Shortcut's *Wait*) | 10 s | 5 s |
 | Level 1 → 2 | 60 s still off task, or 2nd slip in the Pomodoro | 15 s, or 2nd slip |
 | Level 2 → 3 | 3 min off task, or 3rd slip | 30 s, or 3rd slip |
@@ -241,7 +241,7 @@ Rules:
 - **Only `off_task` starts a grace period.** `on_task` and `neutral` never trigger anything. `neutral` pauses the off-task clock without resetting the slip count.
 - **A slip** is an `off_task` activity that lasts past the grace period. Each slip raises the level by one, up to 3. Going back on task ends the slip; the level drops to 0 after a clean 5 minutes (1 in demo mode).
 - **The allowlist beats the judge.** A title (or phone app) allowed by talk-back is `on_task` for the rest of the session.
-- **During a break**, nothing is judged. If the break runs 2 minutes over, Gremlin calls you back.
+- **During a break**, nothing is judged. If the break runs 2 minutes over, Inky calls you back.
 - **During a deal** ("two more minutes"), roasts pause for that many minutes, then the current activity is judged again.
 - **Supportive mode** (after "rough day"): the same rules, kinder lines.
 
@@ -271,7 +271,7 @@ while True:
         exe = psutil.Process(pid).name().lower()
         for s in SUFFIXES:
             title = title.removesuffix(s)
-        if title not in IGNORE and "Gremlin" not in title and (exe, title) != last:
+        if title not in IGNORE and "Inky" not in title and (exe, title) != last:
             last = (exe, title)
             app = NAMES.get(exe, exe.removesuffix(".exe").title())
             httpx.post("http://localhost:8000/event", timeout=5, json={
@@ -281,7 +281,7 @@ while True:
     time.sleep(0.5)
 ```
 
-Gremlin's own page has "Gremlin" in its title, so Gremlin never roasts itself.
+Inky's own page has "Inky" in its title, so Inky never roasts itself.
 
 **Done when** switching between three windows prints three clean events in the server log, without `- Google Chrome`.
 
@@ -307,7 +307,7 @@ Actions of the **open** automation:
 2. *Wait* 10 seconds (5 in demo mode).
 3. *Get Contents of URL* `http://<laptop-ip>:8000/phone/verdict?app=<App Name>`.
 4. *Get Dictionary Value* `say` → *Speak Text*.
-5. *Get Dictionary Value* `action` → *If* is `bounce` → *Open URLs* `http://<laptop-ip>:8000/` (Gremlin's page with the angry face and the timer), or *Open App* with your study app.
+5. *Get Dictionary Value* `action` → *If* is `bounce` → *Open URLs* `http://<laptop-ip>:8000/` (Inky's page with the angry face and the timer), or *Open App* with your study app.
 
 A second automation, **Is Closed**, for the same apps: *Get Contents of URL* `...&event=close`. It cancels the roast if you closed TikTok within the grace period.
 
@@ -315,7 +315,7 @@ A second automation, **Is Closed**, for the same apps: *Get Contents of URL* `..
 
 ### A4. NFC tag and Focus, by 14:00
 
-Shortcuts → Automation → **NFC** → scan the sticker, name it "Gremlin" → Run Immediately:
+Shortcuts → Automation → **NFC** → scan the sticker, name it "Inky" → Run Immediately:
 
 1. *Get Contents of URL* `http://<laptop-ip>:8000/toggle`, method **POST**.
 2. *Get Dictionary Value* `focus` → *If* is `on` → *Set Focus* Do Not Disturb **On**; *Otherwise* → **Off**.
@@ -347,7 +347,7 @@ Calls Qwen3.5-4B-GGUF in Lemonade:
 - `temperature: 0`, `max_tokens: 4`, `enable_thinking: false`.
 - Parse: lower-case, strip, take the first word that is a label. Anything else counts as `neutral` (the safe default).
 - **Cache** on `(task, device, app, title)`, so switching back to the same tab costs nothing.
-- `JUDGE = "prompted" | "gremlin" | "rules"` in `config.py`.
+- `JUDGE = "prompted" | "inky" | "rules"` in `config.py`.
 
 **Done when** the YouTube pair from the seeds comes back `on_task` and `off_task`.
 
@@ -368,7 +368,7 @@ States: `idle → awaiting_task → focus ⇄ break`, plus `bargain` and `report
 ### B4. Evaluation (`eval/run_eval.py`), by 15:00
 
 1. `eval/rules.py`: the keyword baseline a normal site blocker would use. Off task if the app or title contains `youtube, netflix, tiktok, instagram, reddit, twitch, steam, snapchat, facebook` or the app is `X`; neutral for messaging and system apps; otherwise on task.
-2. For each judge (`rules`, `prompted`, and `gremlin` if available): run every row of `training/heldout_eval.jsonl` with an **empty cache**, and record the label and the wall time.
+2. For each judge (`rules`, `prompted`, and `inky` if available): run every row of `training/heldout_eval.jsonl` with an **empty cache**, and record the label and the wall time.
 3. Print and save `eval/results.md`: accuracy, false accusations (true `on_task` or `neutral` judged `off_task`, as a share of those rows), missed slips, median ms, and the rows each judge got wrong. The wrong rows go on the slide; they're the best argument.
 
 **Done when** `python eval/run_eval.py` prints the table for rules and prompted.
@@ -377,7 +377,7 @@ States: `idle → awaiting_task → focus ⇄ break`, plus `bargain` and `report
 
 If training delivered a GGUF:
 
-- **File on disk:** put it in `C:\gremlin\models\` and run `lemonade config set extra_models_dir="C:\gremlin\models"`. Its name is `extra.<filename without .gguf>`.
+- **File on disk:** put it in `C:\inky\models\` and run `lemonade config set extra_models_dir="C:\inky\models"`. Its name is `extra.<filename without .gguf>`.
 - **On Hugging Face:** `lemonade pull user.GremlinJudge --checkpoint main <org>/<repo>:<file>.gguf --recipe llamacpp`.
 
 Set the model name and its exact prompt template (from the model card) in `config.py` and run `eval/run_eval.py`. Use Gremlin-Judge live **only if it meets the targets in the objective**. Either way, the table goes in the README and on the slide.
@@ -418,8 +418,8 @@ Pick the voice by ear before 13:00: try `am_echo`, `am_michael`, `bm_george` and
 
 System prompt, roughly:
 
-> You are Gremlin, a small, sarcastic, chaotic creature who lives in the user's laptop and is always on their side. The user promised to work on a task and just drifted. Write ONE line Gremlin says out loud.
-> Rules: at most 18 words. Name the app or what they're watching, and the task. Level 1 is playful, level 2 is personal (use the minute, the time left, past excuses), level 3 is dramatic. Mock the behaviour, never the person: nothing about identity, body, intelligence or mental health; no slurs. Mild swearing is fine. If supportive is true, be warm and encouraging and still send them back to the task. Output only the line, no quotes.
+> You are Inky, a small drop of ink who lives in the user's laptop: the smart friend one year ahead at uni, warm, dry and always on their side. The user promised to work on a task and just drifted. Write ONE line Inky says out loud.
+> Rules: at most 18 words. Name the app or what they're watching, and the task. Level 1 is a dry raised eyebrow, level 2 is personal (use the minute, the time left, past excuses), level 3 is quiet, serious disappointment. Mock the behaviour, never the person: nothing about identity, body, intelligence or mental health; no slurs. No swearing. If supportive is true, be warm and encouraging and still send them back to the task. Output only the line, no quotes.
 
 User message: `{"task", "device", "app", "title", "minute", "minutes_left", "level", "slips_today", "same_app_slips", "last_excuse", "supportive"}`.
 
@@ -458,11 +458,11 @@ Targets: **under 1.5 s** from the end of the grace period to the first sound; **
 
 ## Workstream D: UI and pitch
 
-### D1. Gremlin page (`ui/index.html`, `ui/app.js`), by 13:30
+### D1. Inky page (`ui/index.html`, `ui/app.js`), by 13:30
 
-One page, served at `/`, polling `GET /state` every 500 ms. The page title contains "Gremlin" (the watcher ignores it).
+One page, served at `/`, polling `GET /state` every 500 ms. The page title contains "Inky" (the watcher ignores it).
 
-- **Gremlin** in the middle: a big emoji or a simple SVG whose face follows `mood`.
+- **Inky** in the middle: a big emoji or a simple SVG whose face follows `mood`.
 - **Subtitle** under it: `last_line`, so the room can read what it said.
 - **Timer**: Pomodoro countdown, `index/total`, and the phase.
 - **Task** at the top.
@@ -474,7 +474,7 @@ It must also look right on the phone, because that's where the phone bounces to:
 
 ### D2. Push-to-talk, by 14:00
 
-Hold the button, or hold Space on the laptop. Record with `getUserMedia`, downsample to 16 kHz mono, **encode WAV in JavaScript** (about 30 lines; Lemonade's Whisper accepts WAV only), and on release `POST /talk` with the file. Show `heard` and `reply` under Gremlin.
+Hold the button, or hold Space on the laptop. Record with `getUserMedia`, downsample to 16 kHz mono, **encode WAV in JavaScript** (about 30 lines; Lemonade's Whisper accepts WAV only), and on release `POST /talk` with the file. Show `heard` and `reply` under Inky.
 
 Browsers allow the microphone only on `localhost` or HTTPS, so push-to-talk lives on the laptop. The phone page shows the text box instead.
 
@@ -500,7 +500,7 @@ Browsers allow the microphone only on `localhost` or HTTPS, so push-to-talk live
 | **14:00** | **Checkpoint M2** | | | |
 | **14:00–15:00** | A2 minimiser; `phone/SHORTCUTS.md` | B4 evaluation | C4 talk-back, C5 latency | D3 slides; phone layout |
 | **15:00** | **Checkpoint M3. Feature freeze.** B5 decision: Gremlin-Judge or prompted. | | | |
-| **15:00–16:00** | Fix what M3 found | B5 swap, final table, README results | Tune volume, voice and line length | Fill the slides; Gremlin mood if time |
+| **15:00–16:00** | Fix what M3 found | B5 swap, final table, README results | Tune volume, voice and line length | Fill the slides; Inky mood if time |
 | **16:00–17:00** | **Everyone: rehearse 10 times with a stopwatch, record the backup video at 16:15, merge to `main` and push at 16:45. Nothing new after that.** | | | |
 
 ---
@@ -527,12 +527,12 @@ Including push-to-talk, enforcement, the bargain and the report. **Feature freez
 | Time | Beat | What happens |
 |---|---|---|
 | 0:00 | Hook | "We ignore notifications. A post on r/ADHD with nearly 2,000 upvotes asked for an app that would *call* them like a personal assistant. We built one that also judges them." |
-| 0:20 | Summon | Tap the NFC tag; the phone goes into Focus. Hold Space: "Stats assignment, one Pomodoro." Gremlin repeats the task. |
-| 0:35 | Context | Open "Linear regression explained" on YouTube: the chip goes green and Gremlin stays quiet. Open "MrBeast": the chip goes red. *"MrBeast is not on the syllabus."* "A site blocker can't tell those apart. Our model can." |
-| 1:10 | Phone slip | A teammate opens TikTok. The phone says *"TikTok? Minute 4? Nope,"* and jumps to Gremlin's angry face. Hold Space: "It's for research!" → *"Research. On TikTok. At minute 4. Sure."* |
+| 0:20 | Summon | Tap the NFC tag; the phone goes into Focus. Hold Space: "Stats assignment, one Pomodoro." Inky repeats the task. |
+| 0:35 | Context | Open "Linear regression explained" on YouTube: the chip goes green and Inky stays quiet. Open "MrBeast": the chip goes red. *"MrBeast is not on the syllabus."* "A site blocker can't tell those apart. Our model can." |
+| 1:10 | Phone slip | A teammate opens TikTok. The phone says *"TikTok? Minute 4? Nope,"* and jumps to Inky's angry face. Hold Space: "It's for research!" → *"Research. On TikTok. At minute 4. Sure."* |
 | 1:50 | Judge's turn | Invite a judge to open a distracting site. Roast; on the second try the window minimises. |
 | 2:20 | Proof | Comparison slide: rules vs prompted 4B vs Gremlin-Judge. "Four models, all served by AMD Lemonade on this laptop. No internet." |
-| 2:45 | Close | Tap the tag: Gremlin bargains; tap again and it reads the report card. "No camera, no cloud, no subscription. Your laptop is the brain; your phone is the remote." |
+| 2:45 | Close | Tap the tag: Inky bargains; tap again and it reads the report card. "No camera, no cloud, no subscription. Your laptop is the brain; your phone is the remote." |
 
 **Backup:** if something fails, say "here's the run from 16:15" and play the video from the same beat.
 
@@ -544,7 +544,7 @@ Including push-to-talk, enforcement, the bargain and the report. **Feature freez
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Training not finished by 15:00 | Medium | Medium | Gremlin runs on the prompted 4B from 12:50; the table shows what Gremlin-Judge reached |
+| Training not finished by 15:00 | Medium | Medium | Inky runs on the prompted 4B from 12:50; the table shows what Gremlin-Judge reached |
 | Phone can't reach the laptop | High | High | Firewall rule, hotspot, `/ping` test at 12:20; fallback is the laptop-only demo plus the phone view of the UI |
 | Judge and roast model unload each other | High without the fix | High | `lemonade config set max_loaded_models=2` in setup |
 | Cold model load on stage | Medium | High | Warm every model at session start (C5) |
@@ -562,7 +562,7 @@ Including push-to-talk, enforcement, the bargain and the report. **Feature freez
 
 | Question | Answer |
 |---|---|
-| "Screen Time and Opal already exist." | They block apps blindly. Gremlin judges relevance to your task, covers the laptop and the phone together, and argues with you instead of locking you out. |
+| "Screen Time and Opal already exist." | They block apps blindly. Inky judges relevance to your task, covers the laptop and the phone together, and argues with you instead of locking you out. |
 | "Why train a model instead of a keyword list?" | The hard cases are the same platform with opposite verdicts. Our held-out table shows exactly which rows keyword rules get wrong. |
 | "Why not just use the 4B model?" | It works, and it's our fallback. Gremlin-Judge makes the same call at a fraction of the size and time, which matters because it runs on every tab switch, all day. |
 | "Why not a cloud model?" | It would see every app you open all day, cost money on every switch, and stop working offline. |
@@ -570,4 +570,4 @@ Including push-to-talk, enforcement, the bargain and the report. **Feature freez
 | "Where's the NPU?" | Lemonade can run Whisper on the Ryzen AI NPU on Windows; the language models run on the iGPU through llama.cpp. The point is that the whole loop fits on one AMD laptop. |
 | "Doesn't roasting hurt people with ADHD?" | It roasts behaviour, never the person, and "rough day" switches it to supportive. The tone rules are in the prompt, and `neutral` is never roasted. |
 | "Does it work away from the laptop?" | Today the phone needs the same network. The roadmap has a private device-to-device tunnel and an Android app. |
-| "Is this a business?" | Focus apps are an established paid category. Gremlin is private, cross-device and conversational, with no cloud model to pay for per user. |
+| "Is this a business?" | Focus apps are an established paid category. Inky is private, cross-device and conversational, with no cloud model to pay for per user. |
