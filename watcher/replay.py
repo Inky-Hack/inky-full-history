@@ -111,7 +111,7 @@ class Gremlin:
             if phase == "awaiting_task":
                 break
             self.toggle(f"from {phase}")
-            time.sleep(0.3)
+            time.sleep(1.7)   # server ignores toggles within 1.5 s (NFC double-fire debounce)
         else:
             print("  ! could not reach awaiting_task; continuing anyway")
         self.talk(task)

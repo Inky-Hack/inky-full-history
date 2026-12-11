@@ -54,6 +54,7 @@ class Event(BaseModel):
     app: str
     title: str = ""
     ts: str | None = None
+    away: bool = False   # Inky's own page / an ignored window is in front: neutral, keep the context
 
 
 @app.get("/ping")
@@ -66,7 +67,7 @@ def event(ev: Event):
     d = ev.model_dump()
     d["ts"] = d["ts"] or time.strftime("%Y-%m-%dT%H:%M:%S")
     label = session.on_event(d)
-    log.info("event: %s | %s | %s -> %s", d["device"], d["app"], d["title"], label)
+    log.info("event: %s | %s | %s%s -> %s", d["device"], d["app"], d["title"], " (away)" if d["away"] else "", label)
     return {"label": label}
 
 
